@@ -6,8 +6,8 @@
     en: 'Clarvix product catalog | quoting, reception and CRM for Israeli businesses'
   };
   var descriptions = {
-    he: 'קטלוג מוצרי Clarvix לעסקים בישראל: SmartQuote, ReviewReply, קבלה בוואטסאפ, CRM, מסמכים, בוט לידים, מגדל בקרה ו-Connect. מחירי SmartQuote סופיים ללא מע״מ.',
-    en: 'Clarvix product catalog for Israeli businesses: SmartQuote, ReviewReply, WhatsApp reception, CRM, documents, a lead bot, Control Tower and Connect. SmartQuote prices are final and exclude VAT.'
+    he: 'קטלוג מוצרי Clarvix לעסקים בישראל: SmartQuote, ReviewReply, קבלה בוואטסאפ, CRM, מסמכים, בוט לידים, מגדל בקרה ו-Connect. הדגמות חיות בדפדפן.',
+    en: 'Clarvix product catalog for Israeli businesses: SmartQuote, ReviewReply, WhatsApp reception, CRM, documents, a lead bot, Control Tower and Connect. Live demos in the browser.'
   };
 
   function stored() {
