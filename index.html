@@ -1,496 +1,302 @@
 <!DOCTYPE html>
-<html lang="en" dir="ltr">
+<html lang="he" dir="rtl">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#04081a">
+  <meta name="theme-color" content="#07111c">
   <meta name="robots" content="index, follow">
-
-  <!-- Icon-only favicons, no wordmark (scalable SVG + PNG fallbacks) -->
   <link rel="icon" type="image/svg+xml" href="images/clarvix-mark.svg">
   <link rel="icon" type="image/png" sizes="32x32" href="images/favicon-icon-32.png">
   <link rel="apple-touch-icon" href="images/favicon-icon-180.png">
-
-  <title>Clarvix · More Revenue, Less Waste for Israeli SMBs</title>
-  <meta name="description" content="Clarvix helps Israeli SMBs find revenue leaks, reduce wasted spend and prioritize the actions that matter most.">
+  <title>קטלוג המוצרים של Clarvix | הצעות מחיר, קבלה ו-CRM לעסקים בישראל</title>
+  <meta name="description" content="קטלוג מוצרי Clarvix לעסקים בישראל: SmartQuote, ReviewReply, קבלה בוואטסאפ, CRM, מסמכים, בוט לידים, מגדל בקרה ו-Connect. מחירי SmartQuote סופיים ללא מע״מ.">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Clarvix">
-  <meta property="og:title" content="Clarvix · More Revenue, Less Waste for Israeli SMBs">
-  <meta property="og:description" content="Find revenue leaks, reduce wasted spend and turn evidence into clear priorities for your SMB.">
+  <meta property="og:locale" content="he_IL">
+  <meta property="og:title" content="קטלוג המוצרים של Clarvix">
+  <meta property="og:description" content="תשעה מוצרים לעסקים בישראל, עם הדגמות חיות בדפדפן. מחירי SmartQuote סופיים ללא מע״מ.">
   <meta property="og:url" content="https://clarvix.net/">
   <meta property="og:image" content="https://clarvix.net/images/logo.png">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="Clarvix · More Revenue, Less Waste for Israeli SMBs">
-  <meta name="twitter:description" content="Find revenue leaks, reduce wasted spend and turn evidence into clear priorities for your SMB.">
+  <meta name="twitter:title" content="קטלוג המוצרים של Clarvix">
+  <meta name="twitter:description" content="תשעה מוצרים לעסקים בישראל, עם הדגמות חיות בדפדפן. מחירי SmartQuote סופיים ללא מע״מ.">
   <meta name="twitter:image" content="https://clarvix.net/images/logo.png">
-
   <link rel="canonical" href="https://clarvix.net/">
-  <link rel="alternate" hreflang="en" href="https://clarvix.net/">
-  <link rel="alternate" hreflang="es" href="https://clarvix.net/es.html">
-  <link rel="alternate" hreflang="he" href="https://clarvix.net/he.html">
-  <link rel="alternate" hreflang="ar" href="https://clarvix.net/ar.html">
+  <link rel="alternate" hreflang="he" href="https://clarvix.net/">
+  <link rel="alternate" hreflang="en" href="https://clarvix.net/?lang=en">
   <link rel="alternate" hreflang="x-default" href="https://clarvix.net/">
-
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Manrope:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
-
-  <link rel="stylesheet" href="style.css?v=light-widget-a11y-20260623b">
-
+  <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="catalog.css">
+  <script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src='https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);})(window,document,'script','dataLayer','GTM-KQ8MQBNQ');</script>
   <script type="application/ld+json">
-  {"@context": "https://schema.org", "@type": "ProfessionalService", "name": "Clarvix", "url": "https://clarvix.net", "logo": "https://clarvix.net/images/logo.png", "email": "contact@clarvix.net", "areaServed": "Israel", "description": "Revenue leak detection, verification and prioritized action for Israeli SMBs."}
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "Organization",
+        "@id": "https://clarvix.net/#organization",
+        "name": "Clarvix",
+        "url": "https://clarvix.net/",
+        "logo": "https://clarvix.net/images/logo.png",
+        "email": "contact@clarvix.net",
+        "areaServed": { "@type": "Country", "name": "Israel" },
+        "description": "Clarvix builds software for Israeli businesses: WhatsApp quoting, review replies, reception, CRM, document extraction, lead qualification, revenue-leak diagnostics and read-only onboarding."
+      },
+      {
+        "@type": "WebSite",
+        "@id": "https://clarvix.net/#website",
+        "name": "Clarvix",
+        "url": "https://clarvix.net/",
+        "inLanguage": ["he", "en"],
+        "publisher": { "@id": "https://clarvix.net/#organization" }
+      },
+      {
+        "@type": "ItemList",
+        "@id": "https://clarvix.net/#catalog",
+        "name": "קטלוג המוצרים של Clarvix",
+        "numberOfItems": 9,
+        "itemListOrder": "https://schema.org/ItemListOrderAscending",
+        "itemListElement": [
+          {
+            "@type": "ListItem",
+            "position": 1,
+            "item": {
+              "@type": "SoftwareApplication",
+              "name": "SmartQuote",
+              "applicationCategory": "BusinessApplication",
+              "operatingSystem": "Web",
+              "url": "https://clarvix.net/demos/smartquote/",
+              "description": "WhatsApp quoting and a mobile CRM for sofa, upholstery, carpet and mattress cleaning businesses.",
+              "offers": [
+                { "@type": "Offer", "name": "Trial", "price": "0", "priceCurrency": "ILS", "description": "14 ימי ניסיון חינם, ללא כרטיס אשראי. מחיר סופי ללא מע״מ." },
+                { "@type": "Offer", "name": "Starter", "price": "149", "priceCurrency": "ILS", "description": "₪149 לחודש. מחיר סופי ללא מע״מ. עוסק פטור." },
+                { "@type": "Offer", "name": "Pro", "price": "299", "priceCurrency": "ILS", "description": "₪299 לחודש. מחיר סופי ללא מע״מ. עוסק פטור." }
+              ]
+            }
+          },
+          { "@type": "ListItem", "position": 2, "name": "ReviewReply", "url": "https://clarvix.net/demos/reviewreply/" },
+          { "@type": "ListItem", "position": 3, "name": "Smart Reception", "url": "https://clarvix.net/demos/whatsapp/" },
+          { "@type": "ListItem", "position": 4, "name": "Business CRM", "url": "https://clarvix.net/demos/crm/" },
+          { "@type": "ListItem", "position": 5, "name": "Document Processor", "url": "https://clarvix.net/demos/documents/" },
+          { "@type": "ListItem", "position": 6, "name": "Lead Bot", "url": "https://clarvix.net/demos/lead-bot/" },
+          { "@type": "ListItem", "position": 7, "name": "AdTech Control Tower", "url": "https://clarvix.net/adtech-control-tower/" },
+          { "@type": "ListItem", "position": 8, "name": "Clarvix Connect", "url": "https://clarvix.net/demos/connect/" },
+          { "@type": "ListItem", "position": 9, "name": "Free Utility Lab", "url": "https://freeutilitylab.com/" }
+        ]
+      }
+    ]
+  }
   </script>
 </head>
 <body>
-
-<a href="#main" class="skip-link">Skip to main content</a>
-
-<!-- Static, full-bleed logo watermark behind everything (SVG — scales clean) -->
-<div class="brand-watermark" aria-hidden="true">
-  <svg viewBox="0 0 200 250" xmlns="http://www.w3.org/2000/svg" fill="none"
-       stroke="#19E3D6" stroke-width="24" stroke-linejoin="miter"
-       stroke-miterlimit="10" stroke-linecap="square">
-    <path d="M 100 5 L 195 65 L 115 125 L 195 185 L 100 245 L 5 185 L 5 65 Z"/>
-  </svg>
-</div>
-
-<!-- ========== NAV ========== -->
-<nav class="nav" id="navbar" aria-label="Primary">
-  <div class="container nav-row">
-    <a href="index.html" class="nav-brand" aria-label="Clarvix · home">
-      <svg class="nav-mark" viewBox="0 0 200 250" xmlns="http://www.w3.org/2000/svg" fill="none"
-           stroke="#19E3D6" stroke-width="24" stroke-linejoin="miter" stroke-miterlimit="10" aria-hidden="true">
+<a class="skip" href="#main">דילוג לתוכן</a>
+<noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-KQ8MQBNQ" height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
+<header class="nav">
+  <div class="wrap nav-row">
+    <a class="brand" href="https://clarvix.net/" aria-label="Clarvix">
+      <svg viewBox="0 0 200 250" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="#1fe0cf" stroke-width="24" stroke-linejoin="miter" aria-hidden="true">
         <path d="M 100 5 L 195 65 L 115 125 L 195 185 L 100 245 L 5 185 L 5 65 Z"/>
       </svg>
-      <span class="wordmark">CLARVIX</span>
+      <span class="wordmark" dir="ltr">CLARVIX</span>
     </a>
-
     <ul class="nav-links">
-      <li><a href="#services">Approach</a></li>
-      <li><a href="#pricing">Packages</a></li>
-      <li><a href="#how">How it works</a></li>
-      <li><a href="#resources">Resources</a></li>
-      <li><a href="blog/">Blog</a></li>
-      <li></li>
+      <li><a href="#products"><span data-en="Products">מוצרים</span></a></li>
+      <li><a href="#pricing"><span data-en="Pricing">מחירים</span></a></li>
+      <li><a href="/blog/"><span data-en="Blog">בלוג</span></a></li>
+      <li><a href="#contact"><span data-en="Contact">יצירת קשר</span></a></li>
     </ul>
-
-    <div class="nav-right">
-      <div class="lang" role="group" aria-label="Language">
-        <a href="index.html" class="active" aria-current="page">EN</a>
-        <a href="es.html" >ES</a>
-        <a href="he.html" >HE</a>
-        <a href="ar.html" >AR</a>
+    <div class="nav-actions">
+      <div class="langs" role="group" aria-label="שפה" data-en-aria="Language">
+        <button type="button" data-lang="he" aria-pressed="true">עברית</button>
+        <button type="button" data-lang="en" aria-pressed="false">EN</button>
       </div>
-      <button class="theme-toggle" id="themeToggle" type="button" aria-label="Switch to light mode" aria-pressed="false">
-        <svg class="theme-icon theme-icon-sun" viewBox="0 0 24 24" aria-hidden="true">
-          <circle cx="12" cy="12" r="3.35"></circle>
-          <path d="M12 2.75v2.2M12 19.05v2.2M5.46 5.46l1.55 1.55M16.99 16.99l1.55 1.55M2.75 12h2.2M19.05 12h2.2M5.46 18.54l1.55-1.55M16.99 7.01l1.55-1.55"></path>
-        </svg>
-        <svg class="theme-icon theme-icon-moon" viewBox="0 0 24 24" aria-hidden="true">
-          <path d="M19.35 14.75A7.65 7.65 0 0 1 9.25 4.65 8.55 8.55 0 1 0 19.35 14.75Z"></path>
-        </svg>
-        <span class="sr-only theme-label">Theme</span>
-      </button>
-      <a href="#contact" class="btn btn-primary">Get a public scan</a>
-      <button class="nav-toggle" aria-label="Open menu" aria-expanded="false" aria-controls="mobileMenu">
-        <span></span>
-      </button>
+      <a class="btn btn-wa" href="https://wa.me/972534377718" target="_blank" rel="noopener noreferrer"><span data-en="WhatsApp">וואטסאפ</span></a>
+      <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="mobileMenu" aria-label="תפריט" data-en-aria="Menu"><span data-en="Menu">תפריט</span></button>
     </div>
   </div>
-
-  <div class="container">
+  <div class="wrap">
     <div class="mobile-menu" id="mobileMenu" hidden>
-      <a href="#services">Approach</a>
-      <a href="#pricing">Packages</a>
-      <a href="#how">How it works</a>
-      <a href="#resources">Resources</a>
-      <a href="blog/">Blog</a>
-
-        <div class="mm-lang">
-          <span class="mm-lang-label">LANGUAGE</span>
-          <div class="mm-lang-group">
-            <a href="index.html" class="active" aria-current="page">EN</a>
-            <a href="es.html" >ES</a>
-            <a href="he.html" >HE</a>
-            <a href="ar.html" >AR</a>
-          </div>
-        </div>
-      <a href="#contact" class="btn btn-primary btn-block">Get a public scan</a>
+      <a href="#products"><span data-en="Products">מוצרים</span></a>
+      <a href="#pricing"><span data-en="Pricing">מחירים</span></a>
+      <a href="/blog/"><span data-en="Blog">בלוג</span></a>
+      <a href="#contact"><span data-en="Contact">יצירת קשר</span></a>
     </div>
   </div>
-</nav>
-
+</header>
 <main id="main">
+  <section class="wrap hero">
+    <div>
+      <p class="eyebrow"><span data-en="Israel · Hebrew first · nine products">ישראל · עברית תחילה · תשעה מוצרים</span></p>
+      <h1><span data-en="Software that moves a real business forward.">תוכנה שמזיזה עסק אמיתי קדימה.</span></h1>
+      <p><span data-en="Clarvix is a product catalog for Israeli businesses: quoting, reviews, reception, CRM, documents, lead scoring, revenue-leak diagnostics and read-only connections. Open a live demo in the browser.">Clarvix הוא קטלוג מוצרים לעסקים בישראל: הצעות מחיר, ביקורות, קבלה, CRM, מסמכים, ציון לידים, אבחון דליפות הכנסה וחיבורים לקריאה בלבד. פותחים הדגמה חיה בדפדפן.</span></p>
+    </div>
+    <aside class="hero-side" aria-label="עובדות">
+      <div class="fact"><b>9</b><span data-en="Products, one catalog">מוצרים, קטלוג אחד</span></div>
+      <div class="fact"><b dir="ltr">₪149 / ₪299</b><span data-en="SmartQuote monthly prices, final, VAT not included">מחירי SmartQuote לחודש, סופיים, ללא מע״מ</span></div>
+      <div class="fact"><b data-en="Exempt dealer">עוסק פטור</b><span data-en="No VAT is added on top">לא מתווסף מע״מ</span></div>
+    </aside>
+  </section>
 
-  <!-- HERO -->
-  <section class="hero" id="hero" aria-labelledby="hero-title">
-    <div class="container">
-      <div class="hero-grid">
-        <div>
-          <span class="eyebrow reveal">More revenue · Less waste · More control</span>
-          <h1 class="hero-title reveal" id="hero-title" data-delay="1">Find the leaks between your ads, analytics and <span class="grad-teal">real leads</span>.</h1>
-          <p class="hero-sub reveal" data-delay="2">Clarvix turns public signals and approved read-only data into a clear action queue: what is leaking, what is verified, and what should be fixed only after approval.</p>
-          <div class="hero-actions reveal" data-delay="3">
-            <a href="#contact" class="btn btn-primary btn-lg">Get a public scan</a>
-            <a href="#pricing" class="btn btn-ghost btn-lg">See packages</a>
-          </div>
-          <p class="safe-line reveal" data-delay="4">
-            <span>No credentials to start</span>
-            <span>Read-only verification</span>
-            <span>Human approval before fixes</span>
-          </p>
+  <section class="wrap section" id="products" aria-labelledby="products-title">
+    <h2 id="products-title"><span data-en="The catalog">הקטלוג</span></h2>
+    <p class="lede"><span data-en="SmartQuote is first. Every other product opens straight into its interactive demo, or into the live service when the demo is the product itself.">SmartQuote ראשון. לכל מוצר אחר יש כפתור להדגמה האינטראקטיבית, או לשירות החי כשהדף עצמו הוא המוצר.</span></p>
+
+    <article class="feature" id="smartquote">
+      <div class="feature-copy">
+        <p class="kicker">01 · SmartQuote</p>
+        <h2><span data-en="WhatsApp quotes and a mobile CRM for cleaning businesses">הצעות מחיר בוואטסאפ ו-CRM נייד לעסקי ניקוי</span></h2>
+        <p><span data-en="For sofa, upholstery, carpet and mattress cleaning. A customer sends a photo, the bot asks short questions, and the price comes from your price list. You approve it from the phone.">לניקוי ספות, ריפודים, שטיחים ומזרנים. לקוח שולח תמונה, הבוט שואל שאלות קצרות, והמחיר יוצא מהמחירון שלכם. מאשרים מהנייד.</span></p>
+        <div class="tags">
+          <span data-en="14-day trial, no card">ניסיון 14 יום, בלי כרטיס</span>
+          <span>Starter ₪149</span>
+          <span>Pro ₪299</span>
+          <span class="vat">עוסק פטור · ללא מע״מ</span>
         </div>
-
-        <aside class="hero-panel reveal" data-delay="2" aria-label="Revenue Leak Map">
-          <div class="panel-head">
-            <div style="display:flex; align-items:center; gap:12px;">
-              <span class="tag">PRIORITY</span>
-              <span class="title">Revenue Leak Map</span>
-            </div>
-            <span class="live">LIVE</span>
-          </div>
-          <ul class="leak-list">
-            <li class="leak-row"><span class="dot dot-h" aria-hidden="true"></span><span class="label">Tracking mismatch · GA4 ↔ Ads</span><span class="sev sev-h">High</span></li>
-            <li class="leak-row"><span class="dot dot-h" aria-hidden="true"></span><span class="label">WhatsApp & call blind spots</span><span class="sev sev-h">High</span></li>
-            <li class="leak-row"><span class="dot dot-m" aria-hidden="true"></span><span class="label">Weak mobile form path</span><span class="sev sev-m">Med</span></li>
-            <li class="leak-row"><span class="dot dot-m" aria-hidden="true"></span><span class="label">Ad spend without proof</span><span class="sev sev-m">Med</span></li>
-            <li class="leak-row"><span class="dot dot-l" aria-hidden="true"></span><span class="label">Landing message drift</span><span class="sev sev-l">Low</span></li>
-          </ul>
-          <div class="panel-foot">
-            <span>clarvix.net</span>
-            <span>Facts → Clarity → <strong>Action</strong></span>
-          </div>
-        </aside>
-      </div>
-    </div>
-  </section>
-
-  <!-- APPROACH -->
-  <section class="section" id="services" aria-labelledby="approach-title">
-    <div class="container">
-      <div class="section-header reveal">
-        <span class="eyebrow">Approach</span>
-        <h2 id="approach-title">Not another generic audit.<br>A control layer for revenue leaks.</h2>
-        <p>Inspired by the best attribution and revenue-intelligence platforms, Clarvix keeps the landing simple: one promise, one safe first step, one path from suspicion to verified action.</p>
-      </div>
-      <div class="steps">
-        <article class="step reveal" data-delay="1">
-          <div class="num">01 · Measure</div>
-          <h3>Public scan</h3>
-          <p>Finds visible measurement and funnel risks — no credentials, no access required.</p>
-        </article>
-        <article class="step reveal" data-delay="2">
-          <div class="num">02 · Verify</div>
-          <h3>Read-only confirmation</h3>
-          <p>Read-only GA4 / GSC / GTM confirms which of the suspected issues are real.</p>
-        </article>
-        <article class="step reveal" data-delay="3">
-          <div class="num">03 · Act</div>
-          <h3>Approved action queue</h3>
-          <p>Prepared fixes wait for your approval — nothing changes without you.</p>
-        </article>
-      </div>
-    </div>
-  </section>
-
-  <!-- LAUNCH -->
-  <section class="section" id="launch" aria-labelledby="launch-title">
-    <div class="container">
-      <div class="launch reveal">
-        <div>
-          <span class="eyebrow eyebrow-gold">Launch offer</span>
-          <h3 id="launch-title">First 10 Israeli businesses get the Public Scan free.</h3>
-          <p>Controlled cohorts keep quality high while Clarvix becomes its own first success case.</p>
-        </div>
-        <a href="#contact" class="btn btn-primary">Get a public scan</a>
-      </div>
-    </div>
-  </section>
-
-  <!-- PRICING -->
-  <section class="section" id="pricing" aria-labelledby="pricing-title">
-    <div class="container">
-      <div class="section-header center reveal">
-        <span class="eyebrow">Packages</span>
-        <h2 id="pricing-title">Choose visibility first.<br>Add control only when data proves it.</h2>
-      </div>
-
-      <div class="tier-grid">
-        <a class="tier-card reveal" data-delay="1" href="#tier1-public">
-          <div class="tier-kicker">Tier 1 · Public</div>
-          <h3>Public Revenue Leak Scan</h3>
-          <p>No credentials. Website, CTA, phone, WhatsApp, form and visible tracking review.</p>
-          <div class="price">₪0 <small>for first 10 selected</small></div>
-          <span class="more">What it checks</span>
-        </a>
-        <a class="tier-card featured reveal" data-delay="2" href="#tier1-connected">
-          <div class="tier-kicker">Tier 1 · Connected</div>
-          <h3>Revenue Leak Verify Lite</h3>
-          <p>Read-only GA4, GSC and GTM verification for serious findings.</p>
-          <div class="price">₪1,900 <small>one-time</small></div>
-          <span class="more">What it verifies</span>
-        </a>
-        <a class="tier-card reveal" data-delay="3" href="#tier2-monitor">
-          <div class="tier-kicker">Tier 2 · Monitor</div>
-          <h3>Revenue Leak Monitor</h3>
-          <p>Recurring monitoring, alerts and prioritized action proposals.</p>
-          <div class="price">₪3,900 <small>/ month</small></div>
-          <span class="more">What it monitors</span>
-        </a>
-        <a class="tier-card reveal" data-delay="4" href="#tier3-control">
-          <div class="tier-kicker">Tier 3 · Control</div>
-          <h3>AdTech Control Tower</h3>
-          <p>Approved implementation backlog and a continuous verification loop.</p>
-          <div class="price">₪8,900 <small>/ month</small></div>
-          <span class="more">What it includes</span>
-        </a>
-      </div>
-
-      <div class="tier-detail-stack">
-        <article class="tier-detail reveal" id="tier1-public">
-          <div class="tier-detail-head"><span>Public Revenue Leak Scan</span><a href="#pricing" aria-label="Packages">↑</a></div>
-          <div class="tier-detail-grid">
-            <div><h4>What it checks</h4><p>Public website speed and mobile path; CTA clarity; form, phone and WhatsApp paths; visible tracking tags and pixel signals; landing-message consistency.</p></div>
-            <div><h4>What it tries to find</h4><p>Lead leaks that can be seen without access: broken forms, weak calls to action, missing click paths, public tracking gaps and friction that can reduce enquiries.</p></div>
-          </div>
-        </article>
-        <article class="tier-detail reveal" id="tier1-connected">
-          <div class="tier-detail-head"><span>Revenue Leak Verify Lite</span><a href="#pricing" aria-label="Packages">↑</a></div>
-          <div class="tier-detail-grid">
-            <div><h4>What it verifies</h4><p>Read-only GA4, Search Console and GTM access confirms which of the public findings are real, and how badly each one is leaking budget or leads.</p></div>
-            <div><h4>Why it matters</h4><p>Public scans surface risk; connected verification turns risk into proof — the foundation for any monitoring or fix work that follows.</p></div>
-          </div>
-        </article>
-        <article class="tier-detail reveal" id="tier2-monitor">
-          <div class="tier-detail-head"><span>Revenue Leak Monitor</span><a href="#pricing" aria-label="Packages">↑</a></div>
-          <div class="tier-detail-grid">
-            <div><h4>What it monitors</h4><p>Ongoing detection of new leaks across analytics, ads and the public funnel — alerts when patterns drift, with prioritized action proposals.</p></div>
-            <div><h4>How it works</h4><p>Read-only data only. Every alert lands as a proposal in your queue. Nothing is changed without explicit approval.</p></div>
-          </div>
-        </article>
-        <article class="tier-detail reveal" id="tier3-control">
-          <div class="tier-detail-head"><span>AdTech Control Tower</span><a href="#pricing" aria-label="Packages">↑</a></div>
-          <div class="tier-detail-grid">
-            <div><h4>What it includes</h4><p>Approved implementation backlog plus a continuous verification loop — fixes are scoped, approved, executed and confirmed in measurement.</p></div>
-            <div><h4>Who it is for</h4><p>Businesses that already know their leaks and want the operational layer that closes them — without losing human approval over what changes.</p></div>
-          </div>
-        </article>
-      </div>
-    </div>
-  </section>
-
-  <!-- HOW -->
-  <section class="section" id="how" aria-labelledby="how-title">
-    <div class="container">
-      <div class="process">
-        <div class="reveal">
-          <span class="eyebrow">How it works</span>
-          <h2 id="how-title">Built for cautious owners.</h2>
-          <p>The public scan never asks for passwords, tokens, API keys or private access. Connected work begins only through secure read-only onboarding.</p>
-        </div>
-        <ol class="reveal" data-delay="1">
-          <li><span class="step-n">01</span><span>Scan public signals</span></li>
-          <li><span class="step-n">02</span><span>Verify serious leaks read-only</span></li>
-          <li><span class="step-n">03</span><span>Prioritize action proposals</span></li>
-          <li><span class="step-n">04</span><span>Approve fixes before anything changes</span></li>
-        </ol>
-      </div>
-    </div>
-  </section>
-
-  <!-- RESOURCES -->
-  <section class="section" id="resources" aria-labelledby="resources-title">
-    <div class="container">
-      <div class="section-header reveal">
-        <span class="eyebrow">Guides</span>
-        <h2 id="resources-title">What does Clarvix check in your business?</h2>
-        <p>These are the main leak areas Clarvix investigates before asking for any private access: where leads disappear, where measurement breaks, and where ad budget is wasted.</p>
-      </div>
-      <div class="resources-grid">
-        <a href="/revenue-leak-scan-israel/" class="resource-card reveal" data-delay="1"><span class="num">01</span><div><strong>Where is the business losing revenue?</strong><small>Website, forms, phone, WhatsApp and the public lead path.</small></div></a>
-        <a href="/lead-tracking-audit-israel/" class="resource-card reveal" data-delay="2"><span class="num">02</span><div><strong>Are customer inquiries being missed?</strong><small>Trust signals, CTAs, contact flow and response friction.</small></div></a>
-        <a href="/ga4-gtm-audit-israel/" class="resource-card reveal" data-delay="3"><span class="num">03</span><div><strong>Are GA4 and GTM measuring correctly?</strong><small>Missing events, broken tags and gaps between clicks and real leads.</small></div></a>
-        <a href="/google-ads-waste-audit-israel/" class="resource-card reveal" data-delay="4"><span class="num">04</span><div><strong>Where is Google Ads wasting budget?</strong><small>Waste signals, weak search terms and landing pages that don't convert.</small></div></a>
-        <a href="/adtech-control-tower/" class="resource-card reveal" data-delay="1"><span class="num">05</span><div><strong>How do you build an action control tower?</strong><small>From one scan to monitoring, prioritization and approved fixes.</small></div></a>
-      </div>
-    </div>
-  </section>
-
-  <!-- CONTACT -->
-  <section class="section" id="contact" aria-labelledby="contact-title">
-    <div class="container">
-      <div class="contact-grid">
-        <div class="reveal">
-          <span class="eyebrow">Apply</span>
-          <h2 id="contact-title">Apply for a launch scan</h2>
-          <p>Send only public business details. Do not send passwords, tokens, API keys or private account access.</p>
-          <div class="contact-points">
-            <div class="c-point">
-              <div class="c-ico" aria-hidden="true">
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"></rect><path d="m3 7 9 6 9-6"></path></svg>
-              </div>
-              <div class="c-txt"><strong>Email</strong><span>contact@clarvix.net</span></div>
-            </div>
-            <div class="c-point">
-              <div class="c-ico" aria-hidden="true">
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="16" height="10" rx="2"></rect><path d="M8 11V7a4 4 0 0 1 8 0v4"></path></svg>
-              </div>
-              <div class="c-txt"><strong>Public first</strong><span>No credentials to start · Read-only verification later · Human approval before changes</span></div>
-            </div>
-          </div>
-        </div>
-
-        <div class="contact-form reveal" data-delay="1">
-          <h3>Get a public scan</h3>
-          <p class="note">First 10 selected Israeli businesses · Public details only.</p>
-          <form class="clarvix-public-scan-form"
-                action="https://n8n.clarvix.net/webhook/clarvix/public-scan-http" method="POST"
-                data-mailto="mailto:contact@clarvix.net?subject=Clarvix Revenue Leak Scan&amp;body=Business name:%0AWebsite URL:%0AMarket: Israel%0ANote: No credentials included.">
-            <input type="hidden" name="tier" value="tier1_public">
-            <input type="hidden" name="market" value="IL">
-            <input type="hidden" name="languages" value="en">
-            <input type="hidden" name="source" value="clarvix_landing_launch">
-            <input type="hidden" name="source_language" value="en">
-            <input type="text" name="company" tabindex="-1" autocomplete="off"
-                   style="position:absolute;left:0;top:auto;width:1px;height:1px;opacity:0;pointer-events:none"
-                   aria-hidden="true">
-            <label class="sr-only" for="f-name">Your name</label>
-            <input id="f-name" type="text" name="name" placeholder="Your name" required>
-            <label class="sr-only" for="f-url">Website URL (https://…)</label>
-            <input id="f-url" type="url" name="website" placeholder="Website URL (https://…)" required>
-            <label class="sr-only" for="f-email">Email</label>
-            <input id="f-email" type="email" name="email" placeholder="Email" required>
-            <button type="submit" class="btn btn-primary btn-block btn-lg">Request public scan →</button>
-            <p class="form-note">No passwords, tokens, API keys or private account access required.</p>
-          </form>
-          <div class="form-success clarvix-public-scan-success" hidden>✓ Got it. We'll review your details and reply by email within 48 hours.</div>
+        <div class="actions">
+          <a class="btn btn-primary" href="/demos/smartquote/"><span data-en="Open the live demo">לפתוח את ההדגמה</span></a>
+          <a class="btn btn-ghost" href="https://smartquote.clarvix.net/" target="_blank" rel="noopener noreferrer"><span data-en="smartquote.clarvix.net">המוצר החי</span></a>
         </div>
       </div>
+      <div class="prices" id="pricing">
+        <div class="price"><b>₪0</b><span data-en="14 days free. No credit card.">14 יום חינם. בלי כרטיס אשראי.</span></div>
+        <div class="price"><b>₪149</b><span data-en="Starter, per month. Final price, VAT not included.">Starter לחודש. מחיר סופי, ללא מע״מ.</span></div>
+        <div class="price"><b>₪299</b><span data-en="Pro, per month. Final price, VAT not included.">Pro לחודש. מחיר סופי, ללא מע״מ.</span></div>
+      </div>
+    </article>
+
+    <div class="grid">
+      <article class="card" id="reviewreply">
+        <span class="num">02 · ReviewReply</span>
+        <h3><span data-en="Google review replies">מענה לביקורות גוגל</span></h3>
+        <p><span data-en="A copilot for local businesses. Draft a reply, approve it, and stop leaving reviews unanswered.">קופיילוט לעסקים מקומיים. מנסחים תשובה, מאשרים, ולא משאירים ביקורת בלי מענה.</span></p>
+        <div class="actions"><a class="btn btn-primary" href="/demos/reviewreply/"><span data-en="Open the demo">לפתוח את ההדגמה</span></a></div>
+      </article>
+      <article class="card" id="reception">
+        <span class="num">03 · Smart Reception</span>
+        <h3><span data-en="WhatsApp reception">קבלת WhatsApp</span></h3>
+        <p><span data-en="An AI-style reception demo for law offices and service businesses. The conversation, the inbox and the routing stay in the browser.">הדגמת קבלה למשרדי עורכי דין ולעסקי שירות. השיחה, התיבה והניתוב נשארים בדפדפן.</span></p>
+        <div class="actions"><a class="btn btn-primary" href="/demos/whatsapp/"><span data-en="Open the demo">לפתוח את ההדגמה</span></a></div>
+      </article>
+      <article class="card" id="crm">
+        <span class="num">04 · Business CRM</span>
+        <h3><span data-en="Visual pipeline">לוח לידים ויזואלי</span></h3>
+        <p><span data-en="A kanban CRM for leads, deals and follow-ups. No login. Data stays in this browser.">CRM קנבן לפניות, עסקאות ומעקב. בלי התחברות. הנתונים נשארים בדפדפן הזה.</span></p>
+        <div class="actions"><a class="btn btn-primary" href="/demos/crm/"><span data-en="Open the demo">לפתוח את ההדגמה</span></a></div>
+      </article>
+      <article class="card" id="documents">
+        <span class="num">05 · Document Processor</span>
+        <h3><span data-en="Invoices into fields">חשבוניות לשדות</span></h3>
+        <p><span data-en="Three sample invoices, plus a local file drop. Extraction stays in the browser and exports to CSV or JSON.">שלוש חשבוניות לדוגמה, ואפשר גם לגרור קובץ. החילוץ נשאר בדפדפן ויוצא ל-CSV או JSON.</span></p>
+        <div class="actions"><a class="btn btn-primary" href="/demos/documents/"><span data-en="Open the demo">לפתוח את ההדגמה</span></a></div>
+      </article>
+      <article class="card" id="leadbot">
+        <span class="num">06 · Lead Bot</span>
+        <h3><span data-en="Qualification and score">סינון וציון ליד</span></h3>
+        <p><span data-en="A chat with quick replies and free text, editable questions, a live score, and a lead card in a mini CRM.">צ׳אט עם תשובות מהירות וטקסט חופשי, שאלות שאפשר לערוך, ציון חי, וכרטיס ליד ב-CRM מצומצם.</span></p>
+        <div class="actions"><a class="btn btn-primary" href="/demos/lead-bot/"><span data-en="Open the demo">לפתוח את ההדגמה</span></a></div>
+      </article>
+      <article class="card" id="adtech">
+        <span class="num">07 · AdTech Control Tower</span>
+        <h3><span data-en="Revenue leak scan">סריקת דליפות הכנסה</span></h3>
+        <p><span data-en="Tracking and ads diagnostics plus an executive brief for Israeli SMBs. The scan and the control tower are the live pages.">אבחון מעקב ומודעות ותקציר מנהלים לעסקים קטנים בישראל. הסריקה ומגדל הבקרה הם הדפים החיים.</span></p>
+        <div class="actions">
+          <a class="btn btn-primary" href="/adtech-control-tower/"><span data-en="Control Tower">מגדל הבקרה</span></a>
+          <a class="btn btn-ghost" href="/revenue-leak-scan-israel/"><span data-en="Revenue leak scan">סריקת דליפות</span></a>
+        </div>
+      </article>
+      <article class="card" id="connect">
+        <span class="num">08 · Clarvix Connect</span>
+        <h3><span data-en="Read-only onboarding">חיבור לקריאה בלבד</span></h3>
+        <p><span data-en="A simulated hub for GA4, Google Ads, WhatsApp, Calendar, Pipedrive and Shopify. You preview the read-only permissions before anything is connected for real.">הדגמה ל-GA4, Google Ads, WhatsApp, יומן, Pipedrive ו-Shopify. רואים את הרשאות הקריאה לפני חיבור אמיתי.</span></p>
+        <div class="actions">
+          <a class="btn btn-primary" href="/demos/connect/"><span data-en="Open the demo">לפתוח את ההדגמה</span></a>
+          <a class="btn btn-ghost" href="https://connect.clarvix.net/" target="_blank" rel="noopener noreferrer"><span data-en="connect.clarvix.net">המוצר החי</span></a>
+        </div>
+      </article>
+      <article class="card" id="utilities">
+        <span class="num">09 · Free Utility Lab</span>
+        <h3><span data-en="90+ free browser tools">90+ כלים חינמיים בדפדפן</span></h3>
+        <p><span data-en="Calculators and worksheets that moved to Free Utility Lab. The old Clarvix paths redirect there.">מחשבונים וגיליונות שעברו ל-Free Utility Lab. הנתיבים הישנים ב-Clarvix מפנים לשם.</span></p>
+        <div class="actions"><a class="btn btn-primary" href="https://freeutilitylab.com/" target="_blank" rel="noopener noreferrer"><span data-en="Open Free Utility Lab">לפתוח את Free Utility Lab</span></a></div>
+      </article>
     </div>
   </section>
 
+  <section class="wrap band" aria-labelledby="price-title">
+    <h2 id="price-title"><span data-en="SmartQuote pricing">מחירי SmartQuote</span></h2>
+    <p class="lede"><span data-en="Final prices in ILS. Exempt dealer. VAT is not added.">מחירים סופיים בשקלים. עוסק פטור. מע״מ לא מתווסף.</span></p>
+    <div class="price-row">
+      <article><h3>Trial</h3><p><span data-en="14 days free, no card.">14 יום חינם, בלי כרטיס.</span></p></article>
+      <article><h3>Starter · ₪149</h3><p><span data-en="Per month, final, VAT not included.">לחודש, סופי, ללא מע״מ.</span></p></article>
+      <article><h3>Pro · ₪299</h3><p><span data-en="Per month, final, VAT not included.">לחודש, סופי, ללא מע״מ.</span></p></article>
+    </div>
+  </section>
+
+  <section class="wrap section" id="contact" aria-labelledby="contact-title">
+    <div class="contact-grid">
+      <div class="contact-copy">
+        <p class="eyebrow"><span data-en="Contact">יצירת קשר</span></p>
+        <h2 id="contact-title"><span data-en="WhatsApp, or a public scan">וואטסאפ, או סריקה ציבורית</span></h2>
+        <p class="lede"><span data-en="Product questions go to WhatsApp. The form is only for a public revenue-leak scan: business name, public website and email. Do not send passwords, tokens or private access.">שאלות על מוצר הולכות לוואטסאפ. הטופס הוא רק לסריקת דליפות ציבורית: שם, אתר ציבורי ואימייל. לא שולחים סיסמאות, טוקנים או גישה פרטית.</span></p>
+        <div class="points">
+          <div><strong>WhatsApp</strong><br><a href="https://wa.me/972534377718">972534377718</a></div>
+          <div><strong data-en="Email">אימייל</strong><br><a href="mailto:contact@clarvix.net">contact@clarvix.net</a></div>
+          <div><strong data-en="Public first">ציבורי קודם</strong><br><span data-en="No credentials to start. Read-only verification later. A person approves changes.">בלי הרשאות בהתחלה. אימות קריאה בלבד אחר כך. אדם מאשר לפני שינוי.</span></div>
+        </div>
+      </div>
+      <div class="form-card">
+        <h3><span data-en="Request a public scan">בקשת סריקה ציבורית</span></h3>
+        <p class="note"><span data-en="Public details only.">רק פרטים ציבוריים.</span></p>
+        <form class="clarvix-public-scan-form"
+              action="https://n8n.clarvix.net/webhook/clarvix/public-scan-http" method="POST"
+              data-mailto="mailto:contact@clarvix.net?subject=Clarvix%20Revenue%20Leak%20Scan&amp;body=Business%20name:%0AWebsite%20URL:%0AMarket:%20Israel%0ANote:%20No%20credentials%20included.">
+          <input type="hidden" name="tier" value="tier1_public">
+          <input type="hidden" name="market" value="IL">
+          <input type="hidden" name="languages" value="he">
+          <input type="hidden" name="source" value="clarvix_landing_launch">
+          <input type="hidden" name="source_language" value="he">
+          <input type="text" name="company" tabindex="-1" autocomplete="off"
+                 style="position:absolute;left:0;top:auto;width:1px;height:1px;opacity:0;pointer-events:none"
+                 aria-hidden="true">
+          <label class="sr-only" for="f-name"><span data-en="Full name">שם מלא</span></label>
+          <input id="f-name" type="text" name="name" placeholder="שם מלא" data-en-placeholder="Full name" required>
+          <label class="sr-only" for="f-url"><span data-en="Website URL">כתובת האתר</span></label>
+          <input id="f-url" type="url" name="website" placeholder="כתובת האתר (https://…)" data-en-placeholder="Website URL (https://…)" required>
+          <label class="sr-only" for="f-email"><span data-en="Email">אימייל</span></label>
+          <input id="f-email" type="email" name="email" placeholder="אימייל" data-en-placeholder="Email" required>
+          <button type="submit" class="btn btn-primary"><span data-en="Request a public scan">בקשת סריקה ציבורית</span></button>
+          <p class="form-note"><span data-en="No passwords, tokens, API keys or private account access.">לא נדרשות סיסמאות, טוקנים, מפתחות API או גישה פרטית.</span></p>
+        </form>
+        <p class="success clarvix-public-scan-success" hidden><span data-en="Received. We will reply by email within 48 hours.">קיבלנו. נחזור באימייל בתוך 48 שעות.</span></p>
+      </div>
+    </div>
+  </section>
 </main>
-
-<!-- FOOTER -->
-<footer class="footer" role="contentinfo">
-  <div class="container">
-    <div class="footer-grid">
-      <div class="footer-brand">
-        <a href="index.html" class="nav-brand" aria-label="Clarvix · home">
-          <svg class="nav-mark" viewBox="0 0 200 250" xmlns="http://www.w3.org/2000/svg" fill="none"
-               stroke="#19E3D6" stroke-width="24" stroke-linejoin="miter" stroke-miterlimit="10" aria-hidden="true">
-            <path d="M 100 5 L 195 65 L 115 125 L 195 185 L 100 245 L 5 185 L 5 65 Z"/>
-          </svg>
-          <span class="wordmark">CLARVIX</span>
-        </a>
-        <p>Finds and prioritizes revenue leaks for Israeli SMBs.</p>
-      </div>
-      <div class="footer-col">
-        <h5>Packages</h5>
-        <ul>
-          <li><a href="#tier1-public">Public Revenue Leak Scan</a></li>
-          <li><a href="#tier1-connected">Revenue Leak Verify Lite</a></li>
-          <li><a href="#tier2-monitor">Revenue Leak Monitor</a></li>
-          <li><a href="#tier3-control">AdTech Control Tower</a></li>
-        </ul>
-      </div>
-      <div class="footer-col">
-        <h5>Languages</h5>
-        <ul>
-          <li><a href="index.html">English</a></li>
-          <li><a href="es.html">Español</a></li>
-          <li><a href="he.html">עברית</a></li>
-          <li><a href="ar.html">العربية</a></li>
-        </ul>
-      </div>
-      <div class="footer-col">
-        <h5>Company</h5>
-        <ul>
-          <li><a href="blog/">Blog</a></li>
-          <li><a href="privacy-policy.html">Privacy</a></li>
-          <li><a href="accessibility.html">Accessibility</a></li>
-          <li><a href="mailto:contact@clarvix.net">Contact</a></li>
-        </ul>
-      </div>
+<footer class="footer">
+  <div class="wrap footer-grid">
+    <div>
+      <strong dir="ltr">CLARVIX</strong>
+      <p><span data-en="Product catalog for Israeli businesses. Final prices, VAT not included.">קטלוג מוצרים לעסקים בישראל. מחירים סופיים, ללא מע״מ.</span></p>
     </div>
-    <div class="footer-bottom">
-      <span>© 2026 Clarvix. Facts. Clarity. Action.</span>
-      <span>Public first · Read-only verification · Human approval</span>
-    </div>
+    <ul>
+      <li><a href="/blog/"><span data-en="Blog">בלוג</span></a></li>
+      <li><a href="/privacy-policy-he.html" data-en-href="/privacy-policy.html"><span data-en="Privacy">פרטיות</span></a></li>
+      <li><a href="/accessibility.html" data-en-href="/accessibility-en.html"><span data-en="Accessibility">נגישות</span></a></li>
+      <li><a href="https://wa.me/972534377718"><span data-en="WhatsApp">וואטסאפ</span></a></li>
+    </ul>
+    <ul>
+      <li><a href="/demos/smartquote/">SmartQuote</a></li>
+      <li><a href="/demos/connect/">Connect</a></li>
+      <li><a href="/adtech-control-tower/">AdTech Control Tower</a></li>
+      <li><a href="/revenue-leak-scan-israel/"><span data-en="Revenue leak scan">סריקת דליפות</span></a></li>
+    </ul>
   </div>
 </footer>
-
-<!-- WHATSAPP -->
-<a class="wa-fab" href="https://wa.me/972539464262?text=Hi%20Clarvix%2C%20I%20want%20a%20revenue%20leak%20scan.%20Please%20help%20me%20choose%20between%20Public%20Scan%20%28no%20credentials%29%2C%20Verify%20Lite%20%28read-only%20connection%29%2C%20Revenue%20Leak%20Monitor%2C%20and%20AdTech%20Control%20Tower.%20I%20will%20not%20send%20passwords%20or%20tokens%20in%20WhatsApp."
-   target="_blank" rel="noopener" aria-label="Chat with Clarvix on WhatsApp">
-  <span class="wa-pulse" aria-hidden="true"></span>
-  <svg viewBox="0 0 32 32" fill="currentColor" aria-hidden="true">
-    <path d="M16 3C9.4 3 4 8.4 4 15c0 2.4.7 4.6 1.9 6.5L4 29l7.7-2c1.8 1 3.9 1.5 6.3 1.5 6.6 0 12-5.4 12-12S22.6 3 16 3zm0 21.7c-2 0-3.9-.5-5.5-1.5l-.4-.2-4.6 1.2 1.2-4.5-.2-.4c-1.1-1.7-1.7-3.7-1.7-5.8 0-5.6 4.6-10.2 10.2-10.2S26.2 8.9 26.2 14.5 21.6 24.7 16 24.7zm5.6-7.7c-.3-.2-1.8-.9-2.1-1-.3-.1-.5-.2-.7.2-.2.3-.8 1-1 1.2-.2.2-.4.2-.7.1-.3-.2-1.3-.5-2.5-1.5-.9-.8-1.5-1.8-1.7-2.1-.2-.3 0-.5.1-.6.1-.1.3-.4.4-.5.1-.2.2-.3.3-.5.1-.2 0-.4 0-.5-.1-.2-.7-1.7-1-2.3-.3-.6-.5-.5-.7-.5h-.6c-.2 0-.5.1-.8.4-.3.3-1.1 1.1-1.1 2.6 0 1.5 1.1 3 1.3 3.2.2.2 2.2 3.4 5.3 4.7 3.1 1.3 3.1.9 3.7.8.6-.1 1.8-.7 2.1-1.5.3-.7.3-1.4.2-1.5-.1-.1-.3-.2-.6-.3z"/>
-  </svg>
-  <span class="wa-label">Ask about a Clarvix revenue scan</span>
-</a>
-
-<script>
-  (function(){
-    var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    var els = document.querySelectorAll('.reveal');
-    if (reduce || !('IntersectionObserver' in window)) { els.forEach(function(el){ el.classList.add('in'); }); return; }
-    var io = new IntersectionObserver(function(entries){ entries.forEach(function(e){ if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }); }, { threshold: 0.12, rootMargin: '0px 0px -8% 0px' });
-    els.forEach(function(el){ io.observe(el); });
-  })();
-  (function(){
-    var nav = document.getElementById('navbar');
-    var onScroll = function(){ if (window.scrollY > 8) nav.classList.add('scrolled'); else nav.classList.remove('scrolled'); };
-    window.addEventListener('scroll', onScroll, { passive: true }); onScroll();
-  })();
-  (function(){
-    var btn = document.querySelector('.nav-toggle'); var menu = document.getElementById('mobileMenu');
-    if (!btn || !menu) return;
-    btn.addEventListener('click', function(){
-      var open = menu.classList.toggle('open');
-      btn.setAttribute('aria-expanded', open ? 'true' : 'false');
-      menu.hidden = !open;
-    });
-    menu.querySelectorAll('a').forEach(function(a){ a.addEventListener('click', function(){ menu.classList.remove('open'); menu.hidden = true; btn.setAttribute('aria-expanded','false'); }); });
-  })();
-  (function(){
-    var themeToggle = document.getElementById('themeToggle');
-    var themeMeta = document.querySelector('meta[name="theme-color"]');
-    var savedTheme = null;
-    try { savedTheme = localStorage.getItem('clarvix-theme'); } catch (err) { savedTheme = null; }
-    var initialTheme = savedTheme === 'light' || savedTheme === 'dark' ? savedTheme : 'dark';
-    applyTheme(initialTheme);
-    if (!themeToggle) return;
-    themeToggle.addEventListener('click', function(){
-      var current = document.documentElement.getAttribute('data-theme') || 'dark';
-      var next = current === 'light' ? 'dark' : 'light';
-      applyTheme(next);
-      try { localStorage.setItem('clarvix-theme', next); } catch (err) {}
-    });
-    function applyTheme(next) {
-      document.documentElement.setAttribute('data-theme', next);
-      if (themeMeta) themeMeta.setAttribute('content', next === 'light' ? '#fbf5e8' : '#04081a');
-      if (themeToggle) {
-        themeToggle.setAttribute('aria-label', next === 'light' ? 'Switch to dark mode' : 'Switch to light mode');
-        themeToggle.setAttribute('aria-pressed', next === 'light' ? 'true' : 'false');
-      }
-    }
-  })();
-  document.querySelectorAll('.clarvix-public-scan-form').forEach(function(form){
-    form.addEventListener('submit', async function(e){
-      e.preventDefault();
-      var payload = Object.fromEntries(new FormData(form).entries());
-      if (payload.company) return;
-      try { var res = await fetch(form.action, { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(payload) });
-        if (!res.ok) throw new Error('Request failed');
-        form.hidden = true;
-        var ok = form.parentElement.querySelector('.clarvix-public-scan-success');
-        if (ok) ok.hidden = false;
-      } catch(err) { window.location.href = form.dataset.mailto; }
-    });
-  });
-</script>
-
+<a class="wa-fab" href="https://wa.me/972534377718" target="_blank" rel="noopener noreferrer"><span data-en="WhatsApp Clarvix">וואטסאפ Clarvix</span></a>
+<script src="ga4.js"></script>
+<script src="catalog.js"></script>
 <script src="accessibility-widget.js?v=negative-contrast-live-20260626b" defer></script>
 </body>
 </html>

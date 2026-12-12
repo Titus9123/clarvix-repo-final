@@ -1,0 +1,2 @@
+# Clarvix CRM demo
+Static Hebrew RTL portfolio prototype. Serve index.html, app.css and app.js together under /crm/. No dependencies, backend or APIs. Browser localStorage only. Use fictional data only. Kanban stage selection, lead CRUD, interaction history, one active follow-up task per lead, simulated WhatsApp intake, search/source filter, metrics, CSV and reset. Not connected to other demos. Production requires authentication, secure database, audit and authorized integrations.

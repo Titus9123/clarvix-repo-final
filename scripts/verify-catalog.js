@@ -1,0 +1,340 @@
+'use strict';
+
+const fs = require('fs');
+const path = require('path');
+const { execSync } = require('child_process');
+const { JSDOM } = require('jsdom');
+
+const root = path.resolve(__dirname, '..');
+const errors = [];
+function fail(msg) { errors.push(msg); }
+function assert(cond, msg) { if (!cond) fail(msg); }
+
+function walk(dir, out = []) {
+  for (const name of fs.readdirSync(dir)) {
+    if (name === 'node_modules' || name === '.git') continue;
+    const p = path.join(dir, name);
+    const st = fs.statSync(p);
+    if (st.isDirectory()) walk(p, out);
+    else out.push(p);
+  }
+  return out;
+}
+
+const jsFiles = walk(root).filter(p => p.endsWith('.js') && !p.includes(`${path.sep}node_modules${path.sep}`));
+for (const file of jsFiles) {
+  try { execSync(`node --check ${JSON.stringify(file)}`, { stdio: 'pipe' }); }
+  catch (err) { fail(`node --check failed for ${path.relative(root, file)}: ${err.stderr || err.message}`); }
+}
+
+function jsonLdBlocks(html) {
+  const blocks = [];
+  const re = /<script type="application\/ld\+json">([\s\S]*?)<\/script>/g;
+  let m;
+  while ((m = re.exec(html))) {
+    try { blocks.push(JSON.parse(m[1])); }
+    catch (err) { fail('Invalid JSON-LD: ' + err.message); }
+  }
+  return blocks;
+}
+
+const indexHtml = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
+const indexLd = jsonLdBlocks(indexHtml);
+assert(indexLd.length === 1, 'index.html should have one JSON-LD graph');
+const graph = (indexLd[0] && indexLd[0]['@graph']) || [];
+const types = graph.map(node => node['@type']);
+assert(types.includes('Organization'), 'missing Organization');
+assert(types.includes('WebSite'), 'missing WebSite');
+assert(types.includes('ItemList'), 'missing ItemList');
+const list = graph.find(node => node['@type'] === 'ItemList');
+assert(list && list.numberOfItems === 9, 'ItemList should contain 9 products');
+assert(list && list.itemListElement.length === 9, 'ItemList element count');
+
+const smartHtml = fs.readFileSync(path.join(root, 'demos/smartquote/index.html'), 'utf8');
+jsonLdBlocks(smartHtml);
+assert(smartHtml.includes('https://clarvix.net/demos/smartquote/'), 'SmartQuote canonical host');
+assert(smartHtml.includes('id="botqa"') || smartHtml.includes('href="#botqa"'), 'SmartQuote bot Q&A anchor');
+assert(fs.readFileSync(path.join(root, 'demos/smartquote/smartquote-demo.js'), 'utf8').includes('UTM_KEYS'), 'UTM preservation keys');
+
+for (const rel of [
+  'demos/smartquote/index.html',
+  'demos/smartquote/classic/index.html',
+  'demos/reviewreply/index.html',
+  'demos/whatsapp/index.html',
+  'demos/crm/index.html',
+  'demos/documents/index.html',
+  'demos/lead-bot/index.html',
+  'demos/connect/index.html',
+  'index.html'
+]) {
+  const html = fs.readFileSync(path.join(root, rel), 'utf8');
+  assert(/<title>[^<]+<\/title>/.test(html), rel + ' missing title');
+  assert(/<meta name="description" content="[^"]+"/.test(html), rel + ' missing description');
+  assert(/<link rel="canonical" href="https:\/\/clarvix\.net\/[^"]*"/.test(html), rel + ' missing canonical');
+  assert(/property="og:title"/.test(html), rel + ' missing og:title');
+  assert(/property="og:url"/.test(html), rel + ' missing og:url');
+  assert(/property="og:description"/.test(html), rel + ' missing og:description');
+}
+
+assert(!fs.existsSync(path.join(root, 'demos/adtech')), 'adtech demo should not exist');
+for (const rel of ['index.html', 'sitemap.xml', 'llms.txt']) {
+  const text = fs.readFileSync(path.join(root, rel), 'utf8');
+  assert(!text.includes('/demos/adtech'), rel + ' must not link /demos/adtech');
+}
+
+const robots = fs.readFileSync(path.join(root, 'robots.txt'), 'utf8');
+assert(robots.includes('Sitemap: https://clarvix.net/sitemap.xml'), 'robots.txt sitemap');
+
+const sitemap = fs.readFileSync(path.join(root, 'sitemap.xml'), 'utf8');
+assert(sitemap.includes('<loc>https://clarvix.net/</loc>'), 'sitemap home');
+for (const loc of [
+  '/demos/smartquote/',
+  '/demos/reviewreply/',
+  '/demos/whatsapp/',
+  '/demos/crm/',
+  '/demos/documents/',
+  '/demos/lead-bot/',
+  '/demos/connect/',
+  '/blog/',
+  '/revenue-leak-scan-israel/',
+  '/adtech-control-tower/'
+]) {
+  assert(sitemap.includes('https://clarvix.net' + loc), 'sitemap missing ' + loc);
+}
+
+const redirectLines = fs.readFileSync(path.join(root, '_redirects'), 'utf8')
+  .split('\n')
+  .map(line => line.trim())
+  .filter(line => line && !line.startsWith('#'));
+const expectedRedirects = {
+  '/budgetreset': 'https://freeutilitylab.com/budgetreset/',
+  '/budgetreset/': 'https://freeutilitylab.com/budgetreset/',
+  '/asset-lab': 'https://freeutilitylab.com/tools/',
+  '/asset-lab/': 'https://freeutilitylab.com/tools/',
+  '/aistackcost': 'https://freeutilitylab.com/aistackcost/',
+  '/aistackcost/': 'https://freeutilitylab.com/aistackcost/',
+  '/habitgrid': 'https://freeutilitylab.com/habitgrid/',
+  '/habitgrid/': 'https://freeutilitylab.com/habitgrid/',
+  '/movebudget': 'https://freeutilitylab.com/movebudget/',
+  '/movebudget/': 'https://freeutilitylab.com/movebudget/',
+  '/mealplansheet': 'https://freeutilitylab.com/mealplansheet/',
+  '/mealplansheet/': 'https://freeutilitylab.com/mealplansheet/'
+};
+assert(redirectLines.length === Object.keys(expectedRedirects).length, 'unexpected _redirects rule count');
+for (const line of redirectLines) {
+  const parts = line.split(/\s+/);
+  assert(parts.length === 3, 'bad redirect line: ' + line);
+  assert(parts[2] === '301', 'redirect should be 301: ' + line);
+  assert(!parts[0].includes('*'), 'redirect must not wildcard nested pages: ' + line);
+  assert(expectedRedirects[parts[0]] === parts[1], 'unexpected redirect target: ' + line);
+}
+
+const headers = fs.readFileSync(path.join(root, '_headers'), 'utf8');
+assert(headers.trim().startsWith('/*') || headers.includes('\n/*'), '_headers scope');
+for (const token of [
+  'Strict-Transport-Security:',
+  'X-Content-Type-Options: nosniff',
+  'Referrer-Policy:',
+  'Permissions-Policy:',
+  'X-Frame-Options: DENY',
+  'Content-Security-Policy:',
+  'https://n8n.clarvix.net',
+  'https://www.googletagmanager.com',
+  'https://www.google-analytics.com',
+  'https://connect.facebook.net',
+  'https://static.cloudflareinsights.com',
+  'https://cloudflareinsights.com',
+  "'unsafe-inline'"
+]) {
+  assert(headers.includes(token), '_headers missing ' + token);
+}
+const csp = headers.split('\n').find(line => line.includes('Content-Security-Policy:'));
+assert(csp && !csp.includes('\n'), 'CSP must be a single header line');
+
+const banned = [];
+const scanText = walk(path.join(root, 'demos')).concat([
+  path.join(root, 'index.html'),
+  path.join(root, 'llms.txt'),
+  path.join(root, 'catalog.js')
+]).filter(p => /\.(html|js|css|md|txt)$/.test(p));
+for (const file of scanText) {
+  const text = fs.readFileSync(file, 'utf8');
+  if (/שורא|shura/i.test(text)) banned.push(path.relative(root, file));
+}
+assert(banned.length === 0, 'forbidden brand string in ' + banned.join(', '));
+assert(!/CCTV|מצלמ(?:ת|ות)?\s*אבטחה|security camera/i.test(indexHtml), 'catalog must not mention cameras');
+assert(!/CCTV|security camera|מצלמ/i.test(smartHtml), 'SmartQuote must not mention cameras');
+
+const catalogDom = new JSDOM(indexHtml, {
+  url: 'https://clarvix.net/',
+  runScripts: 'dangerously',
+  pretendToBeVisual: true
+});
+catalogDom.window.eval(fs.readFileSync(path.join(root, 'catalog.js'), 'utf8'));
+const catalogDoc = catalogDom.window.document;
+assert(catalogDoc.documentElement.lang === 'he', 'catalog defaults to Hebrew');
+assert(catalogDoc.documentElement.dir === 'rtl', 'catalog defaults to RTL');
+const wanted = [
+  '/demos/smartquote/',
+  'https://smartquote.clarvix.net/',
+  '/demos/reviewreply/',
+  '/demos/whatsapp/',
+  '/demos/crm/',
+  '/demos/documents/',
+  '/demos/lead-bot/',
+  '/adtech-control-tower/',
+  '/revenue-leak-scan-israel/',
+  '/demos/connect/',
+  'https://connect.clarvix.net/',
+  'https://freeutilitylab.com/',
+  '/blog/',
+  'https://wa.me/972534377718'
+];
+const hrefs = [...catalogDoc.querySelectorAll('a')].map(a => a.getAttribute('href'));
+for (const href of wanted) assert(hrefs.includes(href), 'catalog missing link ' + href);
+for (const href of wanted.filter(item => item.startsWith('/'))) {
+  const file = href.endsWith('/') ? path.join(root, href, 'index.html') : path.join(root, href);
+  assert(fs.existsSync(file), 'missing target for ' + href);
+}
+assert(!hrefs.includes('/demos/adtech/') && !hrefs.includes('/demos/adtech'), 'no adtech demo link');
+const form = catalogDoc.querySelector('.clarvix-public-scan-form');
+assert(form && form.action.includes('https://n8n.clarvix.net/webhook/clarvix/public-scan-http'), 'scan form action');
+let captured = null;
+catalogDom.window.fetch = async (url, options = {}) => {
+  captured = { url: String(url), options };
+  return { ok: true, status: 200, json: async () => ({}), text: async () => '' };
+};
+form.elements.name.value = 'בדיקה';
+form.elements.website.value = 'https://example.com';
+form.elements.email.value = 'scan@example.com';
+form.elements.company.value = '';
+form.dispatchEvent(new catalogDom.window.Event('submit', { bubbles: true, cancelable: true }));
+
+function boot(relHtml, relJs) {
+  const html = fs.readFileSync(path.join(root, relHtml), 'utf8');
+  const dom = new JSDOM(html, { url: 'https://clarvix.net/' + relHtml, runScripts: 'outside-only', pretendToBeVisual: true });
+  const errorsHere = [];
+  dom.window.addEventListener('error', event => errorsHere.push(String(event.error || event.message)));
+  try {
+    dom.window.eval(fs.readFileSync(path.join(root, relJs), 'utf8'));
+  } catch (err) {
+    errorsHere.push(err.stack || err.message);
+  }
+  return { dom, errorsHere };
+}
+
+const lead = boot('demos/lead-bot/index.html', 'demos/lead-bot/app.js');
+const leadDoc = lead.dom.window.document;
+const quick = leadDoc.querySelectorAll('#quick button');
+assert(quick.length >= 3, 'lead bot quick replies');
+quick[0].click();
+assert(leadDoc.getElementById('score').textContent !== '0', 'lead score should move');
+assert(leadDoc.getElementById('active-lead'), 'lead card should appear');
+const prompts = leadDoc.querySelectorAll('.q-prompt');
+prompts[1].value = 'איך לפנות אל איש הקשר?';
+prompts[1].dispatchEvent(new lead.dom.window.Event('input', { bubbles: true }));
+const current = [...leadDoc.querySelectorAll('.bubble.bot .msg')].pop();
+assert(current && current.textContent === 'איך לפנות אל איש הקשר?', 'editing the live question should update the chat');
+leadDoc.getElementById('input').value = 'נועה לדוגמה';
+leadDoc.getElementById('composer').dispatchEvent(new lead.dom.window.Event('submit', { bubbles: true, cancelable: true }));
+assert(leadDoc.getElementById('active-lead').textContent.includes('נועה'), 'free text should land on the lead card');
+assert(lead.errorsHere.length === 0, 'lead bot errors ' + lead.errorsHere.join(' | '));
+
+const docs = boot('demos/documents/index.html', 'demos/documents/app.js');
+const docsDoc = docs.dom.window.document;
+assert(docsDoc.getElementById('sample').options.length === 3, 'three sample invoices');
+docsDoc.getElementById('extract').click();
+assert(docsDoc.getElementById('field-supplier'), 'sample extraction fields');
+const sampleFile = new docs.dom.window.File([
+  'ספק: דמו מקומי\nמספר חשבונית: INV-77\nתאריך: 2026-12-01\nלפני מע״מ: 100\nמע״מ: 18\nסה״כ: 118\nתיאור: ייעוץ\n'
+], 'invoice.txt', { type: 'text/plain' });
+
+const connect = boot('demos/connect/index.html', 'demos/connect/connect.js');
+const connectDoc = connect.dom.window.document;
+assert(connectDoc.querySelectorAll('[data-channel]').length === 6, 'six connect channels');
+const firstBtn = connectDoc.querySelector('.connect');
+firstBtn.click();
+assert(connectDoc.querySelector('.health').getAttribute('data-state') === 'on', 'connect toggles on');
+firstBtn.click();
+assert(connectDoc.querySelector('.health').getAttribute('data-state') === 'off', 'connect toggles off');
+connectDoc.querySelector('[data-lang="en"]').click();
+assert(connectDoc.documentElement.lang === 'en' && connectDoc.documentElement.dir === 'ltr', 'connect English toggle');
+assert(connectDoc.getElementById('connect-cta').getAttribute('href') === 'https://connect.clarvix.net/', 'connect CTA');
+assert(connect.errorsHere.length === 0, 'connect errors ' + connect.errorsHere.join(' | '));
+
+for (const pair of [
+  ['demos/crm/index.html', 'demos/crm/app.js'],
+  ['demos/reviewreply/index.html', 'demos/reviewreply/reviewreply.js'],
+  ['demos/whatsapp/index.html', 'demos/whatsapp/app.js'],
+  ['demos/smartquote/index.html', 'demos/smartquote/smartquote-demo.js']
+]) {
+  const page = boot(pair[0], pair[1]);
+  assert(page.dom.window.document.querySelector('h1, h2, title'), pair[0] + ' rendered');
+  assert(page.errorsHere.length === 0, pair[0] + ' errors ' + page.errorsHere.join(' | '));
+}
+
+const preserved = [
+  'CNAME',
+  '.nojekyll',
+  'robots.txt',
+  'blog/index.html',
+  'blog/en-digital-presence-audit.html',
+  'blog/en-b2b-lead-generation.html',
+  'blog/es-auditoria-presencia-digital.html',
+  'blog/es-generacion-leads-b2b.html',
+  'blog/he-digital-audit.html',
+  'blog/he-lead-generation.html',
+  'blog/ar-digital-audit.html',
+  'blog/ar-lead-generation.html',
+  'privacy-policy.html',
+  'privacy-policy-he.html',
+  'accessibility.html',
+  'accessibility-widget.js',
+  'lead-engine.html',
+  'adtech-ai.html',
+  'ai-revenue-optimization.html',
+  'revenue-leak-scan-israel/index.html',
+  'adtech-control-tower/index.html'
+];
+for (const rel of preserved) {
+  const head = execSync(`git show HEAD:${rel}`, { cwd: root, stdio: ['ignore', 'pipe', 'pipe'] });
+  const cur = fs.readFileSync(path.join(root, rel));
+  assert(Buffer.compare(head, cur) === 0, 'preserved file changed: ' + rel);
+}
+
+const status = execSync('git status --porcelain', { cwd: root, encoding: 'utf8' }).trim().split('\n').filter(Boolean);
+const allowed = /^(?:index\.html|sitemap\.xml|llms\.txt|_redirects|_headers|catalog\.css|catalog\.js|ga4\.js|scripts\/verify-catalog\.js|demos\/)/;
+for (const line of status) {
+  const rel = line.replace(/^[ MADRCU?!]{1,2}\s+/, '').replace(/.* -> /, '').trim();
+  assert(allowed.test(rel), 'unexpected path in the diff: ' + rel);
+}
+
+(async () => {
+  await new Promise(resolve => setTimeout(resolve, 0));
+  assert(captured, 'scan form did not fetch');
+  if (captured) {
+    const payload = JSON.parse(captured.options.body);
+    assert(payload.name === 'בדיקה', 'scan payload name');
+    assert(!payload.company, 'honeypot should not be sent as a truthy value');
+    assert(captured.options.headers['Content-Type'] === 'application/json', 'scan content type');
+    const success = catalogDoc.querySelector('.clarvix-public-scan-success');
+    assert(success && success.hidden === false, 'scan success should show');
+  }
+  if (docs.dom.window.ClarvixDocuments) {
+    await docs.dom.window.ClarvixDocuments.ingest(sampleFile);
+    const supplier = docs.dom.window.document.getElementById('field-supplier').value;
+    assert(supplier.includes('דמו מקומי'), 'uploaded text should fill supplier, got ' + supplier);
+  } else fail('documents ingest API missing');
+  assert(docs.errorsHere.length === 0, 'documents errors ' + docs.errorsHere.join(' | '));
+  if (errors.length) {
+    console.error(errors.join('\n'));
+    process.exit(1);
+  }
+  console.log('catalog verification passed');
+  console.log('js files checked:', jsFiles.length);
+  console.log('changed paths:', status.length);
+})().catch(err => {
+  console.error(err.stack || err.message);
+  if (errors.length) console.error(errors.join('\n'));
+  process.exit(1);
+});

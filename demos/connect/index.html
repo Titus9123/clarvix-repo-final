@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Clarvix Connect · חיבור לקריאה בלבד | הדגמה</title>
+<meta name="description" content="הדגמת Clarvix Connect: בחירת ערוצים, תצוגת הרשאות קריאה בלבד ומצב חיבור מדומה ל-GA4, Google Ads, WhatsApp, יומן, Pipedrive ו-Shopify. בלי OAuth אמיתי.">
+<link rel="canonical" href="https://clarvix.net/demos/connect/">
+<meta name="robots" content="index,follow">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Clarvix">
+<meta property="og:locale" content="he_IL">
+<meta property="og:url" content="https://clarvix.net/demos/connect/">
+<meta property="og:title" content="Clarvix Connect · חיבור לקריאה בלבד">
+<meta property="og:description" content="סימולטור חיבור לקריאה בלבד. אין OAuth ואין גישה לחשבונות אמיתיים.">
+<meta property="og:image" content="https://clarvix.net/images/logo.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Clarvix Connect · חיבור לקריאה בלבד">
+<meta name="twitter:description" content="סימולטור חיבור לקריאה בלבד. אין OAuth ואין גישה לחשבונות אמיתיים.">
+<meta name="twitter:image" content="https://clarvix.net/images/logo.png">
+<link rel="stylesheet" href="connect.css">
+</head>
+<body>
+<header class="top">
+  <div class="row">
+    <a class="back" href="https://clarvix.net/"><span data-en="Back to catalog">חזרה לקטלוג</span></a>
+    <div class="langs" role="group" aria-label="שפה">
+      <button type="button" data-lang="he" aria-pressed="true">עברית</button>
+      <button type="button" data-lang="en" aria-pressed="false">EN</button>
+    </div>
+  </div>
+  <p class="kicker">CLARVIX CONNECT</p>
+  <h1><span data-en="Read-only connections, before any real access.">חיבור לקריאה בלבד, לפני כל גישה אמיתית.</span></h1>
+  <p class="lede"><span data-en="Pick a channel, read the exact permissions, and toggle a simulated connection. Nothing here contacts Google, Meta, Pipedrive or Shopify.">בוחרים ערוץ, קוראים את ההרשאות המדויקות, ומדליקים חיבור מדומה. אין כאן פנייה ל-Google, ל-Meta, ל-Pipedrive או ל-Shopify.</span></p>
+  <p class="banner"><span data-en="Local demo. No OAuth, no tokens, no live accounts.">הדגמה מקומית. אין OAuth, אין טוקנים ואין חשבונות חיים.</span></p>
+</header>
+<main>
+  <p id="summary" aria-live="polite">0 ערוצים מחוברים לקריאה בלבד</p>
+  <section class="grid">
+    <article class="channel" data-channel="ga4">
+      <header>
+        <label><input class="pick" type="checkbox"> <span data-en="GA4">GA4</span></label>
+        <button class="connect" type="button" aria-pressed="false"><span class="label">חבר לקריאה בלבד</span></button>
+        <p class="health" data-state="off">לא מחובר</p>
+      </header>
+      <ul>
+        <li data-en="Read reports">קריאת דוחות</li>
+        <li data-en="Read the property list">קריאת רשימת נכסים</li>
+        <li data-en="No settings edits">בלי עריכת הגדרות</li>
+      </ul>
+    </article>
+    <article class="channel" data-channel="ads">
+      <header>
+        <label><input class="pick" type="checkbox"> <span data-en="Google Ads">Google Ads</span></label>
+        <button class="connect" type="button" aria-pressed="false"><span class="label">חבר לקריאה בלבד</span></button>
+        <p class="health" data-state="off">לא מחובר</p>
+      </header>
+      <ul>
+        <li data-en="Read campaigns">קריאת קמפיינים</li>
+        <li data-en="Read cost">קריאת עלות</li>
+        <li data-en="No bid changes">בלי שינוי הצעות מחיר</li>
+      </ul>
+    </article>
+    <article class="channel" data-channel="whatsapp">
+      <header>
+        <label><input class="pick" type="checkbox"> <span data-en="Meta WhatsApp">Meta WhatsApp</span></label>
+        <button class="connect" type="button" aria-pressed="false"><span class="label">חבר לקריאה בלבד</span></button>
+        <p class="health" data-state="off">לא מחובר</p>
+      </header>
+      <ul>
+        <li data-en="Read inbound conversation status">קריאת סטטוס שיחות נכנסות</li>
+        <li data-en="Read the number status">קריאת סטטוס המספר</li>
+        <li data-en="No marketing sends">בלי שליחת הודעות שיווק</li>
+      </ul>
+    </article>
+    <article class="channel" data-channel="calendar">
+      <header>
+        <label><input class="pick" type="checkbox"> <span data-en="Google Calendar">Google Calendar</span></label>
+        <button class="connect" type="button" aria-pressed="false"><span class="label">חבר לקריאה בלבד</span></button>
+        <p class="health" data-state="off">לא מחובר</p>
+      </header>
+      <ul>
+        <li data-en="Read events">קריאת אירועים</li>
+        <li data-en="Read availability">קריאת זמינות</li>
+        <li data-en="No event creation">בלי יצירת אירועים</li>
+      </ul>
+    </article>
+    <article class="channel" data-channel="pipedrive">
+      <header>
+        <label><input class="pick" type="checkbox"> <span>Pipedrive</span></label>
+        <button class="connect" type="button" aria-pressed="false"><span class="label">חבר לקריאה בלבד</span></button>
+        <p class="health" data-state="off">לא מחובר</p>
+      </header>
+      <ul>
+        <li data-en="Read deals">קריאת עסקאות</li>
+        <li data-en="Read contacts">קריאת אנשי קשר</li>
+        <li data-en="No stage updates">בלי עדכון שלבים</li>
+      </ul>
+    </article>
+    <article class="channel" data-channel="shopify">
+      <header>
+        <label><input class="pick" type="checkbox"> <span>Shopify</span></label>
+        <button class="connect" type="button" aria-pressed="false"><span class="label">חבר לקריאה בלבד</span></button>
+        <p class="health" data-state="off">לא מחובר</p>
+      </header>
+      <ul>
+        <li data-en="Read orders">קריאת הזמנות</li>
+        <li data-en="Read products">קריאת מוצרים</li>
+        <li data-en="No inventory edits">בלי שינוי מלאי</li>
+      </ul>
+    </article>
+  </section>
+  <p class="cta-row">
+    <a id="connect-cta" class="cta" href="https://connect.clarvix.net/"><span data-en="Open the real Clarvix Connect">לפתוח את Clarvix Connect האמיתי</span></a>
+  </p>
+</main>
+<script src="/ga4.js"></script>
+<script src="connect.js"></script>
+</body>
+</html>

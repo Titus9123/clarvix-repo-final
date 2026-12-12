@@ -1,0 +1,10 @@
+# Security headers for the static catalog, preserved pages, and browser demos.
+# CSP allows the inline scripts already shipped on clarvix.net, GA4 G-P4R22F19B8,
+# GTM-KQ8MQBNQ, Meta Pixel, Cloudflare Web Analytics, Google fonts, and the n8n scan form.
+/*
+  Strict-Transport-Security: max-age=31536000; includeSubDomains; preload
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=()
+  X-Frame-Options: DENY
+  Content-Security-Policy: default-src 'self'; base-uri 'self'; object-src 'none'; frame-ancestors 'none'; form-action 'self' https://n8n.clarvix.net mailto:; script-src 'self' 'unsafe-inline' 'unsafe-eval' https://www.googletagmanager.com https://www.google-analytics.com https://ssl.google-analytics.com https://tagmanager.google.com https://www.google.com https://www.gstatic.com https://connect.facebook.net https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://tagmanager.google.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; media-src 'self' blob: https:; connect-src 'self' https://n8n.clarvix.net https://www.google-analytics.com https://*.google-analytics.com https://*.analytics.google.com https://stats.g.doubleclick.net https://www.googletagmanager.com https://*.googletagmanager.com https://www.google.com https://www.google.co.il https://connect.facebook.net https://www.facebook.com https://*.facebook.com https://cloudflareinsights.com https://static.cloudflareinsights.com; frame-src https://www.googletagmanager.com https://www.facebook.com https://connect.facebook.net; worker-src 'self' blob:
