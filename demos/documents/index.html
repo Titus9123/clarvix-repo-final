@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Document Processor · חילוץ חשבוניות בדפדפן | Clarvix</title>
+<meta name="description" content="הדגמת Clarvix לעיבוד חשבוניות: שלוש דוגמאות, גרירה של תמונה, PDF או טקסט, חילוץ מקומי לשדות לעריכה וייצוא CSV או JSON. בלי שרת.">
+<link rel="canonical" href="https://clarvix.net/demos/documents/">
+<meta name="robots" content="index,follow">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Clarvix">
+<meta property="og:locale" content="he_IL">
+<meta property="og:url" content="https://clarvix.net/demos/documents/">
+<meta property="og:title" content="Document Processor · חילוץ חשבוניות בדפדפן | Clarvix">
+<meta property="og:description" content="שלוש חשבוניות לדוגמה והעלאה מקומית. החילוץ נשאר בדפדפן.">
+<meta property="og:image" content="https://clarvix.net/images/logo.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Document Processor · חילוץ חשבוניות בדפדפן | Clarvix">
+<meta name="twitter:description" content="שלוש חשבוניות לדוגמה והעלאה מקומית. החילוץ נשאר בדפדפן.">
+<meta name="twitter:image" content="https://clarvix.net/images/logo.png">
+<link rel="stylesheet" href="app.css">
+<style>
+.drop{border:1.5px dashed #08796f;border-radius:12px;padding:16px;background:#f7fbfb;margin:8px 0 12px}
+.drop.hot{background:#e5f6f2}
+.drop strong{display:block}
+.drop input{margin-top:8px}
+.preview img{max-width:100%;max-height:220px;object-fit:contain;border-radius:8px;background:#fff}
+.heading .exports{display:flex;gap:8px;flex-wrap:wrap}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand"><b>C</b><span>CLARVIX<small>DOCUMENT PROCESSOR</small></span></div>
+  <a href="https://clarvix.net/">חזרה לקטלוג</a>
+</header>
+<main>
+  <div class="intro">
+    <div>
+      <span class="eyebrow">אוטומציה של מסמכים</span>
+      <h1>מרכז עיבוד חשבוניות</h1>
+      <p>קליטת מסמכים, חילוץ נתונים, בקרת איכות וייצוא — במקום אחד.</p>
+    </div>
+    <button id="reset" class="secondary">איפוס הדגמה</button>
+  </div>
+  <aside>גרסת הדגמה בדפדפן בלבד. שלוש חשבוניות לדוגמה נשארות, ואפשר גם לגרור תמונה, PDF או טקסט. החילוץ רץ כאן ולא נשלח לשרת. אין להזין מסמכים אמיתיים.</aside>
+  <section class="metrics" id="metrics" aria-label="מדדים"></section>
+  <nav>
+    <button data-tab="process" class="active">עיבוד ובקרה</button>
+    <button data-tab="records">מסמכים שנקלטו</button>
+  </nav>
+  <section id="process">
+    <div class="workspace">
+      <article>
+        <div class="heading">
+          <div><small>01 / מסמך מקור</small><h2>תצוגת חשבונית</h2></div>
+          <select id="sample" aria-label="בחירת חשבונית"></select>
+        </div>
+        <div id="drop" class="drop">
+          <strong>גרירה או בחירת קובץ</strong>
+          <span>תמונה, PDF או טקסט. הקובץ נשאר במכשיר.</span>
+          <input id="file" type="file" accept="image/*,.pdf,.txt,.csv,.json,text/plain,application/pdf" aria-label="בחירת קובץ לחילוץ">
+        </div>
+        <div id="preview" class="preview"></div>
+        <div id="invoice" class="invoice"></div>
+        <button id="extract">חילוץ נתונים</button>
+        <p class="muted">דוגמה קבועה נטענת מהרשימה. קובץ שהעליתם מחולץ מקומית לשדות שאפשר לערוך.</p>
+      </article>
+      <article>
+        <div class="heading">
+          <div><small>02 / בקרת איכות</small><h2>בדיקת נתונים</h2></div>
+          <span id="stage" class="tag">ממתין לחילוץ</span>
+        </div>
+        <div id="review"><div class="empty">בחרו חשבונית או גררו קובץ.</div></div>
+      </article>
+    </div>
+  </section>
+  <section id="records" hidden>
+    <article>
+      <div class="heading">
+        <div><small>03 / ארכיון מקומי</small><h2>מסמכים מאושרים</h2></div>
+        <div class="exports">
+          <button id="export" class="secondary">ייצוא CSV</button>
+          <button id="exportJson" class="secondary">ייצוא JSON</button>
+        </div>
+      </div>
+      <input id="search" placeholder="חיפוש ספק או מספר חשבונית" aria-label="חיפוש">
+      <div id="list"></div>
+    </article>
+  </section>
+  <p id="message" role="status" aria-live="polite"></p>
+</main>
+<footer>Clarvix | פתרונות דיגיטליים ואוטומציה עסקית · הדגמה בלבד</footer>
+<script src="/ga4.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

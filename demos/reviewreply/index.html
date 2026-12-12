@@ -1,0 +1,183 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Clarvix ReviewReply: AI replies to Google Maps reviews with WhatsApp approval. Interactive browser-only demo in Hebrew, Arabic, English and Spanish.">
+<link rel="icon" type="image/svg+xml" href="/images/clarvix-mark.svg?v=clarvix2"><link rel="icon" type="image/png" sizes="32x32" href="/images/favicon-icon-32.png?v=clarvix2"><link rel="apple-touch-icon" sizes="180x180" href="/images/favicon-icon-180.png?v=clarvix2"><link rel="shortcut icon" href="/images/favicon.ico?v=clarvix2">
+<link rel="canonical" href="https://clarvix.net/demos/reviewreply/">
+<meta name="robots" content="index,follow">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Clarvix">
+<meta property="og:locale" content="he_IL">
+<meta property="og:url" content="https://clarvix.net/demos/reviewreply/">
+<meta property="og:title" content="Clarvix ReviewReply · מענה חכם לביקורות Google">
+<meta property="og:description" content="הדגמה אינטראקטיבית למענה על ביקורות גוגל לעסקים מקומיים, עם אישור בוואטסאפ. בעברית, ערבית, אנגלית וספרדית.">
+<meta property="og:image" content="https://clarvix.net/images/logo.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Clarvix ReviewReply · מענה חכם לביקורות Google">
+<meta name="twitter:description" content="הדגמה אינטראקטיבית למענה על ביקורות גוגל לעסקים מקומיים.">
+<meta name="twitter:image" content="https://clarvix.net/images/logo.png">
+<title>Clarvix ReviewReply · מענה חכם לביקורות Google</title>
+<link rel="stylesheet" href="reviewreply.css?v=100">
+</head>
+<body>
+<a class="skip" href="#sim" data-i="skip"></a>
+<main class="wrap">
+  <header class="top">
+    <a class="logo" href="https://clarvix.net/"><img class="cx-mark" src="/images/clarvix-mark.svg?v=clarvix2" alt="" width="18" height="23">Clarvix <b>Solutions</b></a>
+    <div class="top-r">
+      <div class="langs" role="group" aria-label="Language">
+        <button type="button" data-lang="he">עברית</button>
+        <button type="button" data-lang="ar">العربية</button>
+        <button type="button" data-lang="en">EN</button>
+        <button type="button" data-lang="es">ES</button>
+      </div>
+      <a class="pill" href="https://clarvix.net/" data-i="back"></a>
+    </div>
+  </header>
+
+  <section class="hero">
+    <div class="eyebrow" data-i="eyebrow"></div>
+    <h1 data-ih="h1"></h1>
+    <p class="lead-p" data-i="heroP"></p>
+    <div class="hero-cta">
+      <a class="btn btn-primary" href="#sim" data-i="ctaTry"></a>
+      <a class="btn btn-wa js-wa" href="https://wa.me/972534377718" target="_blank" rel="noopener noreferrer" data-i="ctaWa"></a>
+    </div>
+    <ul class="trust">
+      <li><b>5</b><span data-i="trust1"></span></li>
+      <li><b>WA</b><span data-i="trust2"></span></li>
+      <li><b>2</b><span data-i="trust3"></span></li>
+    </ul>
+    <p class="safe" data-i="safe"></p>
+    <nav class="chips" aria-label="Sections">
+      <a href="#sim" data-i="nav1"></a>
+      <a href="#tester" data-i="nav2"></a>
+      <a href="#calc" data-i="nav3"></a>
+      <a href="#plans" data-i="nav4"></a>
+    </nav>
+  </section>
+
+  <noscript><p class="note">This interactive demo needs JavaScript.</p></noscript>
+
+  <section class="module" id="sim" aria-labelledby="h-sim">
+    <div class="mod-head"><span class="number">01</span><h2 id="h-sim" data-i="simTitle"></h2><p data-i="simSub"></p></div>
+    <div class="panel controls">
+      <div class="ctl">
+        <h3 data-i="lblVertical"></h3>
+        <div class="seg wrap-seg" id="vertBtns" role="group">
+          <button type="button" data-vert="dental"><span aria-hidden="true">🦷</span> <span data-i="v_dental"></span></button>
+          <button type="button" data-vert="garage"><span aria-hidden="true">🚗</span> <span data-i="v_garage"></span></button>
+          <button type="button" data-vert="cleaning"><span aria-hidden="true">🛋️</span> <span data-i="v_cleaning"></span></button>
+          <button type="button" data-vert="restaurant"><span aria-hidden="true">🍽️</span> <span data-i="v_restaurant"></span></button>
+        </div>
+      </div>
+      <div class="ctl">
+        <h3 data-i="lblMode"></h3>
+        <div class="modes" role="group">
+          <button type="button" class="mode" data-mode="copilot"><b data-i="modeCop"></b><small data-i="modeCopD"></small></button>
+          <button type="button" class="mode" data-mode="auto"><b data-i="modeAuto"></b><small data-i="modeAutoD"></small></button>
+        </div>
+      </div>
+      <div class="ctl">
+        <h3 data-i="lblTone"></h3>
+        <div class="seg" role="group">
+          <button type="button" data-tone="warm" data-i="tone_warm"></button>
+          <button type="button" data-tone="pro" data-i="tone_pro"></button>
+          <button type="button" data-tone="concise" data-i="tone_concise"></button>
+        </div>
+      </div>
+    </div>
+
+    <div class="sim-grid">
+      <div class="panel feed-panel">
+        <div class="feed-head"><h3 data-i="feedTitle"></h3><span class="stat" id="statAnswered"></span></div>
+        <p class="hint" data-i="feedHint"></p>
+        <div id="feed" class="feed"></div>
+        <button type="button" class="btn btn-ghost reset" id="resetBtn" data-i="reset"></button>
+      </div>
+      <div class="panel prev-panel">
+        <h3 data-i="gTitle"></h3>
+        <div id="gPrev" aria-live="polite"></div>
+      </div>
+      <div class="phone-wrap">
+        <h3 class="phone-title" data-i="waTitle"></h3>
+        <div class="phone">
+          <div class="wa-top"><span class="wa-av">C</span><div><b>Clarvix ReviewReply</b><small data-i="waOnline"></small></div></div>
+          <div class="wa-body" id="waBody" aria-live="polite"></div>
+          <div class="wa-btns" id="waBtns"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="module" id="tester" aria-labelledby="h-test">
+    <div class="mod-head"><span class="number">02</span><h2 id="h-test" data-i="testTitle"></h2><p data-i="testSub"></p></div>
+    <div class="test-grid">
+      <div class="panel">
+        <label for="tBiz" data-i="lblBiz"></label>
+        <input type="text" id="tBiz" maxlength="60" data-ph="phBiz">
+        <label for="tName" data-i="lblName"></label>
+        <input type="text" id="tName" maxlength="40">
+        <label data-i="lblStars"></label>
+        <div class="star-pick" id="tStars" role="group">
+          <button type="button" data-star="1">★</button><button type="button" data-star="2">★</button><button type="button" data-star="3">★</button><button type="button" data-star="4">★</button><button type="button" data-star="5">★</button>
+        </div>
+        <label for="tText" data-i="lblText"></label>
+        <textarea id="tText" rows="4" maxlength="800" dir="auto" data-ph="phText"></textarea>
+        <div class="quick"><span data-i="quick"></span>
+          <button type="button" data-q="0">😡 2★ עברית</button>
+          <button type="button" data-q="1">⭐ 5★ English</button>
+          <button type="button" data-q="2">💬 3★ عربي</button>
+          <button type="button" data-q="3">💸 1★ Español</button>
+        </div>
+        <label data-i="lblTone"></label>
+        <div class="seg" role="group">
+          <button type="button" data-tone="warm" data-i="tone_warm"></button>
+          <button type="button" data-tone="pro" data-i="tone_pro"></button>
+          <button type="button" data-tone="concise" data-i="tone_concise"></button>
+        </div>
+        <button type="button" class="btn btn-primary gen" id="tGen" data-i="btnGen"></button>
+        <p class="err" id="tErr" role="alert"></p>
+      </div>
+      <div class="panel out-panel"><div id="tOut" aria-live="polite"></div></div>
+    </div>
+  </section>
+
+  <section class="module" id="calc" aria-labelledby="h-calc">
+    <div class="mod-head"><span class="number">03</span><h2 id="h-calc" data-i="calcTitle"></h2><p data-i="calcSub"></p></div>
+    <div class="calc-grid">
+      <div class="panel">
+        <div class="rng"><label for="cM"><span data-i="lblMonthly"></span><output id="vM"></output></label><input type="range" id="cM" min="1" max="150" value="20"></div>
+        <div class="rng"><label for="cB"><span data-i="lblBacklog"></span><output id="vB"></output></label><input type="range" id="cB" min="0" max="300" value="45"></div>
+        <div class="rng"><label for="cT"><span data-i="lblMin"></span><output id="vT"></output></label><input type="range" id="cT" min="1" max="15" value="6"></div>
+        <p class="hint" data-i="calcNote"></p>
+      </div>
+      <div class="panel calc-out">
+        <div class="kpi"><small data-i="oHours"></small><b id="oH"></b></div>
+        <div class="kpi"><small data-i="oBacklog"></small><b id="oBH"></b></div>
+        <div class="kpi"><small data-i="oRate"></small><b id="oR"></b></div>
+        <div class="kpi rec-kpi"><small data-i="oRec"></small><b id="oRec"></b><span id="oAdd"></span></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="module" id="plans" aria-labelledby="h-plans">
+    <div class="mod-head"><span class="number">04</span><h2 id="h-plans" data-i="priceTitle"></h2><p data-i="priceSub"></p></div>
+    <div class="plans" id="planGrid"></div>
+  </section>
+
+  <section class="final-cta">
+    <h2 data-i="ctaTitle"></h2>
+    <p data-i="ctaP"></p>
+    <a class="btn btn-wa js-wa" href="https://wa.me/972534377718" target="_blank" rel="noopener noreferrer" data-i="ctaWa"></a>
+  </section>
+
+  <footer class="footer" data-i="footer"></footer>
+</main>
+<div class="toast" id="toast" role="status"></div>
+<script src="/ga4.js" defer></script>
+<script src="reviewreply.js?v=100" defer></script>
+</body>
+</html>

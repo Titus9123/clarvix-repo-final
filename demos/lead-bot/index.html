@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lead Bot · סינון לידים וציון חי | Clarvix</title>
+<meta name="description" content="הדגמת בוט סינון לידים של Clarvix: צ׳אט עם תשובות מהירות וטקסט חופשי, עריכת שאלות, ציון בזמן אמת וכרטיס ליד ב-CRM מצומצם. בלי התחברות.">
+<link rel="canonical" href="https://clarvix.net/demos/lead-bot/">
+<meta name="robots" content="index,follow">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Clarvix">
+<meta property="og:locale" content="he_IL">
+<meta property="og:url" content="https://clarvix.net/demos/lead-bot/">
+<meta property="og:title" content="Lead Bot · סינון לידים וציון חי | Clarvix">
+<meta property="og:description" content="צ׳אט סינון, שאלות לעריכה, ציון חי וכרטיס ליד. הכל בדפדפן.">
+<meta property="og:image" content="https://clarvix.net/images/logo.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Lead Bot · סינון לידים וציון חי | Clarvix">
+<meta name="twitter:description" content="צ׳אט סינון, שאלות לעריכה, ציון חי וכרטיס ליד. הכל בדפדפן.">
+<meta name="twitter:image" content="https://clarvix.net/images/logo.png">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="top">
+  <a class="back" href="https://clarvix.net/">חזרה לקטלוג</a>
+  <p class="kicker">LEAD BOT · דמו מקומי</p>
+  <h1>השיחה מדרגת את הליד תוך כדי תנועה</h1>
+  <p class="lede">תשובות מהירות או טקסט חופשי. עורכים את שאלות הסינון, רואים ציון, והליד מופיע בלוח קטן. אין התחברות ואין שליחה לשרת.</p>
+</header>
+<main class="studio">
+  <section class="panel" aria-labelledby="edit-title">
+    <div class="panel-head">
+      <h2 id="edit-title">שאלות הסינון</h2>
+      <button id="add-question" type="button">הוספת שאלה</button>
+    </div>
+    <div id="editor"></div>
+  </section>
+  <section class="phone" aria-label="שיחת הסינון">
+    <header class="chat-head">
+      <button id="reset" type="button">איפוס</button>
+      <div><strong>Clarvix Lead Bot</strong><small>סינון מקומי</small></div>
+    </header>
+    <div id="chat" class="chat" aria-live="polite"></div>
+    <div id="quick" class="quick" aria-label="תשובות מהירות"></div>
+    <form id="composer" class="composer">
+      <input id="input" autocomplete="off" placeholder="אפשר גם לכתוב חופשי…" aria-label="הודעה">
+      <button type="submit" aria-label="שליחה">שליחה</button>
+    </form>
+  </section>
+  <aside class="panel" aria-labelledby="crm-title">
+    <h2 id="crm-title">CRM מצומצם</h2>
+    <p class="score-line">ציון <strong id="score" data-score="0">0</strong> · <span id="score-band">ממתין</span></p>
+    <div id="cards"></div>
+  </aside>
+</main>
+<script src="/ga4.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

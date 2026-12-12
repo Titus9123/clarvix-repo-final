@@ -1,0 +1,3 @@
+# Clarvix Document Processor
+Static Hebrew RTL demo; no real OCR, AI, uploads, or network integrations. Three fictional invoices demonstrate accurate simulated extraction, missing invoice number, and inconsistent total. Review fields against the source, approve, search approved records, export CSV. Browser localStorage only. VAT figures in samples are illustrative. Not accounting software.
+Deploy all files to /var/www/clarvix-demo/documents/; no server changes required. Test each sample, approval blocking, duplicate blocking, CSV export, reload, reset, mobile layout and existing routes. Do not enter real personal information.

@@ -1,0 +1,91 @@
+/* Clarvix Legal surfaces mapped to the official Clarvix system. */
+:root{
+  --navy:#04081a;--navy2:var(--navy-3);--blue:var(--teal);--mint:var(--teal-soft);
+  --green:var(--teal-deep);--ink:var(--ink);--muted:var(--ink-muted);--line:var(--navy-line-2);
+  --bg:var(--navy-1);--white:var(--navy-2);--red:var(--red);--gold:var(--gold);--shadow:var(--shadow-card)
+}
+body{background:var(--navy-1);color:var(--ink);font-family:var(--font-body);}
+body:before{content:"";position:fixed;inset:0;z-index:0;pointer-events:none;background:radial-gradient(ellipse 80% 45% at 50% -10%,rgba(25,227,214,.09),transparent 65%),linear-gradient(180deg,rgba(7,17,42,.18),transparent 35%)}
+.app-shell,.admin-shell{position:relative;z-index:1}
+.topbar{height:76px;padding:0 clamp(16px,4vw,52px);background:rgba(4,8,26,.78);border-bottom:1px solid var(--navy-line);backdrop-filter:saturate(160%) blur(18px);-webkit-backdrop-filter:saturate(160%) blur(18px)}
+.logo{font-family:var(--font-display);letter-spacing:.06em}.logo img{width:26px;height:32px}.logo b{color:var(--teal);border-color:var(--navy-line-2);letter-spacing:.04em}.ghost{border-color:var(--navy-line-2);border-radius:var(--radius-pill);color:var(--ink-muted);transition:.2s}.ghost:hover{border-color:var(--teal);color:var(--teal)}
+.layout{max-width:1500px;position:relative}.sidebar{background:rgba(7,17,42,.72);border-color:var(--navy-line);backdrop-filter:blur(12px);min-height:calc(100vh - 76px)}
+.sidebar .nav{position:static;display:grid;gap:5px;padding:0;background:none;border:0;backdrop-filter:none}
+.firm-card{border-color:var(--navy-line)}.firm-mark{background:var(--teal);color:var(--navy-1);border-radius:var(--radius-pill)}.firm-card strong{color:var(--ink)}.firm-card small,.side-note{color:var(--ink-dim)}
+.nav-btn{color:var(--ink-muted);border-radius:var(--radius-pill);transition:.2s}.nav-btn:hover,.nav-btn.active{background:var(--teal-soft);color:var(--teal);font-weight:600}.nav-btn em{background:var(--navy-3);color:var(--teal)}
+.main{max-width:1260px;padding-top:54px}.page-head h1{color:var(--ink);font-family:var(--font-display);font-weight:500}.page-head p{color:var(--ink-muted)}.eyebrow,.tag{color:var(--teal);font-family:var(--font-mono)}
+.head-counters div{background:rgba(11,26,58,.72);border-color:var(--navy-line-2);border-radius:var(--radius);box-shadow:var(--shadow-card)}.head-counters b{color:var(--teal)}.head-counters small{color:var(--ink-dim)}
+.card,.admin-card{background:linear-gradient(165deg,rgba(11,26,58,.86),rgba(7,17,42,.72)) !important;border:1px solid var(--navy-line-2) !important;border-radius:var(--radius-lg) !important;box-shadow:var(--shadow-card) !important;color:var(--ink)}
+.card p,.admin-card p,.muted{color:var(--ink-muted)}.section-title{border-bottom-color:var(--navy-line)}.section-title h2,.admin-card h2,.intro-card h2{font-family:var(--font-display);color:var(--ink)}
+.phone-panel{border-color:var(--navy-line-2);box-shadow:var(--shadow-card)}.explain .card{background:linear-gradient(165deg,rgba(11,26,58,.86),rgba(7,17,42,.72))}.intro-card em{color:var(--teal);font-style:normal}.secure{color:var(--teal);font-family:var(--font-mono)}
+.primary,.secondary,.danger,.chat-choices button{font-family:var(--font-display);border-radius:var(--radius-pill);transition:transform .15s,background .2s,border-color .2s}.primary{background:var(--teal);color:var(--navy-1);box-shadow:var(--shadow-glow)}.primary:hover{background:var(--teal-bright);transform:translateY(-1px)}.secondary{background:transparent;color:var(--ink);border:1px solid var(--navy-line-2)}.secondary:hover{border-color:var(--teal);color:var(--teal)}.danger{background:var(--red);color:var(--navy-1)}
+input,select,textarea{background:rgba(4,8,26,.55);color:var(--ink);border:1px solid var(--navy-line-2);border-radius:10px;padding:11px 12px;font:inherit}input::placeholder,textarea::placeholder{color:var(--ink-dim)}input:focus,select:focus,textarea:focus{outline:2px solid var(--teal);outline-offset:2px}
+.request,.event-log,.fake-meta,.connection-badge,.pricing-notes,.notice,.call-note,.warning{background:rgba(4,8,26,.45);border-color:var(--navy-line)}.request h3,.event-log h3{color:var(--ink)}.request p,.field,.connection-status dt{color:var(--ink-muted)}.status{background:var(--teal-soft);color:var(--teal)}.status.progress{background:var(--gold-soft);color:var(--gold)}.status.done{background:rgba(25,227,214,.16);color:var(--teal)}
+.connect-icon{background:var(--teal);color:var(--navy-1);border-radius:var(--radius)}.step{border-color:var(--navy-line);color:var(--ink-dim)}.step.active{border-color:var(--teal);color:var(--teal)}.step b{background:var(--navy-3);color:var(--ink-muted)}.step.active b{background:var(--teal);color:var(--navy-1)}.connection-badge{color:var(--ink)}.connection-badge small{color:var(--ink-dim)}
+.cost-result,.call-stage{background:linear-gradient(160deg,var(--navy-3),var(--navy-2));border:1px solid var(--navy-line-2)}.big-total strong{color:var(--teal)}.big-total small,.big-total span,.breakdown small{color:var(--ink-dim)}.date-badge{background:var(--teal-soft);color:var(--teal)}
+.admin-shell{max-width:1480px;padding-top:130px}.admin-logo .brand-word{font-family:var(--font-display);letter-spacing:.18em}.admin-nav a{color:var(--ink-muted);font-size:.9rem}.admin-nav a:hover{color:var(--teal)}.admin-actions a,.admin-actions button,.admin-card button{font-family:var(--font-display);border-color:var(--navy-line-2);background:var(--teal-soft);color:var(--ink);border-radius:var(--radius-pill)}.admin-actions .primary,.admin-card .primary{background:var(--teal);color:var(--navy-1)}.stat{background:rgba(11,26,58,.72);border-color:var(--navy-line-2);border-radius:var(--radius);box-shadow:var(--shadow-card);color:var(--ink-muted)}.stat b{color:var(--teal)}
+.admin-card input,.admin-card textarea,.admin-card select{background:rgba(4,8,26,.55) !important;color:var(--ink) !important;border-color:var(--navy-line-2) !important;border-radius:10px !important}.admin-card a{color:var(--teal)}
+.brand-watermark{top:76px}.brand-watermark img{width:min(58vmin,540px);opacity:.11;filter:drop-shadow(0 0 90px rgba(25,227,214,.22))}
+.clarvix-footer{position:relative;z-index:2;border-top:1px solid var(--navy-line);padding:26px clamp(18px,4vw,60px);color:var(--ink-dim);font:12px var(--font-mono);display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}.clarvix-footer strong{color:var(--teal);font-family:var(--font-display);letter-spacing:.16em}
+@media(max-width:900px){.admin-shell{padding-top:105px}.sidebar{background:rgba(7,17,42,.9);min-height:0}.nav-btn{flex:none}.brand-watermark img{width:78vmin;opacity:.08}}
+@media(max-width:520px){.topbar{height:66px}.main{padding-top:32px}.admin-shell{padding-top:92px}.admin-nav a{display:none}.clarvix-footer{display:block}.clarvix-footer span{display:block;margin-top:8px}}
+
+/* Contrast pass: keep every demo surface legible on the official navy system. */
+:root{
+  --ink:#f3f6fb;
+  --muted:#b9c4dc;
+  --line:var(--navy-line-2);
+}
+body{color:var(--ink)}
+.topbar,.sidebar,.main,.admin-shell,.card,.admin-card,.phone-panel,.explain,.module,.section-title,
+.page-head,.page-head h1,.page-head p,.section-title h2,.section-title p,.intro-card h2,.intro-card p,
+.firm-card strong,.firm-card small,.nav-btn,.nav-btn span,.admin-nav a,.admin-card h1,.admin-card h2,
+.admin-card h3,.admin-card p,.stat,.stat small,.request,.request h3,.request p,.event-log h3,
+.event-log p,.connection-status,.connection-status h2,.connection-status dt,.connection-status dd,
+.field,.field span,.toggle,.toggle span,.step,.step span,.call-stage strong,.call-stage small,
+.incoming-label,.big-total small,.big-total span,.breakdown small,.pricing-notes,.notice,.warning,
+.call-note,.fake-meta,.clarvix-footer span{color:var(--ink)}
+.page-head p,.card p,.admin-card p,.request p,.event-log p,.connection-status dt,.field,
+.step,.call-stage small,.big-total small,.big-total span,.breakdown small,.pricing-notes,
+.notice,.warning,.call-note,.fake-meta,.firm-card small,.stat,.stat small,.clarvix-footer span{color:var(--ink-muted)}
+.sidebar .nav-btn{color:var(--ink-muted)}
+.sidebar .nav-btn.active,.sidebar .nav-btn:hover{color:var(--teal)}
+.admin-nav a:hover,.admin-card a,.admin-card a:hover,.secondary:hover{color:var(--teal)}
+.secondary,.admin-actions a,.admin-actions button,.admin-card button{color:var(--ink)}
+.primary,.danger,.firm-mark,.connect-icon,.step.active b{color:var(--navy-1)}
+input,select,textarea{color:var(--ink)}
+input::placeholder,textarea::placeholder{color:var(--ink-dim)}
+.chat,.chat *{color:#203047}
+.chat .bot,.chat .user,.chat p,.chat span{color:#203047}
+.phone-bar,.phone-bar *{color:var(--ink)}
+.phone-bar .online{color:var(--teal)}
+.chat-choices button{color:var(--ink)}
+.tag,.eyebrow,.secure,.section-kicker,.date-badge,.status,.status.done{color:var(--teal)}
+.status.progress{color:var(--gold)}
+.status-chip,.status-chip.sandbox{color:var(--teal)}
+.admin-actions .primary,.admin-card .primary{color:var(--navy-1)}
+
+/* Final legibility fixes: the official system's generic toggle/button rules must not
+   collapse the admin controls or put pale text on white chat choices. */
+.admin-card .toggle{width:100%;min-width:0;flex:0 0 auto;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:14px 0;box-sizing:border-box}
+.admin-card .toggle span{display:block;flex:1 1 auto;width:auto;min-width:0;color:var(--ink-muted);line-height:1.45;white-space:normal}
+.admin-card .toggle input{flex:0 0 auto;width:18px;height:18px;margin:0;accent-color:var(--teal)}
+.chat-choices button{background:#0b1a3a !important;color:#f3f6fb !important;border:1px solid #79c9e8 !important;box-shadow:0 4px 14px rgba(4,8,26,.16)}
+.chat-choices button:hover,.chat-choices button:focus-visible{background:#123267 !important;color:#ffffff !important;border-color:var(--teal) !important}
+.chat-form button{color:#04121b !important;background:var(--teal) !important}
+
+/* Keep the complete simulator usable without pushing its composer below the
+   fold on narrow and tablet layouts. Conversation content remains scrollable. */
+@media(max-width:900px){
+  .phone-panel{height:340px}
+  .phone-panel .chat{min-height:0}
+  .phone-panel .chat-choices{max-height:110px;padding:7px}
+  .phone-panel .chat-choices button{padding:7px 9px}
+  .phone-panel .phone-bar{padding:10px 14px}
+  .phone-panel .chat-form{padding:6px}
+}
+
+/* Audit all prototype modules: headings must stay light on navy cards. */
+.module h2,.module h3,.connect-brand h2,.eligibility h2,.settings-card h3,.onboarding-card h3{color:var(--ink) !important}
+.danger{background:#d85b6a !important;color:#ffffff !important;border-color:#ff9aa5 !important}
+
