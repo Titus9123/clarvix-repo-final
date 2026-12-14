@@ -1,14 +1,14 @@
 # Clarvix
 
-> Clarvix is a Hebrew-first product catalog for Israeli businesses. It sells Clarvix One (white-label WhatsApp platform for any business), review replies, CRM, document extraction, lead qualification, revenue-leak diagnostics, and read-only account onboarding. Interactive demos run in the browser. Clarvix One prices are final and do not include VAT (עוסק פטור · ללא מע״מ).
+> Clarvix is a Hebrew-first showroom of digital products for Israeli businesses. It sells Clarvix One (white-label WhatsApp platform for any business), review replies, CRM, document extraction, lead qualification, revenue-leak diagnostics, and read-only account onboarding. Interactive demos run in the browser. Clarvix One prices are final and do not include VAT (עוסק פטור · ללא מע״מ).
 
 ## Products
 
-1. Clarvix One — white-label WhatsApp platform for any business: photo-based quotes for any trade, chatbot, appointments, reminders and missed-call replies, with a mobile CRM for the owner. Trial: 14 days free, no card. Starter: ₪149/month. Pro: ₪299/month. Final prices, VAT not included.
-   - Live demo: https://clarvix.net/demos/live/
-   - Product page: https://clarvix.net/demos/smartquote/
-   - Reception demo: https://clarvix.net/demos/whatsapp/
-   - Product: https://one.clarvix.net/
+1. Clarvix One — white-label WhatsApp platform for any business: photo-based quotes for any trade, chatbot, appointments, reminders and missed-call replies, with a mobile CRM for the owner. Trial: 14 days free, no card. Starter: ₪149/month. Pro: ₪299/month. Final prices, VAT not included; an owner who is a licensed dealer (עוסק מורשה) can switch on an optional 18% VAT line.
+   - Product page with the interactive demo (quote demo and WhatsApp reception demo, no sign-up), how it works and FAQ: https://clarvix.net/one (English: https://clarvix.net/en/one)
+   - Try it free (sign-up): https://one.clarvix.net/signup
+   - Log in (owner panel): https://one.clarvix.net/crm
+   - Product (live app): https://one.clarvix.net/
 2. ReviewReply — Google review response copilot for local businesses.
    - Demo: https://clarvix.net/demos/reviewreply/
 3. Business CRM — visual kanban and lead management.
@@ -36,7 +36,9 @@
 
 ## Also on this site
 
-- Catalog: https://clarvix.net/
+- Showroom of all Clarvix products (home): https://clarvix.net/
+- Clarvix One: https://clarvix.net/one and https://clarvix.net/en/one
+- Old URLs /demos/, /demos/live/ and /demos/whatsapp/ redirect to /one; /showroom redirects to the home page.
 - Blog: https://clarvix.net/blog/
 - Privacy: https://clarvix.net/privacy-policy-he.html
 - Accessibility: https://clarvix.net/accessibility.html

@@ -26,3 +26,14 @@
 /extract_dict.js / 301
 /inject_he.js / 301
 /reconstruct_template.js / 301
+
+# Clarvix One lives at /one (HE) and /en/one (EN). The old demo URLs land there; the old showroom path lands on the home page.
+# Exact paths only: /demos/live/assets/*, /demos/live/embed, /demos/whatsapp/embed, /demos/smartquote/ ... are NOT redirected.
+/demos /one 301
+/demos/ /one 301
+/demos/live /one 301
+/demos/live/ /one 301
+/demos/whatsapp /one 301
+/demos/whatsapp/ /one 301
+/showroom / 301
+/showroom/ / 301

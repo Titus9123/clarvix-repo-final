@@ -76,6 +76,25 @@
     });
   }
 
+  // GA4 events (gtag comes from ga4.js; guarded so a blocked script never breaks the page).
+  function track(name, params) {
+    try { if (typeof window.gtag === 'function') window.gtag('event', name, params || {}); } catch (err) {}
+  }
+  document.addEventListener('click', function (e) {
+    var el = e.target && e.target.closest ? e.target.closest('[data-track], #products .card a') : null;
+    if (!el) return;
+    var lang = document.documentElement.lang === 'en' ? 'en' : 'he';
+    if (el.hasAttribute('data-track')) {
+      track(el.getAttribute('data-track'), { placement: el.getAttribute('data-placement') || undefined, language: lang });
+    } else {
+      var card = el.closest('.card');
+      track('showroom_catalog_click', { product: card ? card.id : undefined, destination: el.getAttribute('href') || undefined, language: lang });
+    }
+  });
+  document.querySelectorAll('[data-lang]').forEach(function (btn) {
+    btn.addEventListener('click', function () { track('showroom_language_change', { language: btn.getAttribute('data-lang') }); });
+  });
+
   document.querySelectorAll('.clarvix-public-scan-form').forEach(function (form) {
     form.addEventListener('submit', async function (e) {
       e.preventDefault();

@@ -196,3 +196,21 @@ input:focus-visible, button:focus-visible, a:focus-visible { outline: 3px solid 
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
 }
+
+/* ---- Showroom v2: logo image, Log in button, language links ---- */
+.brand .mark { width: 26px; height: 33px; display: block; }
+.btn-login { background: transparent; color: var(--teal); border-color: var(--teal); }
+.btn-login:hover { background: var(--teal); color: var(--teal-ink); }
+.langs a {
+  color: var(--muted); text-decoration: none; padding: 6px 10px; display: inline-block; font: inherit;
+}
+.langs a[aria-current="page"] { background: var(--teal); color: var(--teal-ink); }
+.btn-login { white-space: nowrap; }
+@media (max-width: 480px) {
+  .nav-row { gap: 10px; }
+  .nav-actions { gap: 6px; }
+  .nav-toggle { font-size: 0; padding: 8px 12px; }
+  .nav-toggle::before { content: "☰"; font-size: 18px; line-height: 1; }
+  .btn-login { padding: 8px 12px; }
+  .langs button, .langs a { padding: 6px 8px; }
+}

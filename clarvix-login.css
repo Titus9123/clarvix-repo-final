@@ -1,0 +1,5 @@
+/* Slim top bar with the Log in button (see clarvix-login.js). Dark, matches the Clarvix look; independent of page CSS. */
+.clx-topbar{display:flex;justify-content:flex-end;align-items:center;box-sizing:border-box;width:100%;padding:6px 16px;background:#07111c;border-bottom:1px solid rgba(140,196,214,.18);position:relative;z-index:2147483000;margin:0;direction:inherit}
+.clx-login{display:inline-flex;align-items:center;font:600 14px/1.4 "Rubik","Segoe UI",system-ui,Arial,sans-serif;color:#1fe0cf;background:transparent;border:1px solid #1fe0cf;border-radius:999px;padding:4px 16px;text-decoration:none;letter-spacing:0}
+.clx-login:hover{background:#1fe0cf;color:#062824}
+.clx-login:focus-visible{outline:3px solid #8ff6ea;outline-offset:2px}

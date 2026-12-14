@@ -67,7 +67,7 @@
               "name": "Clarvix One",
               "applicationCategory": "BusinessApplication",
               "operatingSystem": "Web",
-              "url": "https://clarvix.net/demos/smartquote/",
+              "url": "https://clarvix.net/one",
               "description": "White-label WhatsApp platform for any business: photo-based quotes for any trade, chatbot, appointments, reminders and missed-call replies, with a mobile CRM for the owner."
             }
           },
@@ -83,6 +83,7 @@
     ]
   }
   </script>
+<script src="/clarvix-login.js?v=1" defer></script>
 </head>
 <body>
 <a class="skip" href="#main">דילוג לתוכן</a>
@@ -90,13 +91,12 @@
 <header class="nav">
   <div class="wrap nav-row">
     <a class="brand" href="https://clarvix.net/" aria-label="Clarvix">
-      <svg viewBox="0 0 200 250" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="#1fe0cf" stroke-width="24" stroke-linejoin="miter" aria-hidden="true">
-        <path d="M 100 5 L 195 65 L 115 125 L 195 185 L 100 245 L 5 185 L 5 65 Z"/>
-      </svg>
+      <img class="mark" src="/images/clarvix-mark.svg" alt="" width="26" height="33">
       <span class="wordmark" dir="ltr">CLARVIX</span>
     </a>
     <ul class="nav-links">
       <li><a href="#products"><span data-en="Products">מוצרים</span></a></li>
+      <li><a href="/one">Clarvix One</a></li>
       <li><a href="/blog/"><span data-en="Blog">בלוג</span></a></li>
       <li><a href="#contact"><span data-en="Contact">יצירת קשר</span></a></li>
     </ul>
@@ -105,13 +105,15 @@
         <button type="button" data-lang="he" aria-pressed="true">עברית</button>
         <button type="button" data-lang="en" aria-pressed="false">EN</button>
       </div>
-      <a class="btn btn-wa" href="https://wa.me/972534377718" target="_blank" rel="noopener noreferrer"><span data-en="WhatsApp">וואטסאפ</span></a>
+      <a class="btn btn-login" href="https://one.clarvix.net/crm" data-clx-login="nav" data-track="login_click" data-placement="nav"><span data-en="Log in">כניסה</span></a>
+      <a class="btn btn-wa" href="https://wa.me/972534377718" data-track="whatsapp_click" data-placement="nav" target="_blank" rel="noopener noreferrer"><span data-en="WhatsApp">וואטסאפ</span></a>
       <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="mobileMenu" aria-label="תפריט" data-en-aria="Menu"><span data-en="Menu">תפריט</span></button>
     </div>
   </div>
   <div class="wrap">
     <div class="mobile-menu" id="mobileMenu" hidden>
       <a href="#products"><span data-en="Products">מוצרים</span></a>
+      <a href="/one">Clarvix One</a>
       <a href="/blog/"><span data-en="Blog">בלוג</span></a>
       <a href="#contact"><span data-en="Contact">יצירת קשר</span></a>
     </div>
@@ -133,12 +135,7 @@
         <span class="num">01 · Clarvix One</span>
         <h3><span data-en="White-label WhatsApp platform for any business: photo quotes, chatbot, appointments and reminders">פלטפורמת וואטסאפ במיתוג שלכם לכל עסק: הצעות מחיר מתמונות, צ׳טבוט, תורים ותזכורות</span></h3>
         <p><span data-en="For any trade. A customer sends photos or answers short questions, the bot calculates an exact quote from your price list, and you approve it from the phone. The same assistant answers questions, books appointments, sends reminders and replies to missed calls.">לכל תחום. הלקוח שולח תמונות או עונה על שאלות קצרות, הבוט מחשב הצעת מחיר מדויקת מהמחירון שלכם, ואתם מאשרים מהנייד. אותו עוזר עונה על שאלות, קובע תורים, שולח תזכורות ומחזיר הודעה לשיחות שלא נענו.</span></p>
-        <div class="actions">
-          <a class="btn btn-primary" href="/demos/live/"><span data-en="Try the live demo">לנסות את הדמו החי</span></a>
-          <a class="btn btn-ghost" href="/demos/smartquote/"><span data-en="Product page">דף המוצר</span></a>
-          <a class="btn btn-ghost" href="/demos/whatsapp/"><span data-en="Reception demo">דמו קבלת פניות</span></a>
-          <a class="btn btn-ghost" href="https://one.clarvix.net/" target="_blank" rel="noopener noreferrer"><span data-en="Live product">המוצר החי</span></a>
-        </div>
+        <div class="actions"><a class="btn btn-primary" href="/one"><span data-en="Open Clarvix One">לפתוח את Clarvix One</span></a></div>
       </article>
       <article class="card" id="reviewreply">
         <span class="num">02 · ReviewReply</span>
@@ -244,14 +241,14 @@
       <li><a href="https://wa.me/972534377718"><span data-en="WhatsApp">וואטסאפ</span></a></li>
     </ul>
     <ul>
-      <li><a href="/demos/live/">Clarvix One</a></li>
+      <li><a href="/one">Clarvix One</a></li>
       <li><a href="/demos/connect/">Connect</a></li>
       <li><a href="/adtech-control-tower/">AdTech Control Tower</a></li>
       <li><a href="/revenue-leak-scan-israel/"><span data-en="Revenue leak scan">סריקת דליפות</span></a></li>
     </ul>
   </div>
 </footer>
-<a class="wa-fab" href="https://wa.me/972534377718" target="_blank" rel="noopener noreferrer"><span data-en="WhatsApp Clarvix">וואטסאפ Clarvix</span></a>
+<a class="wa-fab" href="https://wa.me/972534377718" data-track="whatsapp_click" data-placement="fab" target="_blank" rel="noopener noreferrer"><span data-en="WhatsApp Clarvix">וואטסאפ Clarvix</span></a>
 <script src="ga4.js"></script>
 <script src="catalog.js"></script>
 <script src="accessibility-widget.js?v=negative-contrast-live-20260626b" defer></script>

@@ -90,10 +90,10 @@ assert(robots.includes('Sitemap: https://clarvix.net/sitemap.xml'), 'robots.txt 
 const sitemap = fs.readFileSync(path.join(root, 'sitemap.xml'), 'utf8');
 assert(sitemap.includes('<loc>https://clarvix.net/</loc>'), 'sitemap home');
 for (const loc of [
-  '/demos/live/',
+  '/one',
+  '/en/one',
   '/demos/smartquote/',
   '/demos/reviewreply/',
-  '/demos/whatsapp/',
   '/demos/crm/',
   '/demos/documents/',
   '/demos/lead-bot/',
@@ -105,6 +105,8 @@ for (const loc of [
   assert(sitemap.includes('https://clarvix.net' + loc), 'sitemap missing ' + loc);
 }
 
+// /demos/live/ and /demos/whatsapp/ are redirected to /one, so they must not be listed in the sitemap
+assert(!sitemap.includes('https://clarvix.net/demos/live/') && !sitemap.includes('https://clarvix.net/demos/whatsapp/'), 'sitemap must not list the redirected demo URLs');
 const redirectLines = fs.readFileSync(path.join(root, '_redirects'), 'utf8')
   .split('\n')
   .map(line => line.trim())
@@ -133,7 +135,16 @@ const expectedRedirects = {
   '/i18n.js': '/',
   '/extract_dict.js': '/',
   '/inject_he.js': '/',
-  '/reconstruct_template.js': '/'
+  '/reconstruct_template.js': '/',
+  // Clarvix One architecture (v2): old demo URLs -> /one, old showroom path -> home. Exact paths only.
+  '/demos': '/one',
+  '/demos/': '/one',
+  '/demos/live': '/one',
+  '/demos/live/': '/one',
+  '/demos/whatsapp': '/one',
+  '/demos/whatsapp/': '/one',
+  '/showroom': '/',
+  '/showroom/': '/'
 };
 assert(redirectLines.length === Object.keys(expectedRedirects).length, 'unexpected _redirects rule count');
 for (const line of redirectLines) {
@@ -169,6 +180,9 @@ assert(csp && !csp.includes('\n'), 'CSP must be a single header line');
 const banned = [];
 const scanText = walk(path.join(root, 'demos')).concat([
   path.join(root, 'index.html'),
+  path.join(root, 'one.html'),
+  path.join(root, 'en/one.html'),
+  path.join(root, 'one.js'),
   path.join(root, 'llms.txt'),
   path.join(root, 'catalog.js')
 ]).filter(p => /\.(html|js|css|md|txt)$/.test(p));
@@ -190,11 +204,8 @@ const catalogDoc = catalogDom.window.document;
 assert(catalogDoc.documentElement.lang === 'he', 'catalog defaults to Hebrew');
 assert(catalogDoc.documentElement.dir === 'rtl', 'catalog defaults to RTL');
 const wanted = [
-  '/demos/smartquote/',
-  '/demos/live/',
-  'https://one.clarvix.net/',
+  '/one',
   '/demos/reviewreply/',
-  '/demos/whatsapp/',
   '/demos/crm/',
   '/demos/documents/',
   '/demos/lead-bot/',
@@ -209,8 +220,9 @@ const wanted = [
 const hrefs = [...catalogDoc.querySelectorAll('a')].map(a => a.getAttribute('href'));
 for (const href of wanted) assert(hrefs.includes(href), 'catalog missing link ' + href);
 for (const href of wanted.filter(item => item.startsWith('/'))) {
+  // Pages serves one.html at /one (clean URL), so a link without a trailing slash may point at <name>.html
   const file = href.endsWith('/') ? path.join(root, href, 'index.html') : path.join(root, href);
-  assert(fs.existsSync(file), 'missing target for ' + href);
+  assert(fs.existsSync(file) || (!href.endsWith('/') && fs.existsSync(file + '.html')), 'missing target for ' + href);
 }
 assert(!hrefs.includes('/demos/adtech/') && !hrefs.includes('/demos/adtech'), 'no adtech demo link');
 const form = catalogDoc.querySelector('.clarvix-public-scan-form');
@@ -313,14 +325,61 @@ const preserved = [
 for (const rel of preserved) {
   const head = execSync(`git show HEAD:${rel}`, { cwd: root, stdio: ['ignore', 'pipe', 'pipe'] });
   const cur = fs.readFileSync(path.join(root, rel));
-  assert(Buffer.compare(head, cur) === 0, 'preserved file changed: ' + rel);
+  // the only allowed change in a preserved page is the shared Log in script tag (scripts/add-login-script.py)
+  const strip = buf => Buffer.from(buf.toString('utf8').replace(/<script src="\/clarvix-login\.js\?v=[^"]*" defer><\/script>\n?/, ''), 'utf8');
+  assert(Buffer.compare(strip(head), strip(cur)) === 0, 'preserved file changed: ' + rel);
 }
 
+// ---- Clarvix One architecture (v2): showroom home + /one product page ----------------------------------------------
+{
+  const { spawnSync } = require('child_process');
+  for (const [script, args] of [['scripts/make-embeds.py', ['--check']], ['scripts/add-login-script.py', ['--check']], ['demos/live/bump-version.py', ['--check']]]) {
+    const res = spawnSync('python3', [path.join(root, script), ...args], { encoding: 'utf8' });
+    assert(res.status === 0, script + ' --check failed: ' + (res.stdout || '') + (res.stderr || ''));
+  }
+  assert(!/₪/.test(indexHtml), 'home page must not show prices (₪)');
+  assert(indexHtml.includes('href="https://one.clarvix.net/crm"'), 'home needs the Log in button to https://one.clarvix.net/crm');
+  assert(!/\/demos\/(?:live|whatsapp)\//.test(indexHtml), 'home must link to /one, not to the redirected demo URLs');
+  for (const [rel, lang, canonical] of [['one.html', 'he', 'https://clarvix.net/one'], ['en/one.html', 'en', 'https://clarvix.net/en/one']]) {
+    const html = fs.readFileSync(path.join(root, rel), 'utf8');
+    assert(html.includes('<html lang="' + lang + '" dir="' + (lang === 'he' ? 'rtl' : 'ltr') + '">'), rel + ' lang/dir');
+    assert(html.includes('<link rel="canonical" href="' + canonical + '">'), rel + ' canonical');
+    for (const [hl, href] of [['he', 'https://clarvix.net/one'], ['en', 'https://clarvix.net/en/one'], ['x-default', 'https://clarvix.net/one']]) {
+      assert(html.includes('hreflang="' + hl + '" href="' + href + '"'), rel + ' hreflang ' + hl);
+    }
+    const ctaLabel = lang === 'he' ? 'נסו בחינם' : 'Try it free';
+    assert(new RegExp('href="https://one\\.clarvix\\.net/signup"[^>]*>' + ctaLabel + '</a>').test(html), rel + ' CTA "' + ctaLabel + '" -> https://one.clarvix.net/signup');
+    const loginLabel = lang === 'he' ? 'כניסה' : 'Log in';
+    assert(new RegExp('href="https://one\\.clarvix\\.net/crm"[^>]*>' + loginLabel + '</a>').test(html), rel + ' Log in button -> https://one.clarvix.net/crm');
+    assert(html.includes('data-src="/demos/live/embed?lang=' + lang + '"') && html.includes('data-src="/demos/whatsapp/embed?lang=' + lang + '"'), rel + ' demo iframes');
+    assert(/<details class="faq">/.test(html) && html.includes('id="how"') && html.includes('id="demo"'), rel + ' sections demo/how/faq');
+    assert(!/₪|שורא|shura|CCTV|מצלמ|security camera/i.test(html), rel + ' forbidden text (price, Shura, CCTV)');
+    assert(html.includes('https://wa.me/972534377718'), rel + ' WhatsApp link');
+    const ld = jsonLdBlocks(html);
+    const nodes = (ld[0] && ld[0]['@graph']) || [];
+    const hasType = t => nodes.some(n => [].concat(n['@type']).includes(t));
+    assert(hasType('SoftwareApplication') && hasType('Product') && hasType('FAQPage') && hasType('BreadcrumbList'), rel + ' JSON-LD types');
+  }
+  for (const rel of ['demos/live/embed.html', 'demos/whatsapp/embed.html']) {
+    assert(fs.existsSync(path.join(root, rel)), rel + ' missing');
+  }
+  const hdr = fs.readFileSync(path.join(root, '_headers'), 'utf8');
+  assert(/\n\/one\n[\s\S]*?frame-src 'self'/.test(hdr) && /\n\/en\/one\n[\s\S]*?frame-src 'self'/.test(hdr), '_headers: /one and /en/one need frame-src self for the demo iframes');
+  assert(/\/demos\/live\/\*[\s\S]*?frame-ancestors 'self'/.test(hdr) && /\/demos\/whatsapp\/\*[\s\S]*?frame-ancestors 'self'/.test(hdr), '_headers: demo embeds must allow same-origin framing');
+  // the exact-path rules must never swallow what the embed loads
+  const redirectSources = new Set(redirectLines.map(l => l.split(/\s+/)[0]));
+  for (const asset of ['/demos/live/embed', '/demos/live/assets/app.js', '/demos/live/assets/config.js', '/demos/live/heebo.css', '/demos/live/samples/manifest.json', '/demos/whatsapp/embed', '/demos/whatsapp/app.js', '/demos/whatsapp/styles.css', '/one', '/en/one', '/clarvix-login.js']) {
+    assert(!redirectSources.has(asset), '_redirects would redirect an embed asset: ' + asset);
+  }
+}
+
+
 const status = execSync('git status --porcelain', { cwd: root, encoding: 'utf8' }).trim().split('\n').filter(Boolean);
-const allowed = /^(?:index\.html|sitemap\.xml|llms\.txt|_redirects|_headers|catalog\.css|catalog\.js|ga4\.js|scripts\/verify-catalog\.js|demos\/|CHANGES\.md|privacy-policy\.html|privacy-policy-he\.html|privacy-policy-es\.html)/;
+const allowed = /^(?:[^/]+\.html|[^/]+\/.*\.html|one\.(?:css|js)|clarvix-login\.(?:js|css)|scripts\/(?:add-login-script|make-embeds)\.py|index\.html|sitemap\.xml|llms\.txt|_redirects|_headers|catalog\.css|catalog\.js|ga4\.js|scripts\/verify-catalog\.js|demos\/|CHANGES\.md|privacy-policy\.html|privacy-policy-he\.html|privacy-policy-es\.html)/;
 for (const line of status) {
   const rel = line.replace(/^[ MADRCU?!]{1,2}\s+/, '').replace(/.* -> /, '').trim();
   assert(allowed.test(rel), 'unexpected path in the diff: ' + rel);
+  assert(!/^demos\/live\/(?:assets\/|heebo\.css$|samples\/)/.test(rel), 'the /one architecture must not edit the demo assets (they are owned by the demo releases): ' + rel);
 }
 
 (async () => {

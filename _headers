@@ -12,6 +12,30 @@
 # Live demo (/demos/live/): no inline code; Turnstile + SmartQuote demo API. Detach the site-wide CSP and use a stricter one.
 /demos/live/*
   ! Content-Security-Policy
-  Content-Security-Policy: default-src 'self'; base-uri 'self'; object-src 'none'; frame-ancestors 'none'; form-action 'self'; script-src 'self' https://challenges.cloudflare.com https://www.googletagmanager.com https://static.cloudflareinsights.com; style-src 'self' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; connect-src 'self' https://one.clarvix.net https://analytics.google.com https://www.google.com https://www.google-analytics.com https://*.google-analytics.com https://*.analytics.google.com https://stats.g.doubleclick.net https://www.googletagmanager.com https://cloudflareinsights.com https://static.cloudflareinsights.com; frame-src https://challenges.cloudflare.com; worker-src 'self' blob:
+  ! X-Frame-Options
+  X-Frame-Options: SAMEORIGIN
+  Content-Security-Policy: default-src 'self'; base-uri 'self'; object-src 'none'; frame-ancestors 'self'; form-action 'self'; script-src 'self' https://challenges.cloudflare.com https://www.googletagmanager.com https://static.cloudflareinsights.com; style-src 'self' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; connect-src 'self' https://one.clarvix.net https://analytics.google.com https://www.google.com https://www.google-analytics.com https://*.google-analytics.com https://*.analytics.google.com https://stats.g.doubleclick.net https://www.googletagmanager.com https://cloudflareinsights.com https://static.cloudflareinsights.com; frame-src https://challenges.cloudflare.com; worker-src 'self' blob:
+  ! Cache-Control
+  Cache-Control: no-cache
+
+# Clarvix One product page (HE /one, EN /en/one): embeds the two demos from the same origin (frame-src 'self'). Same CSP as the site otherwise.
+/one
+  ! Content-Security-Policy
+  Content-Security-Policy: default-src 'self'; base-uri 'self'; object-src 'none'; frame-ancestors 'none'; form-action 'self' https://n8n.clarvix.net mailto:; script-src 'self' 'unsafe-inline' 'unsafe-eval' https://www.googletagmanager.com https://www.google-analytics.com https://ssl.google-analytics.com https://tagmanager.google.com https://www.google.com https://www.gstatic.com https://connect.facebook.net https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://tagmanager.google.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; media-src 'self' blob: https:; connect-src 'self' https://n8n.clarvix.net https://www.google-analytics.com https://*.google-analytics.com https://*.analytics.google.com https://stats.g.doubleclick.net https://www.googletagmanager.com https://*.googletagmanager.com https://www.google.com https://www.google.co.il https://connect.facebook.net https://www.facebook.com https://*.facebook.com https://cloudflareinsights.com https://static.cloudflareinsights.com https://analytics.google.com; frame-src 'self' https://www.googletagmanager.com https://www.facebook.com https://connect.facebook.net; worker-src 'self' blob:
+  ! Cache-Control
+  Cache-Control: no-cache
+
+/en/one
+  ! Content-Security-Policy
+  Content-Security-Policy: default-src 'self'; base-uri 'self'; object-src 'none'; frame-ancestors 'none'; form-action 'self' https://n8n.clarvix.net mailto:; script-src 'self' 'unsafe-inline' 'unsafe-eval' https://www.googletagmanager.com https://www.google-analytics.com https://ssl.google-analytics.com https://tagmanager.google.com https://www.google.com https://www.gstatic.com https://connect.facebook.net https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://tagmanager.google.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; media-src 'self' blob: https:; connect-src 'self' https://n8n.clarvix.net https://www.google-analytics.com https://*.google-analytics.com https://*.analytics.google.com https://stats.g.doubleclick.net https://www.googletagmanager.com https://*.googletagmanager.com https://www.google.com https://www.google.co.il https://connect.facebook.net https://www.facebook.com https://*.facebook.com https://cloudflareinsights.com https://static.cloudflareinsights.com https://analytics.google.com; frame-src 'self' https://www.googletagmanager.com https://www.facebook.com https://connect.facebook.net; worker-src 'self' blob:
+  ! Cache-Control
+  Cache-Control: no-cache
+
+# Reception demo (/demos/whatsapp/*): /demos/whatsapp/ itself redirects to /one; /demos/whatsapp/embed is framed by /one (same origin only).
+/demos/whatsapp/*
+  ! Content-Security-Policy
+  Content-Security-Policy: default-src 'self'; base-uri 'self'; object-src 'none'; frame-ancestors 'self'; form-action 'self' https://n8n.clarvix.net mailto:; script-src 'self' 'unsafe-inline' 'unsafe-eval' https://www.googletagmanager.com https://www.google-analytics.com https://ssl.google-analytics.com https://tagmanager.google.com https://www.google.com https://www.gstatic.com https://connect.facebook.net https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://tagmanager.google.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; media-src 'self' blob: https:; connect-src 'self' https://n8n.clarvix.net https://www.google-analytics.com https://*.google-analytics.com https://*.analytics.google.com https://stats.g.doubleclick.net https://www.googletagmanager.com https://*.googletagmanager.com https://www.google.com https://www.google.co.il https://connect.facebook.net https://www.facebook.com https://*.facebook.com https://cloudflareinsights.com https://static.cloudflareinsights.com https://analytics.google.com; frame-src https://www.googletagmanager.com https://www.facebook.com https://connect.facebook.net; worker-src 'self' blob:
+  ! X-Frame-Options
+  X-Frame-Options: SAMEORIGIN
   ! Cache-Control
   Cache-Control: no-cache
