@@ -1,36 +1,36 @@
 # Clarvix
 
-> Clarvix is a Hebrew-first product catalog for Israeli businesses. It sells quoting, review replies, WhatsApp reception, CRM, document extraction, lead qualification, revenue-leak diagnostics, and read-only account onboarding. Interactive demos run in the browser. SmartQuote prices are final and do not include VAT (עוסק פטור · ללא מע״מ).
+> Clarvix is a Hebrew-first product catalog for Israeli businesses. It sells Clarvix One (white-label WhatsApp platform for any business), review replies, CRM, document extraction, lead qualification, revenue-leak diagnostics, and read-only account onboarding. Interactive demos run in the browser. Clarvix One prices are final and do not include VAT (עוסק פטור · ללא מע״מ).
 
 ## Products
 
-1. SmartQuote — WhatsApp quoting and a mobile CRM for sofa, upholstery, carpet and mattress cleaning. Trial: 14 days free, no card. Starter: ₪149/month. Pro: ₪299/month. Final prices, VAT not included.
-   - Demo: https://clarvix.net/demos/smartquote/
+1. Clarvix One — white-label WhatsApp platform for any business: photo-based quotes for any trade, chatbot, appointments, reminders and missed-call replies, with a mobile CRM for the owner. Trial: 14 days free, no card. Starter: ₪149/month. Pro: ₪299/month. Final prices, VAT not included.
+   - Live demo: https://clarvix.net/demos/live/
+   - Product page: https://clarvix.net/demos/smartquote/
+   - Reception demo: https://clarvix.net/demos/whatsapp/
    - Product: https://smartquote.clarvix.net/
 2. ReviewReply — Google review response copilot for local businesses.
    - Demo: https://clarvix.net/demos/reviewreply/
-3. Smart Reception — WhatsApp reception for law offices and service businesses.
-   - Demo: https://clarvix.net/demos/whatsapp/
-4. Business CRM — visual kanban and lead management.
+3. Business CRM — visual kanban and lead management.
    - Demo: https://clarvix.net/demos/crm/
-5. Document Processor — invoice and document extraction, including local file upload, in the browser.
+4. Document Processor — invoice and document extraction, including local file upload, in the browser.
    - Demo: https://clarvix.net/demos/documents/
-6. Lead Bot — interactive lead qualification, editable questions, live score, and a mini CRM card.
+5. Lead Bot — interactive lead qualification, editable questions, live score, and a mini CRM card.
    - Demo: https://clarvix.net/demos/lead-bot/
-7. AdTech Control Tower — revenue leak scan, tracking and ads diagnostics, and an executive brief for Israeli SMBs.
+6. AdTech Control Tower — revenue leak scan, tracking and ads diagnostics, and an executive brief for Israeli SMBs.
    - Control tower: https://clarvix.net/adtech-control-tower/
    - Public scan: https://clarvix.net/revenue-leak-scan-israel/
-8. Clarvix Connect — read-only onboarding for GA4, Google Ads, WhatsApp, Calendar, Pipedrive and Shopify.
+7. Clarvix Connect — read-only onboarding for GA4, Google Ads, WhatsApp, Calendar, Pipedrive and Shopify.
    - Demo: https://clarvix.net/demos/connect/
    - Product: https://connect.clarvix.net/
-9. Free Utility Lab — 90+ free browser utilities.
+8. Free Utility Lab — 90+ free browser utilities.
    - https://freeutilitylab.com/
 
 ## Israel and pricing
 
 - Primary language on the catalog and demos: Hebrew, right to left.
 - Market: Israel.
-- SmartQuote prices are in ILS and are final. Clarvix is an exempt dealer (עוסק פטור) and does not add VAT (ללא מע״מ).
+- Clarvix One prices are in ILS and are final. Clarvix is an exempt dealer (עוסק פטור) and does not add VAT (ללא מע״מ).
 - WhatsApp: https://wa.me/972534377718
 - Email: contact@clarvix.net
 

@@ -3,6 +3,7 @@ import { STR } from "./i18n.js";
 import { createClient, ApiError } from "./adapter.js";
 import { createClock } from "./clock.js";
 import { initAnalytics, track } from "./analytics.js";
+import { createTelemetry, moduleOf, normalizeIsraeliPhone } from "./telemetry.js";
 import { PRESETS, PRESET_ORDER, customDefaults } from "./presets.js";
 import { fmtCountdown, timeLabel, dayLabel, dateStr } from "./time.js";
 import { calculateV2 } from "./pricing.js";
@@ -58,7 +59,7 @@ function handleErr(e) {
 function fireEvents(evs) {
   for (const ev of evs || []) {
     const key = ev.name === "demo_complete" ? "complete-" + S.runIndex : ev.name === "demo_start" ? "start-" + (client.id || "") : null;
-    track(ev.name, ev.params, key);
+    trackMapped(ev.name, ev.params, key);
     if (ev.name === "demo_complete" && !S.completed) { S.completed = true; renderCompleteBanner(); }
   }
 }
@@ -85,7 +86,7 @@ function applyLang() {
 async function toggleLang() {
   S.lang = S.lang === "he" ? "en" : "he";
   applyLang();
-  track("demo_step", { step_name: "lang_change", language: S.lang });
+  trackMapped("demo_step", { step_name: "lang_change", language: S.lang });
   renderHeader();
   if (S.view === "demo" && client.id) {
     await act(async () => { const r = await client.messages(0); S.msgs = r.messages; S.lastSeq = r.last_seq; });
@@ -97,10 +98,12 @@ async function toggleLang() {
 function renderHeader() {
   const hd = $("#hdr");
   hd.replaceChildren(
-    h("a", { class: "brand", href: "/" }, h("span", { class: "logo-dot" }), "Clarvix"),
+    h("a", { class: "brand", href: "https://clarvix.net/", "aria-label": "Clarvix One" },
+      h("img", { class: "mark", src: "assets/clarvix-mark.svg", alt: "Clarvix", width: 34, height: 42 }),
+      h("span", { class: "brand-txt" }, h("span", { class: "eyebrow" }, t("brandEyebrow")), h("strong", {}, "Clarvix One"))),
     h("div", { class: "hdr-actions" },
       client.kind === "mock" ? h("span", { class: "mock-badge", title: "DEMO_API_BASE = mock" }, t("mock")) : null,
-      h("a", { class: "btn ghost sm", href: CFG.WHATSAPP_URL, target: "_blank", rel: "noopener", "data-testid": "wa-link", onclick: () => track("whatsapp_click", { location: "header", language: S.lang, preset: (S.biz && S.biz.preset_id) || "none" }) }, t("whatsapp")),
+      h("a", { class: "btn ghost sm", href: CFG.WHATSAPP_URL, target: "_blank", rel: "noopener", "data-testid": "wa-link", onclick: () => trackMapped("whatsapp_click", { location: "header", language: S.lang, preset: (S.biz && S.biz.preset_id) || "none" }) }, t("whatsapp")),
       h("button", { class: "btn ghost sm", "data-testid": "lang-toggle", onclick: toggleLang, "aria-label": "language" }, t("langBtn"))));
   $("#ftr").replaceChildren(h("p", {}, t("demoNote")), h("p", {}, t("vatNote")));
 }
@@ -251,7 +254,7 @@ async function startDemo(presetId, custom) {
       if (custom) await client.setBusiness({ custom });
       S.runIndex = s.run.index;
     }
-    track("demo_step", { step_name: custom ? "business_configured" : "preset_selected", step_index: 1, preset: presetId || "custom", language: S.lang });
+    trackMapped("demo_step", { step_name: custom ? "business_configured" : "preset_selected", step_index: 1, preset: presetId || "custom", language: S.lang });
     await loadAll(true);
     S.view = "demo"; S.completed = false; S.expired = false;
     render();
@@ -332,7 +335,7 @@ function renderQuota() {
     h("span", { class: "grow" }),
     h("button", { class: "btn ghost sm", "data-testid": "reset-btn", onclick: doReset, disabled: q.runs.remaining === 0 ? true : null }, t("reset")),
     h("button", { class: "btn ghost sm", "data-testid": "change-btn", onclick: doChange, disabled: q.runs.remaining === 0 ? true : null }, t("change")),
-    h("button", { class: "btn primary sm", "data-testid": "cta-trial", onclick: () => openConvert("quota_bar") }, t("cta")));
+    h("button", { class: "btn primary sm", "data-testid": "cta-trial", onclick: () => openLeads("quota_bar") }, t("leadTitle")));
 }
 setInterval(() => {
   if (S.view !== "demo" || !S.quota || S.expired) return;
@@ -536,12 +539,14 @@ function leadView(l) {
 }
 
 // ---------------------------------------------------------------- completion / convert / expiry
+function renderFeedbackLater() { setTimeout(renderFeedback, 0); }
 function renderCompleteBanner() {
   const c = $("#complete"); if (!c) return;
-  c.replaceChildren(h("div", { class: "banner", "data-testid": "complete-banner" }, h("span", {}, t("complete")), h("button", { class: "btn primary", onclick: () => openConvert("complete_banner") }, t("cta"))));
+  renderFeedbackLater();
+  c.replaceChildren(h("div", { class: "banner", "data-testid": "complete-banner" }, h("span", {}, t("complete")), h("button", { class: "btn primary", onclick: () => openLeads("complete_banner") }, t("leadTitle"))));
 }
 function openConvert(location) {
-  if (!client.id || S.expired) { const u = new URL(CFG.SIGNUP_URL); u.searchParams.set("lang", S.lang); u.searchParams.set("utm_source", "clarvix.net"); u.searchParams.set("utm_medium", "demo"); u.searchParams.set("utm_campaign", "demo_" + ((S.biz && S.biz.preset_id) || "none")); u.searchParams.set("utm_content", location); track("cta_trial_click", { location, language: S.lang }); window.__lastSignupUrl = u.href; window.location.assign(u.href); return; }
+  if (!client.id || S.expired) { const u = new URL(CFG.SIGNUP_URL); u.searchParams.set("lang", S.lang); u.searchParams.set("utm_source", "clarvix.net"); u.searchParams.set("utm_medium", "demo"); u.searchParams.set("utm_campaign", "demo_" + ((S.biz && S.biz.preset_id) || "none")); u.searchParams.set("utm_content", location); trackMapped("cta_trial_click", { location, language: S.lang }); window.__lastSignupUrl = u.href; window.location.assign(u.href); return; }
   const consent = h("input", { type: "checkbox", "data-testid": "consent" });
   const dlg = h("dialog", { class: "dlg", "data-testid": "convert-dialog" },
     h("h3", {}, t("cvTitle")),
@@ -564,9 +569,10 @@ function showExpired() {
   const ov = h("div", { class: "overlay", id: "expired", "data-testid": "expired" }, h("div", { class: "card" },
     h("h2", {}, t("expired")), h("p", {}, t("expiredDesc")),
     h("div", { class: "row center" },
-      h("button", { class: "btn primary", onclick: () => openConvert("expired") }, t("cta")),
+      h("button", { class: "btn primary", onclick: () => openLeads("expired") }, t("leadTitle")),
       h("button", { class: "btn ghost", "data-testid": "new-demo", onclick: () => { ov.remove(); S.view = "pick"; S.biz = null; S.msgs = []; S.expired = false; client.session = null; render(); } }, t("newDemo")))));
   document.body.append(ov);
+  ov.querySelector(".card").append(feedbackBox());
 }
 
 // ---------------------------------------------------------------- polling (HttpAdapter): chat updates every 2.5 s, only while waiting
@@ -575,6 +581,122 @@ setInterval(() => {
   syncChat().catch(handleErr);
 }, 2500);
 
+
+// ---------------------------------------------------------------- 1.13.0: events, feedback, leads form
+const TEL = createTelemetry({ base: BASE, adapter: client.a, getSessionId: () => client.id, getModule: (preset) => (S.biz && S.biz.config) ? moduleOf(S.biz.config) : (preset && PRESETS[preset] ? moduleOf(PRESETS[preset].business) : "none") });
+window.__demoTelemetry = TEL;
+const _track = track;
+// every GA4 event is mirrored to POST /events when it has a 1.13.0 counterpart (fire-and-forget)
+function trackMapped(name, params, key) { _track(name, params, key); TEL.fromGa4(name, params || {}); }
+
+const FB = { done: false, choice: null };
+function feedbackBox() {
+  const box = h("div", { class: "fb", "data-testid": "feedback" });
+  if (FB.done) { box.append(h("p", { class: "fb-thanks", role: "status", "data-testid": "feedback-thanks" }, t("fbThanks"))); return box; }
+  const comment = h("textarea", { class: "in fb-comment", maxlength: 280, rows: 2, "data-testid": "feedback-comment", placeholder: t("fbComment"), "aria-label": t("fbComment") });
+  const send = () => { TEL.feedback(FB.choice, comment.value.trim()); FB.done = true; renderFeedback(); };
+  const opts = h("div", { class: "fb-opts", role: "group", "aria-label": t("fbAsk") },
+    ["yes", "maybe", "no"].map((v) => h("button", { type: "button", class: "btn ghost sm fb-opt" + (FB.choice === v ? " on" : ""), "aria-pressed": FB.choice === v ? "true" : "false", "data-testid": "feedback-" + v,
+      onclick: () => { FB.choice = v; renderFeedback(); } }, t("fb_" + v))));
+  box.append(h("span", { class: "fb-ask" }, t("fbAsk")), opts);
+  if (FB.choice) box.append(h("div", { class: "fb-more" }, comment, h("button", { type: "button", class: "btn primary sm", "data-testid": "feedback-send", onclick: send }, t("fbSend"))));
+  return box;
+}
+function renderFeedback() {
+  const c = $("#complete"); if (!c) return;
+  const old = c.querySelector('[data-testid="feedback"]'); if (old) old.remove();
+  if (S.completed || S.expired) c.append(feedbackBox());
+}
+
+// Leads form Turnstile: its own widget, rendered when the dialog opens, so the token is fresh and single-use.
+const LTS = { id: null, token: null, waiters: [], failed: false };
+function leadTsReset() { LTS.token = null; LTS.failed = false; if (LTS.id != null && window.turnstile) { try { window.turnstile.reset(LTS.id); } catch { /* gone */ } } }
+async function leadTsRender() {
+  LTS.id = null; LTS.token = null; LTS.failed = false; LTS.waiters = [];
+  try { await tsInit(); } catch { /* script may still load below */ }
+  if (!window.turnstile || !TS.key) { LTS.failed = true; return; }
+  LTS.id = window.turnstile.render("#lead-ts", {
+    sitekey: TS.key, language: S.lang, action: "demo_lead", theme: "light", "refresh-expired": "auto",
+    callback: (tok) => { LTS.failed = false; const w = LTS.waiters.shift(); if (w) w.res(tok); else LTS.token = tok; },
+    "error-callback": () => { LTS.failed = true; for (const w of LTS.waiters.splice(0)) w.rej(new Error("ts")); return true; },
+    "expired-callback": () => { LTS.token = null; },
+  });
+}
+function leadTsToken() {
+  if (LTS.token) { const x = LTS.token; LTS.token = null; return Promise.resolve(x); }
+  if (LTS.failed || LTS.id == null) return Promise.reject(new Error("ts"));
+  return new Promise((res, rej) => { LTS.waiters.push({ res, rej }); setTimeout(() => rej(new Error("ts_timeout")), 60000); });
+}
+
+function openLeads(loc) {
+  trackMapped("cta_trial_click", { location: loc, language: S.lang });
+  const fld = (id, label, input) => h("label", { class: "lf-field", for: "lf-" + id }, h("span", {}, label), input, h("small", { class: "lf-err", id: "lf-err-" + id, "data-testid": "lead-err-" + id, role: "alert" }));
+  const name = h("input", { id: "lf-name", class: "in", "data-testid": "lead-name", maxlength: 80, autocomplete: "name" });
+  const btype = h("select", { id: "lf-btype", class: "in", "data-testid": "lead-btype" }, h("option", { value: "" }, t("leadChoose")),
+    PRESET_ORDER.map((id) => h("option", { value: id }, PRESETS[id].name[S.lang] || PRESETS[id].name.he)), h("option", { value: "other" }, t("leadOther")));
+  const bother = h("input", { id: "lf-bother", class: "in", "data-testid": "lead-bother", maxlength: 60, placeholder: t("leadOtherPh") });
+  const otherWrap = h("div", { class: "lf-other hidden" }, bother);
+  btype.addEventListener("change", () => otherWrap.classList.toggle("hidden", btype.value !== "other"));
+  const phone = h("input", { id: "lf-phone", class: "in", type: "tel", inputmode: "tel", dir: "ltr", "data-testid": "lead-phone", maxlength: 20, autocomplete: "tel", placeholder: "050-123-4567" });
+  const interest = h("select", { id: "lf-interest", class: "in", "data-testid": "lead-interest" },
+    h("option", { value: "" }, t("leadChoose")), h("option", { value: "quote" }, t("leadQuote")), h("option", { value: "reception" }, t("leadReception")), h("option", { value: "both" }, t("leadBoth")));
+  const consent = h("input", { id: "lf-consent", type: "checkbox", "data-testid": "lead-consent" });
+  const msg = h("div", { class: "lf-msg", "data-testid": "lead-msg", role: "alert" });
+  const submit = h("button", { type: "submit", class: "btn primary", "data-testid": "lead-submit" }, t("leadSend"));
+  const setErr = (id, txt) => { const e = $("#lf-err-" + id); if (e) e.textContent = txt || ""; };
+  const form = h("form", { class: "lf", novalidate: true, "data-testid": "lead-form" },
+    fld("name", t("leadName"), name),
+    fld("btype", t("leadBtype"), btype), otherWrap,
+    fld("phone", t("leadPhone"), phone),
+    fld("interest", t("leadInterest"), interest),
+    h("div", { class: "lf-consent" }, h("label", { class: "chk" }, consent, h("span", {}, t("leadConsent"), " ", h("a", { href: CFG.PRIVACY_URL, target: "_blank", rel: "noopener", "data-testid": "lead-privacy" }, t("privacy")))),
+      h("small", { class: "lf-err", id: "lf-err-consent", "data-testid": "lead-err-consent", role: "alert" })),
+    h("div", { id: "lead-ts", class: "lead-ts", "data-testid": "lead-turnstile" }),
+    msg,
+    h("div", { class: "row end" },
+      h("button", { type: "button", class: "btn ghost", "data-testid": "lead-secondary", onclick: () => { dlg.close(); openConvert(loc + "_signup"); } }, t("leadSecondary")),
+      submit));
+  const dlg = h("dialog", { class: "dlg lead-dlg", "data-testid": "lead-dialog", "aria-labelledby": "lf-title" },
+    h("div", { class: "lf-head" }, h("h3", { id: "lf-title" }, t("leadTitle")), h("button", { type: "button", class: "btn ghost sm", "data-testid": "lead-close", "aria-label": t("close"), onclick: () => dlg.close() }, "✕")),
+    h("p", { class: "muted" }, t("leadSub")), form);
+  let busy = false;
+  form.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    if (busy) return;
+    ["name", "btype", "phone", "interest", "consent"].forEach((k) => setErr(k, "")); msg.textContent = "";
+    let ok = true;
+    const nm = name.value.trim();
+    if (nm.length < 2) { setErr("name", t("leadErrName")); ok = false; }
+    let bt = btype.value;
+    if (!bt) { setErr("btype", t("leadErrBtype")); ok = false; }
+    else if (bt === "other") { bt = bother.value.trim(); if (bt.length < 2) { setErr("btype", t("leadErrOther")); ok = false; } }
+    else bt = (PRESETS[bt].name[S.lang] || PRESETS[bt].name.he);
+    const ph = normalizeIsraeliPhone(phone.value);
+    if (!ph) { setErr("phone", t("leadErrPhone")); ok = false; }
+    if (!interest.value) { setErr("interest", t("leadErrInterest")); ok = false; }
+    if (!consent.checked) { setErr("consent", t("leadErrConsent")); ok = false; }
+    if (!ok) return;
+    busy = true; submit.disabled = true;
+    try {
+      let tok;
+      try { tok = await leadTsToken(); } catch { msg.textContent = t("tsFailed"); leadTsReset(); return; }
+      try {
+        await TEL.lead({ name: nm, business_type: bt, whatsapp_phone: ph, module_interest: interest.value, consent: true, turnstile_token: tok });
+      } catch (err) {
+        leadTsReset(); // token consumed: get a fresh one for the retry
+        msg.textContent = err && err.code === "TURNSTILE_FAILED" ? t("tsFailed") : err && err.code === "VALIDATION_ERROR" ? t("leadErrGeneric") : t("leadErrApi");
+        return;
+      }
+      leadTsReset();
+      dlg.replaceChildren(h("div", { class: "lf-success", "data-testid": "lead-success", role: "status" }, h("h3", {}, t("leadOkTitle")), h("p", {}, t("leadOkText")),
+        h("div", { class: "row end" }, h("button", { type: "button", class: "btn primary", "data-testid": "lead-done", onclick: () => dlg.close() }, t("close")))));
+    } finally { busy = false; submit.disabled = false; }
+  });
+  dlg.addEventListener("close", () => { if (LTS.id != null && window.turnstile) { try { window.turnstile.remove(LTS.id); } catch { /* gone */ } } LTS.id = null; dlg.remove(); });
+  document.body.append(dlg); dlg.showModal();
+  leadTsRender();
+}
+
 // ---------------------------------------------------------------- boot
 initAnalytics();
 applyLang();
@@ -582,4 +704,4 @@ render();
 ensureTsWrap();
 if (BASE === "mock" && qs.get("ts_fail")) client.a.failTurnstile = Number(qs.get("ts_fail")) || 1; // test hook
 tsInit().catch(() => {}); // eager: token is usually ready before the first click
-track("demo_step", { step_name: "view", step_index: 0, language: S.lang });
+trackMapped("demo_step", { step_name: "view", step_index: 0, language: S.lang });

@@ -5,3 +5,14 @@
 /* Responsive viewport-safe chat: history scrolls, controls stay visible. */
 *,*::before,*::after{box-sizing:border-box}.main{min-width:0}.module-grid{min-width:0}.phone-panel{height:clamp(360px,calc(100vh - 280px),680px);min-height:0;max-height:680px}.phone-panel .chat{height:auto;min-height:0!important;overflow-y:auto;overflow-x:hidden}.phone-panel .chat-choices{max-height:150px;overflow-y:auto;overflow-x:hidden}.phone-panel .chat-form{min-height:54px}.phone-panel .chat-form input{min-width:0}@media(max-width:900px){.phone-panel{height:clamp(500px,calc(100vh - 265px),680px);max-height:680px}}@media(max-width:520px){.phone-panel{height:280px;min-height:280px;max-height:280px}.phone-panel .chat-choices{max-height:72px}.main{padding-top:22px}}
 
+
+/* Header brand = real Clarvix logo lockup, same as the Spanish showroom (img.mark 34x42 + eyebrow + strong "Clarvix One"). Identical in he/en; only the side mirrors. */
+.topbar .logo.brand-lockup{display:inline-flex;gap:8px;align-items:center;text-decoration:none;text-align:start;letter-spacing:normal}
+.brand-lockup .mark{width:34px;height:42px;display:block;flex:none}
+.brand-lockup .brand-txt{display:flex;flex-direction:column;line-height:1.2}
+.brand-lockup .eyebrow{color:#19e3d6;font-weight:800;letter-spacing:.04em;text-transform:uppercase;font-size:12px;white-space:nowrap}
+.brand-lockup strong{font-weight:700;font-size:1rem;color:#fff;white-space:nowrap}
+.back-catalog{margin-inline-end:8px}
+/* Mobile: the lockup + back link + actions must fit 390 px without horizontal overflow. */
+@media(max-width:640px){.topbar{gap:6px;flex-wrap:wrap;height:auto;min-height:66px;padding-block:6px}.topbar .back-catalog{margin-inline-end:0;padding-inline:8px}.top-actions{gap:6px}.topbar .logo.brand-lockup{gap:6px}.brand-lockup .mark{width:28px;height:35px}}
+@media(max-width:420px){.topbar .back-catalog{display:none}}

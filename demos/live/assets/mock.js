@@ -682,4 +682,42 @@ export class MockAdapter {
     try { return calculateV2(this.s.business, values, this.s.quote_inputs); }
     catch (e) { if (e instanceof PricingError) this._err(400, "VALIDATION_ERROR", [{ field: e.field, reason: e.reason }]); throw e; }
   }
+
+  // ---------------- 1.13.0: events / feedback / leads (mock mirror)
+  // Recorded in memory and exposed on window.__mockApi for the e2e tests. ?api_fail=events,feedback,leads simulates server failures.
+  record(path, body) {
+    this.api = this.api || { events: [], feedback: [], leads: [] };
+    const k = path.replace("/", "");
+    const fail = new URLSearchParams(location.search).get("api_fail") || "";
+    if (fail.split(",").includes(k)) throw new Error("mock_api_failure");
+    if (k === "events") {
+      if (!body || !body.session_id || !["demo_open", "module_selected", "step_reached", "quote_shown", "appointment_booked", "demo_completed", "cta_clicked"].includes(body.type)) this._err(400, "VALIDATION_ERROR");
+      this.api.events.push(body);
+    } else if (k === "feedback") {
+      if (!body || !body.session_id || !["yes", "maybe", "no"].includes(body.useful) || (body.comment && body.comment.length > 280)) this._err(400, "VALIDATION_ERROR");
+      this.api.feedback.push(body);
+    }
+    if (typeof window !== "undefined") window.__mockApi = this.api;
+    return { ok: true };
+  }
+  async submitLead(body) {
+    await this._wait();
+    this.api = this.api || { events: [], feedback: [], leads: [] };
+    const fail = new URLSearchParams(location.search).get("api_fail") || "";
+    if (fail.split(",").includes("leads")) { const e = new Error("NETWORK"); e.code = "NETWORK"; throw e; }
+    const b = body || {};
+    const det = [];
+    if (!b.name || String(b.name).trim().length < 2) det.push({ field: "name", reason: "required" });
+    if (!b.business_type || String(b.business_type).trim().length < 2) det.push({ field: "business_type", reason: "required" });
+    if (!/^\+972[2-9]\d{7,8}$/.test(String(b.whatsapp_phone || ""))) det.push({ field: "whatsapp_phone", reason: "invalid" });
+    if (!["quote", "reception", "both"].includes(b.module_interest)) det.push({ field: "module_interest", reason: "invalid" });
+    if (b.consent !== true) det.push({ field: "consent", reason: "required" });
+    if (det.length) this._err(400, "VALIDATION_ERROR", det);
+    this.lastLeadTurnstileToken = b.turnstile_token || null;
+    if (!b.turnstile_token || (this.failTurnstile > 0 && this.failTurnstile--)) this._err(403, "TURNSTILE_FAILED");
+    (this._leadTokens = this._leadTokens || new Set()).add(b.turnstile_token);
+    this.api.leads.push({ ...b, turnstile_token: "[token]" });
+    if (typeof window !== "undefined") window.__mockApi = this.api;
+    return { ok: true, lead_id: "dl_" + rnd(8) };
+  }
 }

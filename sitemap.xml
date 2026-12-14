@@ -234,10 +234,21 @@
     <xhtml:link rel="alternate" hreflang="x-default" href="https://clarvix.net/revenue-leak-monitoring-israel/" />
     <changefreq>weekly</changefreq><priority>0.8</priority>
   </url>
-  <url><loc>https://clarvix.net/demos/smartquote/</loc><changefreq>weekly</changefreq><priority>0.9</priority></url>
+  <url><loc>https://clarvix.net/demos/live/</loc>
+    <xhtml:link rel="alternate" hreflang="he" href="https://clarvix.net/demos/live/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://clarvix.net/demos/live/?lang=en" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://clarvix.net/demos/live/" />
+  <changefreq>weekly</changefreq><priority>0.9</priority></url>
+  <url><loc>https://clarvix.net/demos/smartquote/</loc>
+    <xhtml:link rel="alternate" hreflang="he" href="https://clarvix.net/demos/smartquote/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://clarvix.net/demos/smartquote/?lang=en" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://clarvix.net/demos/smartquote/" /><changefreq>weekly</changefreq><priority>0.9</priority></url>
   <url><loc>https://clarvix.net/demos/smartquote/classic/</loc><changefreq>weekly</changefreq><priority>0.5</priority></url>
   <url><loc>https://clarvix.net/demos/reviewreply/</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
-  <url><loc>https://clarvix.net/demos/whatsapp/</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://clarvix.net/demos/whatsapp/</loc>
+    <xhtml:link rel="alternate" hreflang="he" href="https://clarvix.net/demos/whatsapp/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://clarvix.net/demos/whatsapp/?lang=en" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://clarvix.net/demos/whatsapp/" /><changefreq>weekly</changefreq><priority>0.8</priority></url>
   <url><loc>https://clarvix.net/demos/crm/</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
   <url><loc>https://clarvix.net/demos/documents/</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
   <url><loc>https://clarvix.net/demos/lead-bot/</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>

@@ -11,3 +11,8 @@
 /movebudget/ https://freeutilitylab.com/movebudget/ 301
 /mealplansheet https://freeutilitylab.com/mealplansheet/ 301
 /mealplansheet/ https://freeutilitylab.com/mealplansheet/ 301
+
+# Privacy policy short link (used by the demo lead form and the platform)
+/privacy /privacy-policy-he.html 301
+/privacy/ /privacy-policy-he.html 301
+/en/privacy /privacy-policy.html 301

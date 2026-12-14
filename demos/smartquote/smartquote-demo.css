@@ -208,3 +208,12 @@ input[type=file]{font-size:13px;max-width:100%}
 
 /* v2.1 fixed plan & billing panel */
 .billing-fixed{margin-bottom:18px;border-inline-start:5px solid var(--b)}.bill-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:12px}.bill-head h3{margin:0}.bill-ro{font-size:12.5px;color:var(--muted);background:var(--bg);border:1px solid var(--line);border-radius:20px;padding:4px 10px}.billgrid{grid-template-columns:repeat(4,1fr)}.billgrid small{display:block;font-size:11.5px;color:var(--muted);margin-top:3px}#billWa{display:inline-flex;text-decoration:none;margin-top:4px}@media(max-width:900px){.billgrid{grid-template-columns:1fr 1fr}}@media(max-width:560px){.billgrid{grid-template-columns:1fr}}
+
+/* Header brand = real Clarvix logo lockup, same as the Spanish showroom (img.mark 34x42 + eyebrow + strong "Clarvix One"). Identical in he/en; only the side mirrors. */
+.top .logo.brand-lockup{display:inline-flex;gap:8px;align-items:center;text-decoration:none;text-align:start;font-size:1rem;font-weight:400;color:var(--n)}
+.brand-lockup .mark{width:34px;height:42px;display:block;flex:none}
+.brand-lockup .brand-txt{display:flex;flex-direction:column;line-height:1.2}
+.brand-lockup .eyebrow{color:#0F766E;font-weight:800;letter-spacing:.04em;text-transform:uppercase;font-size:12px;white-space:nowrap}
+.brand-lockup strong{font-weight:700;font-size:1rem;color:var(--n);white-space:nowrap}
+/* Fix (390 px): the v1.6.1 rule ".plans{grid-template-columns:repeat(4,1fr)}" comes after the mobile rule and kept 4 columns on phones. */
+@media(max-width:900px){.plans{grid-template-columns:minmax(0,1fr)}.stage{grid-template-columns:minmax(0,1fr)}.device{min-width:0}}

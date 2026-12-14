@@ -2,21 +2,21 @@
 <html lang="he" dir="rtl">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="description" content="מרכז ניהול להדגמת Smart Reception של Clarvix. סביבת דמו מקומית, בלי שליחת הודעות אמיתיות.">
+<meta name="description" content="מרכז ניהול להדגמת Clarvix One של Clarvix. סביבת דמו מקומית, בלי שליחת הודעות אמיתיות.">
 <link rel="canonical" href="https://clarvix.net/demos/whatsapp/admin/">
 <meta name="robots" content="noindex,nofollow">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Clarvix">
 <meta property="og:locale" content="he_IL">
 <meta property="og:url" content="https://clarvix.net/demos/whatsapp/admin/">
-<meta property="og:title" content="Smart Reception · מרכז ניהול | Clarvix">
+<meta property="og:title" content="Clarvix One · מרכז ניהול | Clarvix">
 <meta property="og:description" content="מרכז ניהול להדגמת קבלת WhatsApp. סביבת דמו מקומית בלבד.">
 <meta property="og:image" content="https://clarvix.net/images/logo.png">
 <meta name="twitter:card" content="summary">
-<meta name="twitter:title" content="Smart Reception · מרכז ניהול | Clarvix">
+<meta name="twitter:title" content="Clarvix One · מרכז ניהול | Clarvix">
 <meta name="twitter:description" content="מרכז ניהול להדגמת קבלת WhatsApp. סביבת דמו מקומית בלבד.">
 <meta name="twitter:image" content="https://clarvix.net/images/logo.png">
-<title>Smart Reception · מרכז ניהול | Clarvix</title>
+<title>Clarvix One · מרכז ניהול | Clarvix</title>
 <link rel="icon" type="image/png" sizes="16x16" href="/demos/whatsapp/clarvix-assets/images/clarvix-favicon-16.png">
 <link rel="icon" type="image/png" sizes="32x32" href="/demos/whatsapp/clarvix-assets/images/clarvix-favicon-32.png">
 <link rel="icon" type="image/png" sizes="64x64" href="/demos/whatsapp/clarvix-assets/images/clarvix-favicon-64.png">
@@ -30,13 +30,13 @@
 </style>
 </head>
 <body>
-<header class="topbar"><div class="topbar-inner"><a class="logo admin-logo" href="https://clarvix.net/" aria-label="Clarvix"><img src="/demos/whatsapp/clarvix-assets/images/clarvix-mark.svg" alt="Clarvix"><span class="brand-word">CLARVIX</span><b>Legal Admin</b></a><nav class="admin-nav"><a href="/demos/whatsapp/">WhatsApp demo</a><a href="https://connect.clarvix.net/whatsapp/">Connect</a><button id="langBtn" class="ghost">EN</button><button id="resetDemo" class="ghost">איפוס</button></nav></div></header>
+<header class="topbar"><div class="topbar-inner"><a class="logo admin-logo" href="https://clarvix.net/" aria-label="Clarvix"><img src="/demos/whatsapp/clarvix-assets/images/clarvix-mark.svg" alt="Clarvix"><span class="brand-word">CLARVIX</span><b>One Admin</b></a><nav class="admin-nav"><a href="/demos/whatsapp/">WhatsApp demo</a><a href="https://connect.clarvix.net/whatsapp/">Connect</a><button id="langBtn" class="ghost">EN</button><button id="resetDemo" class="ghost">איפוס</button></nav></div></header>
 <div class="brand-watermark" aria-hidden="true"><img src="/demos/whatsapp/clarvix-assets/images/clarvix-mark.svg" alt=""></div><main class="admin-shell">
-<div class="admin-head"><div><p class="eyebrow">CLARVIX LEGAL · ADMINISTRATION</p><h1>מרכז הפעילות של המשרד</h1><p>תיבת קבלה, שיחות, הקצאה והגדרות — נתוני הדגמה משותפים עם מסך הלקוח.</p></div><div class="admin-actions"><button id="exportJson">ייצוא JSON</button><button id="exportCsv">ייצוא CSV</button></div></div>
+<div class="admin-head"><div><p class="eyebrow">CLARVIX LEGAL · ADMINISTRATION</p><h1>מרכז הפעילות של העסק</h1><p>תיבת קבלה, שיחות, הקצאה והגדרות — נתוני הדגמה משותפים עם מסך הלקוח.</p></div><div class="admin-actions"><button id="exportJson">ייצוא JSON</button><button id="exportCsv">ייצוא CSV</button></div></div>
 <div class="admin-stats"><div class="stat"><b id="total">0</b>כל הפניות</div><div class="stat"><b id="new">0</b>חדשות</div><div class="stat"><b id="calls">0</b>שיחות שלא נענו</div><div class="stat"><b id="appointments">0</b>פגישות / callbacks</div></div>
-<div class="admin-grid"><section class="admin-card"><h2>תיבת המשרד</h2><p>WhatsApp, שיחות, פגישות ובקשות callback במקור אחיד.</p><div class="toolbar"><input id="search" placeholder="חיפוש שם, טלפון או נושא"><select id="source"><option value="all">כל המקורות</option><option value="whatsapp">WhatsApp</option><option value="missed-call">שיחה שלא נענתה</option></select><select id="status"><option value="all">כל הסטטוסים</option><option value="new">חדש</option><option value="progress">בטיפול</option><option value="done">טופל</option></select></div><div id="list"></div></section>
-<section class="admin-card"><h2>הגדרות קבלה</h2><p>השינויים נשמרים מקומית בדפדפן בלבד.</p><div class="notice">סביבת הדגמה: פעולות WhatsApp וטלפון אינן שולחות או מחייגות בפועל.</div><label class="field">שם המשרד<input id="firm"></label><label class="field">שעות פעילות<input id="hours"></label><label class="field">הודעת missed-call<textarea id="missed"></textarea></label><div class="row"><label class="field">עורך דין 1<input id="lawyer1"></label><label class="field">עורך דין 2<input id="lawyer2"></label></div><div class="toggle"><span>אוטומציה פעילה</span><input id="automation" type="checkbox"></div><div class="toggle"><span>Human takeover</span><input id="takeover" type="checkbox"></div><div class="toggle"><span>הסכמה ל-follow-up</span><input id="consent" type="checkbox"></div><button class="primary" id="save">שמירת הגדרות</button></section>
+<div class="admin-grid"><section class="admin-card"><h2>תיבת העסק</h2><p>WhatsApp, שיחות, פגישות ובקשות callback במקור אחיד.</p><div class="toolbar"><input id="search" placeholder="חיפוש שם, טלפון או נושא"><select id="source"><option value="all">כל המקורות</option><option value="whatsapp">WhatsApp</option><option value="missed-call">שיחה שלא נענתה</option></select><select id="status"><option value="all">כל הסטטוסים</option><option value="new">חדש</option><option value="progress">בטיפול</option><option value="done">טופל</option></select></div><div id="list"></div></section>
+<section class="admin-card"><h2>הגדרות קבלה</h2><p>השינויים נשמרים מקומית בדפדפן בלבד.</p><div class="notice">סביבת הדגמה: פעולות WhatsApp וטלפון אינן שולחות או מחייגות בפועל.</div><label class="field">שם העסק<input id="firm"></label><label class="field">שעות פעילות<input id="hours"></label><label class="field">הודעת missed-call<textarea id="missed"></textarea></label><div class="row"><label class="field">איש צוות 1<input id="lawyer1"></label><label class="field">איש צוות 2<input id="lawyer2"></label></div><div class="toggle"><span>אוטומציה פעילה</span><input id="automation" type="checkbox"></div><div class="toggle"><span>Human takeover</span><input id="takeover" type="checkbox"></div><div class="toggle"><span>הסכמה ל-follow-up</span><input id="consent" type="checkbox"></div><button class="primary" id="save">שמירת הגדרות</button></section>
 <section class="admin-card"><h2>מחשבון עלות WhatsApp</h2><p>הודעות Meta והטלפוניה מופרדות. התעריפים ניתנים לעריכה ואינם הצעת מחיר.</p><div class="row"><label class="field">Utility<input id="utility" type="number" value="200"></label><label class="field">₪ לתבנית<input id="utilityRate" type="number" step=".001" value="0.12"></label></div><div class="row"><label class="field">Marketing<input id="marketing" type="number" value="50"></label><label class="field">₪ לתבנית<input id="marketingRate" type="number" step=".001" value="0.55"></label></div><label class="field">טלפוניה נפרדת ₪<input id="telephony" type="number" value="80"></label><h2 id="totalCost">₪ 131.50</h2><p>מקורות רשמיים: <a href="https://business.whatsapp.com/products/platform-pricing" target="_blank" rel="noreferrer">Meta pricing</a> · <a href="https://developers.facebook.com/docs/whatsapp/pricing" target="_blank" rel="noreferrer">Developer docs</a></p></section>
 <section class="admin-card"><h2>הגנת תפעול</h2><p>הדגמה זו אינה מחוברת ל-WhatsApp, Meta, CRM או ספק טלפוניה. חיבור אמיתי מתבצע רק דרך הרשאה מאובטחת ב-Clarvix Connect.</p><a class="admin-actions primary" href="https://connect.clarvix.net/whatsapp/">פתיחת WhatsApp Connect →</a></section></div>
-</main><footer class="clarvix-footer"><strong>CLARVIX</strong><span>Legal Administration · interactive sandbox · local demo data only</span></footer><div id="toast" class="toast"></div><script src="/demos/whatsapp/admin/admin.js?v=2.3"></script><script src="/demos/whatsapp/admin/enhancements.js?v=2"></script>
+</main><footer class="clarvix-footer"><strong>CLARVIX</strong><span>Reception Administration · interactive sandbox · local demo data only</span></footer><div id="toast" class="toast"></div><script src="/demos/whatsapp/admin/admin.js?v=2.3"></script><script src="/demos/whatsapp/admin/enhancements.js?v=2"></script>
 </body></html>

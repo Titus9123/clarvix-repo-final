@@ -47,8 +47,10 @@ assert(types.includes('Organization'), 'missing Organization');
 assert(types.includes('WebSite'), 'missing WebSite');
 assert(types.includes('ItemList'), 'missing ItemList');
 const list = graph.find(node => node['@type'] === 'ItemList');
-assert(list && list.numberOfItems === 9, 'ItemList should contain 9 products');
-assert(list && list.itemListElement.length === 9, 'ItemList element count');
+assert(list && list.numberOfItems === 8, 'ItemList should contain 8 products (SmartQuote + Smart Reception merged into Clarvix One)');
+assert(list && list.itemListElement.length === 8, 'ItemList element count');
+assert(list && list.itemListElement.some(e => (e.item && e.item.name === 'Clarvix One') || e.name === 'Clarvix One'), 'ItemList should name Clarvix One');
+assert(!/SmartQuote|Smart Reception/.test(indexHtml), 'catalog must not show the old product names');
 
 const smartHtml = fs.readFileSync(path.join(root, 'demos/smartquote/index.html'), 'utf8');
 jsonLdBlocks(smartHtml);
@@ -88,6 +90,7 @@ assert(robots.includes('Sitemap: https://clarvix.net/sitemap.xml'), 'robots.txt 
 const sitemap = fs.readFileSync(path.join(root, 'sitemap.xml'), 'utf8');
 assert(sitemap.includes('<loc>https://clarvix.net/</loc>'), 'sitemap home');
 for (const loc of [
+  '/demos/live/',
   '/demos/smartquote/',
   '/demos/reviewreply/',
   '/demos/whatsapp/',
@@ -176,6 +179,7 @@ assert(catalogDoc.documentElement.lang === 'he', 'catalog defaults to Hebrew');
 assert(catalogDoc.documentElement.dir === 'rtl', 'catalog defaults to RTL');
 const wanted = [
   '/demos/smartquote/',
+  '/demos/live/',
   'https://smartquote.clarvix.net/',
   '/demos/reviewreply/',
   '/demos/whatsapp/',
@@ -286,8 +290,6 @@ const preserved = [
   'blog/he-lead-generation.html',
   'blog/ar-digital-audit.html',
   'blog/ar-lead-generation.html',
-  'privacy-policy.html',
-  'privacy-policy-he.html',
   'accessibility.html',
   'accessibility-widget.js',
   'lead-engine.html',
@@ -303,7 +305,7 @@ for (const rel of preserved) {
 }
 
 const status = execSync('git status --porcelain', { cwd: root, encoding: 'utf8' }).trim().split('\n').filter(Boolean);
-const allowed = /^(?:index\.html|sitemap\.xml|llms\.txt|_redirects|_headers|catalog\.css|catalog\.js|ga4\.js|scripts\/verify-catalog\.js|demos\/)/;
+const allowed = /^(?:index\.html|sitemap\.xml|llms\.txt|_redirects|_headers|catalog\.css|catalog\.js|ga4\.js|scripts\/verify-catalog\.js|demos\/|CHANGES\.md|privacy-policy\.html|privacy-policy-he\.html|privacy-policy-es\.html)/;
 for (const line of status) {
   const rel = line.replace(/^[ MADRCU?!]{1,2}\s+/, '').replace(/.* -> /, '').trim();
   assert(allowed.test(rel), 'unexpected path in the diff: ' + rel);
