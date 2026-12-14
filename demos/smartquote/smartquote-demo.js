@@ -292,7 +292,7 @@ var PLANS = [
   { id: 'pro', name: 'planPro', ils: { m: 299, y: 2990 }, usd: { m: 79, y: 790 }, feats: ['pr1', 'pr2', 'pr3', 'pr4', 'pr5', 'pr6'] },
   { id: 'enterprise', name: 'planEnterprise', custom: true, feats: ['en1', 'en2', 'en3', 'en4'] }
 ];
-var SIGNUP_URL = 'https://smartquote.clarvix.net/signup';
+var SIGNUP_URL = 'https://one.clarvix.net/signup';
 /* v1.9 analytics (GA4 via ga.js) + UTM/lang hand-over to sign-up */
 var UTM_KEYS = ['utm_source', 'utm_medium', 'utm_campaign', 'utm_term', 'utm_content'];
 var ATTR = (function () { var a = {}; try { var q = new URLSearchParams(location.search); UTM_KEYS.forEach(function (k) { var v = q.get(k); if (v) a[k] = v.slice(0, 100); });
@@ -965,7 +965,7 @@ function renderStatic() {
   document.documentElement.lang = lang; document.documentElement.dir = DIRS[lang];
   $$('[data-i]').forEach(function (el) { el.textContent = tx(el.getAttribute('data-i')); });
   $$('[data-i-aria]').forEach(function (el) { el.setAttribute('aria-label', tx(el.getAttribute('data-i-aria'))); });
-  $$('a[href^="https://smartquote.clarvix.net/signup"]').forEach(function (a) { a.href = signupUrl(); });
+  $$('a[href^="https://one.clarvix.net/signup"]').forEach(function (a) { a.href = signupUrl(); });
   $$('.js-wa').forEach(function (a) { a.href = 'https://wa.me/972534377718?text=' + encodeURIComponent(tx('waMsg')); });
   $$('[data-lang]').forEach(function (b) { b.setAttribute('aria-pressed', b.getAttribute('data-lang') === lang ? 'true' : 'false'); });
   $$('[data-cycle]').forEach(function (b) { b.setAttribute('aria-pressed', b.getAttribute('data-cycle') === S.cycle ? 'true' : 'false'); });
@@ -986,9 +986,9 @@ function setCycle(c) { S.cycle = c; $$('[data-cycle]').forEach(function (b) { b.
 document.addEventListener('click', function (e) {
   var t = e.target; if (!(t instanceof Element)) return;
   var ln = t.closest('a[href]'); if (ln) { var hr = ln.getAttribute('href') || '';
-    if (hr.indexOf('smartquote.clarvix.net/signup') >= 0) track('demo_to_signup_click', { link_location: linkLoc(ln) });
+    if (hr.indexOf('one.clarvix.net/signup') >= 0) track('demo_to_signup_click', { link_location: linkLoc(ln) });
     else if (hr.indexOf('wa.me/') >= 0) track('whatsapp_click', { link_location: linkLoc(ln) });
-    else if (hr.indexOf('smartquote.clarvix.net/crm') >= 0) track('login_click', { link_location: linkLoc(ln) }); }
+    else if (hr.indexOf('one.clarvix.net/crm') >= 0) track('login_click', { link_location: linkLoc(ln) }); }
   var lb = t.closest('[data-lang]'); if (lb) { setLang(lb.getAttribute('data-lang')); return; }
   var cb = t.closest('[data-cycle]'); if (cb) { setCycle(cb.getAttribute('data-cycle')); return; }
   var chip = t.closest('#chips [data-ci]'); if (chip) { var ch = S.active && S.active.chips[Number(chip.getAttribute('data-ci'))]; if (!ch) return; if (ch.kind === 'photo') sendPhoto('sofa-sample.jpg', 'sample'); else custSend({ text: ch.label, chip: ch }); return; }

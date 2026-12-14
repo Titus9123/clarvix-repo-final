@@ -1,8 +1,8 @@
 // The only switches. Production uses the real backend (HttpAdapter); ?mock=1 forces the MockAdapter.
-export const REAL_API_BASE = "https://smartquote.clarvix.net/api/demo/v1"; // day-1 host (Productos Digitales); CORS allows clarvix.net only
+export const REAL_API_BASE = "https://one.clarvix.net/api/demo/v1"; // day-1 host (Productos Digitales); CORS allows clarvix.net only
 export const DEMO_API_BASE = REAL_API_BASE;     // "mock" | REAL_API_BASE (production default)
 export function apiBase(search = location.search) { return new URLSearchParams(search).get("mock") === "1" ? "mock" : DEMO_API_BASE; }
-export const SIGNUP_URL = "https://smartquote.clarvix.net/signup";
+export const SIGNUP_URL = "https://one.clarvix.net/signup";
 // Cloudflare Turnstile is REQUIRED by POST /sessions (fail-closed). Replace the placeholder with the real site key at deploy
 // (if left as placeholder, the app falls back to GET /status → turnstile_site_key).
 export const TURNSTILE_SITE_KEY = "0x4AAAAAAGvG8uCSYGPzBDKc";

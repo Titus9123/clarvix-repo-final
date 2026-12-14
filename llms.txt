@@ -8,7 +8,7 @@
    - Live demo: https://clarvix.net/demos/live/
    - Product page: https://clarvix.net/demos/smartquote/
    - Reception demo: https://clarvix.net/demos/whatsapp/
-   - Product: https://smartquote.clarvix.net/
+   - Product: https://one.clarvix.net/
 2. ReviewReply — Google review response copilot for local businesses.
    - Demo: https://clarvix.net/demos/reviewreply/
 3. Business CRM — visual kanban and lead management.

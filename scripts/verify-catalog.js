@@ -192,7 +192,7 @@ assert(catalogDoc.documentElement.dir === 'rtl', 'catalog defaults to RTL');
 const wanted = [
   '/demos/smartquote/',
   '/demos/live/',
-  'https://smartquote.clarvix.net/',
+  'https://one.clarvix.net/',
   '/demos/reviewreply/',
   '/demos/whatsapp/',
   '/demos/crm/',
