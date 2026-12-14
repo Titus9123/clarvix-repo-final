@@ -16,3 +16,13 @@
 /privacy /privacy-policy-he.html 301
 /privacy/ /privacy-policy-he.html 301
 /en/privacy /privacy-policy.html 301
+
+# Internal template/translation tooling files that mention "Law Firms" (not used by any published page or script).
+# Cloudflare Pages does not support 404 rewrites in _redirects, so they redirect (301) to the home page.
+/template.html / 301
+/template / 301
+/texts.json / 301
+/i18n.js / 301
+/extract_dict.js / 301
+/inject_he.js / 301
+/reconstruct_template.js / 301

@@ -1,5 +1,5 @@
 // One interface, two backends. Switch with DEMO_API_BASE in config.js ("mock" or the real base URL).
-import { MockAdapter, ApiError } from "./mock.js";
+import { MockAdapter, ApiError } from "./mock.js?v=1.13.1";
 export { ApiError };
 
 export class HttpAdapter {

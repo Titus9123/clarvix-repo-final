@@ -121,7 +121,19 @@ const expectedRedirects = {
   '/movebudget': 'https://freeutilitylab.com/movebudget/',
   '/movebudget/': 'https://freeutilitylab.com/movebudget/',
   '/mealplansheet': 'https://freeutilitylab.com/mealplansheet/',
-  '/mealplansheet/': 'https://freeutilitylab.com/mealplansheet/'
+  '/mealplansheet/': 'https://freeutilitylab.com/mealplansheet/',
+  // Privacy short links (round 2): /privacy and /privacy/ -> Hebrew policy, /en/privacy -> English policy
+  '/privacy': '/privacy-policy-he.html',
+  '/privacy/': '/privacy-policy-he.html',
+  '/en/privacy': '/privacy-policy.html',
+  // Internal tooling files mentioning "Law Firms" -> home (round 4; Pages _redirects has no 404 rewrites)
+  '/template.html': '/',
+  '/template': '/',
+  '/texts.json': '/',
+  '/i18n.js': '/',
+  '/extract_dict.js': '/',
+  '/inject_he.js': '/',
+  '/reconstruct_template.js': '/'
 };
 assert(redirectLines.length === Object.keys(expectedRedirects).length, 'unexpected _redirects rule count');
 for (const line of redirectLines) {

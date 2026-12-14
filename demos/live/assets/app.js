@@ -1,12 +1,12 @@
-import * as CFG from "./config.js";
-import { STR } from "./i18n.js";
-import { createClient, ApiError } from "./adapter.js";
-import { createClock } from "./clock.js";
-import { initAnalytics, track } from "./analytics.js";
-import { createTelemetry, moduleOf, normalizeIsraeliPhone } from "./telemetry.js";
-import { PRESETS, PRESET_ORDER, customDefaults } from "./presets.js";
-import { fmtCountdown, timeLabel, dayLabel, dateStr } from "./time.js";
-import { calculateV2 } from "./pricing.js";
+import * as CFG from "./config.js?v=1.13.1";
+import { STR } from "./i18n.js?v=1.13.1";
+import { createClient, ApiError } from "./adapter.js?v=1.13.1";
+import { createClock } from "./clock.js?v=1.13.1";
+import { initAnalytics, track } from "./analytics.js?v=1.13.1";
+import { createTelemetry, moduleOf, normalizeIsraeliPhone } from "./telemetry.js?v=1.13.1";
+import { PRESETS, PRESET_ORDER, customDefaults } from "./presets.js?v=1.13.1";
+import { fmtCountdown, timeLabel, dayLabel, dateStr } from "./time.js?v=1.13.1";
+import { calculateV2 } from "./pricing.js?v=1.13.1";
 
 // ---------------------------------------------------------------- setup
 const qs = new URLSearchParams(location.search);
@@ -444,13 +444,33 @@ function quoteForm(m) {
 }
 
 // ---------------------------------------------------------------- quote card
+// 1.13.1: lines[].condition_label comes localized from the API. Show it as-is; if the line has no condition_label
+// (API 1.13.0), fall back to the local translation of the enum, and show nothing when there is no condition.
+function condText(l) {
+  if (typeof l.condition_label === "string" && l.condition_label.trim()) return l.condition_label;
+  if (!l.condition || l.condition === "standard") return "";
+  const k = "cond_" + l.condition, v = t(k);
+  return v === k ? "" : v;
+}
+// 1.13.1: appointment status / reminder type / reminder state in the owner list, translated (never the raw enum).
+function enumText(prefix, v) {
+  if (!v) return "";
+  const k = prefix + v, s = t(k);
+  return s === k ? "" : s;
+}
+// Readable date + time in Asia/Jerusalem (never a raw ISO string).
+function whenText(isoStr) {
+  const ms = Date.parse(isoStr);
+  if (!Number.isFinite(ms)) return "";
+  return dayLabel(dateStr(ms), S.lang) + " · " + timeLabel(ms);
+}
 function quoteCard(q) {
   if (!q) return null;
   const b = q.breakdown;
   const rows = [];
-  for (const l of b.lines) rows.push(h("tr", {}, h("td", {}, loc(l.name) + " × " + l.quantity + (l.unit_label ? " " + loc(l.unit_label) : "") + (l.condition && l.condition !== "standard" ? " · " + l.condition : "")), h("td", {}, l.manual_review ? t("needsReview") : money(l.line_total))));
+  for (const l of b.lines) rows.push(h("tr", {}, h("td", {}, loc(l.name) + " × " + l.quantity + (l.unit_label ? " " + loc(l.unit_label) : "") + (condText(l) ? " · " + condText(l) : "")), h("td", {}, l.manual_review ? t("needsReview") : money(l.line_total))));
   if (b.surcharges.length || b.extras.length || b.minimum_adjustment) rows.push(h("tr", { class: "sub" }, h("td", {}, t("subtotal")), h("td", {}, money(b.subtotal))));
-  for (const s of b.surcharges) rows.push(h("tr", {}, h("td", {}, loc(s.name), h("span", { class: "xs muted" }, " (" + s.basis + ")")), h("td", {}, "+" + money(s.amount))));
+  for (const s of b.surcharges) rows.push(h("tr", {}, h("td", {}, loc(s.name), s.basis ? h("span", { class: "xs muted" }, " (" + s.basis + ")") : null), h("td", {}, "+" + money(s.amount))));
   for (const e of b.extras) rows.push(h("tr", {}, h("td", {}, loc(e.name)), h("td", {}, "+" + money(e.amount))));
   if (b.minimum_adjustment) rows.push(h("tr", {}, h("td", {}, t("minimum") + " (" + money(b.minimum_charge) + ")"), h("td", {}, "+" + money(b.minimum_adjustment))));
   const finalShown = q.final_amount ?? b.total;
@@ -500,9 +520,9 @@ function renderOwner() {
   const leadsCard = h("div", { class: "card" }, h("h3", {}, t("leads") + " ", h("span", { class: "xs muted" }, t("ownerSub"))),
     S.leads.length ? S.leads.map(leadView) : h("p", { class: "muted", "data-testid": "no-leads" }, t("noLeads")));
   const aptCard = b.modules.booking ? h("div", { class: "card" }, h("h3", {}, t("apts")),
-    S.apts.length ? h("ul", { class: "apts" }, S.apts.map((a) => h("li", { "data-testid": "apt-item", class: "st-" + a.status }, "📅 " + dayLabel(dateStr(Date.parse(a.starts_at)), S.lang) + " · " + timeLabel(Date.parse(a.starts_at)) + " · " + loc(a.service) + " · " + a.status))) : h("p", { class: "muted" }, t("noApts")),
+    S.apts.length ? h("ul", { class: "apts" }, S.apts.map((a) => h("li", { "data-testid": "apt-item", class: "st-" + a.status }, ["📅 " + whenText(a.starts_at), loc(a.service), enumText("as_", a.status)].filter(Boolean).join(" · ")))) : h("p", { class: "muted" }, t("noApts")),
     S.reminders.length ? [h("h4", {}, t("reminders")), h("ul", { class: "rems" }, S.reminders.map((r) => h("li", { "data-testid": "rem-" + r.reminder_type },
-      h("div", { class: "row between" }, h("strong", {}, r.reminder_type + " · " + dayLabel(dateStr(Date.parse(r.due_at)), S.lang) + " " + timeLabel(Date.parse(r.due_at))), h("span", { class: "chip" }, r.state === "fired" ? t("fired") : t("scheduled"))),
+      h("div", { class: "row between" }, h("strong", {}, [enumText("rt_", r.reminder_type), whenText(r.due_at)].filter(Boolean).join(" · ")), h("span", { class: "chip" }, r.state === "fired" ? t("fired") : r.state === "scheduled" ? t("scheduled") : enumText("rs_", r.state))),
       h("p", { class: "xs" }, loc(r.rendered_text)),
       r.state === "scheduled" ? h("button", { class: "btn ghost sm", "data-testid": "fire-" + r.reminder_type, onclick: () => fireReminder(r.reminder_id) }, t("fireNow")) : null)))] : null) : null;
   box.replaceChildren(...[leadsCard, aptCard].filter(Boolean));
@@ -511,7 +531,7 @@ function leadView(l) {
   const q = l.quotes && l.quotes[0];
   const kids = [h("div", { class: "row between" }, h("strong", {}, "👤 " + l.label), h("span", { class: "chip ls-" + l.status, "data-testid": "lead-status" }, t("ls_" + l.status)))];
   if (l.photo_ids && l.photo_ids.length) kids.push(h("div", { class: "thumbs" }, h("span", { class: "xs muted" }, t("photosFrom") + ":"), l.photo_ids.map((id) => { const p = (S.biz.photos || []).find((x) => x.photo_id === id); return p ? h("img", { src: p.thumb_url, alt: loc(p.alt), width: 56, height: 42 }) : null; })));
-  if (l.appointment) kids.push(h("p", { class: "xs" }, "📅 " + dayLabel(dateStr(Date.parse(l.appointment.starts_at)), S.lang) + " " + timeLabel(Date.parse(l.appointment.starts_at))));
+  if (l.appointment) kids.push(h("p", { class: "xs" }, "📅 " + whenText(l.appointment.starts_at)));
   if (q) {
     kids.push(quoteCard(q));
     if (["pending_review", "sent"].includes(q.status)) {

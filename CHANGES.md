@@ -82,3 +82,56 @@ Full patch: `/workspace/showroom-demos-draft/site-draft.patch`.
 ### Nota
 - https://clarvix.net/privacy hoy devuelve el HTML del catálogo (fallback), no la política. Conviene revisar el redirect antes de publicar.
 - _redirects: /privacy y /privacy/ → /privacy-policy-he.html (301), /en/privacy → /privacy-policy.html. Antes /privacy devolvía el catálogo.
+- _headers: /demos/live/* con Cache-Control: no-cache (revalida por ETag). Los módulos JS no llevan versión y con max-age=14400 los visitantes que volvían veían el JS viejo (sin feedback ni leads).
+
+## Ronda 3 (14 dic 2026) — solo borrador, sin push ni publicación
+
+### Bug 3 — atributo duplicado
+- /demos/whatsapp/: `#backCatalog` tenía `class` dos veces (`class="ghost" ... class="ghost back-catalog"`); el navegador se quedaba con el primero y perdía `back-catalog` (el enlace no se ocultaba a ≤420 px). Ahora: `<a id="backCatalog" class="ghost back-catalog" href="https://clarvix.net/">`.
+- Escaneo con parser de los 122 HTML del sitio: era el único atributo duplicado.
+
+### Bug 4 — restos de "Legal" en /demos/whatsapp/admin/
+- Cabecera: composición real de Clarvix (clarvix-mark.svg + "Clarvix · reception demo" + **Clarvix One**). "CLARVIX LEGAL · ADMINISTRATION" → "CLARVIX ONE · ADMINISTRATION".
+- Nombre del negocio: **סטודיו נווה (דמו)** / **Neve Studio (demo)**, igual que la página de recepción. Textos "מרכז הפעילות של המשרד" / "תיבת המשרד" sustituidos por textos genéricos del negocio ("מרכז הפעילות של העסק" / "תיבת העסק", en inglés "Business activity center").
+- admin/enhancements.js reescrito: idioma desde `?lang=` → `clarvix-reception-v1` → he; diccionarios he/en; traducción de textos dinámicos en inglés; el cambio de idioma guarda y recarga para volver limpio a hebreo. Se dejó de usar la clave antigua clarvix-legal-v2.
+- admin/admin.js: ids `lawyer1/2` → `staff1/2`; al guardar en inglés se vuelven a guardar los valores en hebreo (negocio, días, mensaje de llamada perdida, nombres del equipo).
+- /demos/whatsapp/app.js: `?lang=en|he` se guarda en localStorage para que el admin herede el idioma.
+- Cabecera de /demos/whatsapp/ a ≤400 px: el bloque del logo + EN/Reset no cabían en una fila y las acciones salían de la barra fija de 66 px. Regla móvil: una sola fila y composición algo más compacta. Cache bump `styles.css?v=6`, `app.js?v=6`, `admin.js?v=2.4`, `admin/enhancements.js?v=4`.
+- Restos "Law Firms / משרדי עורכי דין": solo en template.html, texts.json, i18n.js y herramientas de generación (extract_dict.js, inject_he.js, reconstruct_template.js). No se tocaron en esta ronda; decidir si se limpian.
+
+### Bug 5 — CSP
+- _headers, regla global: se añadió `https://analytics.google.com` a connect-src (el comodín `*.analytics.google.com` no cubre el host sin subdominio). El resto ya estaba: www.google.com, stats.g.doubleclick.net, *.google-analytics.com, *.analytics.google.com, cloudflareinsights.com en connect-src y static.cloudflareinsights.com en script-src. Comprobado con `wrangler pages dev`: GA4 envía a analytics.google.com/g/collect y stats.g.doubleclick.net sin errores de CSP.
+- La regla /demos/live/* (con Cache-Control: no-cache) no se cambió.
+
+### Versión de assets del demo en vivo (1.13.1)
+- Los navegadores que ya tenían el JS viejo (max-age=14400, módulos sin versión) seguían mostrando la cabecera antigua con logo-dot; no-cache no sirve para una copia ya guardada. Ahora todas las URLs llevan `?v=1.13.1`: index.html (assets/app.js, assets/demo.css, heebo.css), todos los imports relativos entre módulos y las fuentes woff2 de heebo.css.
+- Nuevo `demos/live/bump-version.py` (copia idéntica en ../live/): `python3 bump-version.py 1.13.2` para la próxima release y `python3 bump-version.py --check` para verificar. Idempotente.
+- ../live/ (fuera de site-draft, no entra en este patch) recibió la misma versión y el mismo script; documentado en ../live/README.md.
+
+### Otros
+- scripts/verify-catalog.js: se añadieron los 3 redirects de privacidad de la ronda 2 (/privacy, /privacy/ → /privacy-policy-he.html; /en/privacy → /privacy-policy.html).
+
+## Ronda 4 (14 dic 2026): compatibilidad con la API 1.13.1. Solo borrador, sin push ni publicación
+
+Cambios aplicados igual en `demos/live/` y en `../live/`. Las dos carpetas tienen el mismo código salvo la site key de Turnstile.
+
+### Demo en vivo (assets/app.js, i18n.js, mock.js)
+- **Líneas de la cotización**: se muestra `lines[].condition_label`, que la API 1.13.1 ya manda traducido. Si no viene (API 1.13.0), se usa la traducción local del enum (`cond_light/standard/moderate/heavy` en i18n.js). Si la línea no tiene condición, no se muestra nada. El enum en crudo (`moderate`, etc.) ya no aparece nunca. En el fallback se mantiene el comportamiento anterior de no mostrar "standard".
+- **basis de los recargos**: se concatena tal cual, porque ahora llega traducido según Accept-Language. No había ningún "מ-" fijo en el código. Si `basis` viene vacío, no se pintan los paréntesis.
+- **Accept-Language**: el adaptador HTTP ya lo mandaba en todas las peticiones con el idioma del demo (he/en), y `applyLang()` lo actualiza al cambiar de idioma. No hizo falta cambiar nada. El mock también usa su idioma actual.
+- **label del lead**: ya se usaba `l.label` directamente, y la API lo manda traducido. Sin cambios.
+- **Lista del dueño**: el estado de la cita (confirmed, scheduled, pending, cancelled, completed, no_show, rescheduled) y el tipo de recordatorio (day_before, hour_before, 24h, 2h, 1h, same_day) se traducen con claves nuevas en i18n.js (he/en). Un valor desconocido no se muestra en crudo. Las fechas y horas usan `dayLabel`/`timeLabel` de time.js mediante `whenText()`, que nunca muestra un ISO crudo. Las fechas ya se formateaban así; se unificó en el helper.
+- **mock.js**: `_quoteOut` añade `condition_label` traducido y genera `basis` traducido: en he "10% מ-₪2,620", en en "10% of ₪2,620", y "(עד ₪…)" / "(max ₪…)". Se calcula al responder, así que sigue el idioma actual.
+- **e2e**: 3 pruebas nuevas.
+  - EN: condition_label "Moderate", basis "10% of ₪", ninguna letra hebrea en las líneas de la cotización, "Confirmed" y "Day before" en la lista del dueño, sin fechas ISO.
+  - HE: sin light/standard/moderate/heavy/confirmed/scheduled/day_before ni fechas ISO en las líneas ni en la lista del dueño, y condition_label "בינוני".
+  - Compatibilidad con 1.13.0: se simula una respuesta sin condition_label y se comprueba que sale la traducción local y no el enum.
+- Versión de assets: sigue en `?v=1.13.1` (`bump-version.py --check` OK en las dos carpetas).
+
+### Archivos internos con "Law Firms" en la raíz
+- `template.html`, `texts.json`, `i18n.js`, `extract_dict.js`, `inject_he.js` y `reconstruct_template.js` se sirven públicamente. Se comprobó con rg que ninguna página ni script publicado los usa. Solo los usan las herramientas Node `build_html.js` / `extract_trans.js` y documentos en docs/. `demos/live/assets/i18n.js` es otro archivo y no se toca.
+- Los archivos siguen en el repo, pero ya no se sirven:
+  - `.assetsignore` no sirve aquí: solo funciona en Workers static assets, y `wrangler pages deploy` / Cloudflare Pages no lo leen.
+  - Las reglas 404 de `_redirects` tampoco sirven: Cloudflare Pages no admite reescrituras 404 ("Rewrites (other status codes) ❌"). En local, wrangler las marca como "invalid redirect rule".
+  - Por eso se añadieron en `_redirects` reglas **301 hacia `/`** para `/template.html`, `/template` (la URL sin extensión, que también respondía 200), `/texts.json`, `/i18n.js`, `/extract_dict.js`, `/inject_he.js` y `/reconstruct_template.js`. Comprobado con `wrangler pages dev`: las 7 devuelven 301 a `/` y ya no aparece "Law Firms".
+- scripts/verify-catalog.js: las 7 reglas nuevas se añadieron a `expectedRedirects`.

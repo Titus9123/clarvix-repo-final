@@ -16,3 +16,6 @@
 /* Mobile: the lockup + back link + actions must fit 390 px without horizontal overflow. */
 @media(max-width:640px){.topbar{gap:6px;flex-wrap:wrap;height:auto;min-height:66px;padding-block:6px}.topbar .back-catalog{margin-inline-end:0;padding-inline:8px}.top-actions{gap:6px}.topbar .logo.brand-lockup{gap:6px}.brand-lockup .mark{width:28px;height:35px}}
 @media(max-width:420px){.topbar .back-catalog{display:none}}
+
+/* Round 3: at <=400px the header (logo lockup + EN/Reset) did not fit on one row and the actions wrapped out of the fixed 66px bar. Keep one row and compact the lockup slightly. */
+@media(max-width:400px){.topbar{flex-wrap:nowrap;padding-inline:10px}.topbar .logo.brand-lockup{gap:4px}.brand-lockup .eyebrow{font-size:10px;letter-spacing:0}.brand-lockup .mark{width:24px;height:30px}.top-actions{gap:4px}.top-actions .ghost{padding-inline:8px}}

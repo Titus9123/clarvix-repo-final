@@ -1,9 +1,9 @@
 // MockAdapter: in-browser implementation of the MUST endpoints of DEMO_API.md (v1), with the backend decisions of 2026-12-14:
 // 10 customer messages/session, 1 session per IP every 30 min, 300 sessions/day, TTL 30 min with purge.
 // Same deterministic pricing (pricing.js = calculate_v2). No AI: unmatched free text degrades to the menu (like the real backend without AI).
-import { calculateV2, PricingError } from "./pricing.js";
-import { PRESETS, PRESET_ORDER, GENERIC_QUOTE_INPUTS } from "./presets.js";
-import { iso, dateStr, addDays, dowOf, DOW_KEYS, hm, localToMs, parts, dayLabel, timeLabel, hoursText } from "./time.js";
+import { calculateV2, PricingError } from "./pricing.js?v=1.13.1";
+import { PRESETS, PRESET_ORDER, GENERIC_QUOTE_INPUTS } from "./presets.js?v=1.13.1";
+import { iso, dateStr, addDays, dowOf, DOW_KEYS, hm, localToMs, parts, dayLabel, timeLabel, hoursText } from "./time.js?v=1.13.1";
 
 export class ApiError extends Error {
   constructor(status, body) {
@@ -238,9 +238,33 @@ export class MockAdapter {
     return r.lead;
   }
   _findQuote(id) { return this.s.run.quotes.find((q) => q.quote_id === id); }
+  // 1.13.1 API mirror: condition_label and basis localized per the request language (Accept-Language).
+  _localizeBreakdown(b, inputs) {
+    const he = this.lang !== "en";
+    const COND = { light: ["קל", "Light"], standard: ["רגיל", "Standard"], moderate: ["בינוני", "Moderate"], heavy: ["קשה", "Heavy"] };
+    const fmtN = (n) => (Number.isInteger(n) ? n.toLocaleString("en-US") : n.toFixed(2));
+    for (const l of b.lines || []) {
+      if (l.condition && COND[l.condition]) l.condition_label = COND[l.condition][he ? 0 : 1];
+      else delete l.condition_label;
+    }
+    const cfg = (this.s.business && this.s.business.surcharges) || [];
+    const job = (inputs && inputs.job) || {};
+    for (const s of b.surcharges || []) {
+      const sc = cfg.find((x) => x.id === s.id);
+      if (!sc) continue;
+      if (sc.type === "fixed") s.basis = "₪" + fmtN(sc.amount);
+      else if (sc.type === "percent") s.basis = sc.amount + (he ? "% מ-₪" : "% of ₪") + fmtN(b.subtotal);
+      else if (sc.type === "per_unit") {
+        const units = Math.max(0, Number(job[sc.input] || 0) - (sc.free_units || 0));
+        s.basis = fmtN(units) + " × ₪" + fmtN(sc.amount);
+        if (typeof sc.cap === "number" && s.amount >= sc.cap) s.basis += he ? " (עד ₪" + fmtN(sc.cap) + ")" : " (max ₪" + fmtN(sc.cap) + ")";
+      }
+    }
+    return b;
+  }
   _quoteOut(q, snap) {
     if (!q) return null;
-    const o = { quote_id: q.quote_id, status: snap ? snap.status : q.status, created_at: q.created_at, inputs: clone(q.inputs), photo_ids: [...q.photo_ids], breakdown: clone(q.breakdown),
+    const o = { quote_id: q.quote_id, status: snap ? snap.status : q.status, created_at: q.created_at, inputs: clone(q.inputs), photo_ids: [...q.photo_ids], breakdown: this._localizeBreakdown(clone(q.breakdown), q.inputs),
       final_amount: snap ? snap.final_amount : q.final_amount, owner_notes: q.owner_notes };
     return o;
   }
