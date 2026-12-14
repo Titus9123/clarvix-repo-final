@@ -1,12 +1,12 @@
-import * as CFG from "./config.js?v=1.13.2";
-import { STR } from "./i18n.js?v=1.13.2";
-import { createClient, ApiError } from "./adapter.js?v=1.13.2";
-import { createClock } from "./clock.js?v=1.13.2";
-import { initAnalytics, track } from "./analytics.js?v=1.13.2";
-import { createTelemetry, moduleOf, normalizeIsraeliPhone } from "./telemetry.js?v=1.13.2";
-import { PRESETS, PRESET_ORDER, customDefaults } from "./presets.js?v=1.13.2";
-import { fmtCountdown, timeLabel, dayLabel, dateStr } from "./time.js?v=1.13.2";
-import { calculateV2, applyVat, quoteVat, DEFAULT_VAT_RATE } from "./pricing.js?v=1.13.2";
+import * as CFG from "./config.js?v=1.13.3";
+import { STR } from "./i18n.js?v=1.13.3";
+import { createClient, ApiError } from "./adapter.js?v=1.13.3";
+import { createClock } from "./clock.js?v=1.13.3";
+import { initAnalytics, track } from "./analytics.js?v=1.13.3";
+import { createTelemetry, moduleOf, normalizeIsraeliPhone } from "./telemetry.js?v=1.13.3";
+import { PRESETS, PRESET_ORDER, customDefaults } from "./presets.js?v=1.13.3";
+import { fmtCountdown, timeLabel, dayLabel, dateStr } from "./time.js?v=1.13.3";
+import { calculateV2, applyVat, quoteVat, DEFAULT_VAT_RATE } from "./pricing.js?v=1.13.3";
 
 // ---------------------------------------------------------------- setup
 const qs = new URLSearchParams(location.search);
@@ -16,7 +16,7 @@ const client = createClient(CFG, clock, BASE);
 const S = {
   lang: qs.get("lang") === "en" ? "en" : qs.get("lang") === "he" ? "he" : (localStorage.getItem("clarvix-catalog-lang") === "en" ? "en" : "he"),
   view: "pick", changing: false, busy: false, biz: null, msgs: [], lastSeq: 0, quota: null, leads: [], reminders: [], apts: [],
-  tab: "customer", expired: false, runIndex: 1, completed: false, ownerEdit: {},
+  tab: "customer", expired: false, runIndex: 1, completed: false, ownerEdit: {}, expiryChecked: false,
   vatMode: "exempt", vatRate: DEFAULT_VAT_RATE, // Ronda 5: owner VAT setting of the current session
 };
 if (client.kind === "mock") window.__clarvixDemo = { clock, client, state: S };
@@ -32,7 +32,8 @@ const vatOn = () => S.vatMode === "vat_added";
 const vatSnaps = new Map();
 function stampVat(q) {
   if (!q || !q.quote_id) return q;
-  const hasApi = q.vat_mode === "exempt" || q.vat_mode === "vat_added";
+  const bm = q.breakdown && q.breakdown.vat_mode;
+  const hasApi = q.vat_mode === "exempt" || q.vat_mode === "vat_added" || bm === "exempt" || bm === "vat_added";
   if (hasApi) return q;
   if (!vatSnaps.has(q.quote_id)) vatSnaps.set(q.quote_id, { vat_mode: S.vatMode, vat_rate: S.vatRate });
   q._vat_snapshot = vatSnaps.get(q.quote_id);
@@ -68,7 +69,7 @@ function toast(msg, kind = "err") {
 }
 function handleErr(e) {
   if (e instanceof ApiError) {
-    if (e.code === "SESSION_EXPIRED") return showExpired();
+    if (sessionGone(e)) return showExpired();
     let m = S.lang === "he" ? e.message_he : e.message_en;
     if (e.code === "QUOTA_EXCEEDED" && e.details && e.details[0]) m += " (" + (t("q_" + e.details[0].field) !== "q_" + e.details[0].field ? t("q_" + e.details[0].field) : e.details[0].field) + ")";
     if (e.retry_after) m += " · " + (S.lang === "he" ? "נסו שוב בעוד " : "retry in ") + fmtCountdown(e.retry_after);
@@ -293,6 +294,8 @@ async function syncChat() {
   S.lastSeq = r.last_seq; S.quota = r.quota;
   stampAll();
   renderChat(); renderQuota();
+  // Ronda 6: new chat messages (e.g. a new quote) must also refresh the owner panel.
+  if (r.messages.length) refreshOwner().catch(() => {});
 }
 async function refreshOwner() {
   const [l, rem, ap] = await Promise.all([client.leads(), client.reminders().catch(() => ({ reminders: [] })), client.appointments().catch(() => ({ appointments: [] }))]);
@@ -343,7 +346,7 @@ function renderDemo() {
   renderQuota(); renderChat(true); renderOwner();
   if (S.completed) renderCompleteBanner();
 }
-function setTab(tab) { S.tab = tab; const sp = $("#split"); if (sp) sp.dataset.tab = tab; document.querySelectorAll(".tab").forEach((x) => x.classList.toggle("on", x.dataset.testid === "tab-" + tab)); if (tab === "owner") $("#owner-dot") && $("#owner-dot").classList.remove("on"); }
+function setTab(tab) { S.tab = tab; const sp = $("#split"); if (sp) sp.dataset.tab = tab; document.querySelectorAll(".tab").forEach((x) => x.classList.toggle("on", x.dataset.testid === "tab-" + tab)); if (tab === "owner") { $("#owner-dot") && $("#owner-dot").classList.remove("on"); if (client.id && !S.expired) refreshOwner().catch(() => {}); } }
 
 function renderQuota() {
   const bar = $("#qbar"); if (!bar || !S.quota) return;
@@ -364,8 +367,12 @@ setInterval(() => {
   if (S.view !== "demo" || !S.quota || S.expired) return;
   const left = Math.max(0, Math.round((Date.parse(S.quota.expires_at) - clock.now()) / 1000));
   const el = $("#ttl-val"); if (el) el.textContent = fmtCountdown(left);
-  if (left <= 0) act(() => client.refresh());
+  // Ronda 6: when the countdown reaches 0, check the session ONCE. Before, this ran every second and kept
+  // calling GET /sessions/{id} on an expired session when the error was not SESSION_EXPIRED (e.g. 401/404).
+  if (left <= 0 && !S.expiryChecked) { S.expiryChecked = true; act(() => client.refresh()); }
 }, 1000);
+// Ronda 6: a session that is gone (401 unauthorized, 404 not found, 410 expired) ends the demo: stop polling and timers.
+function sessionGone(e) { return e instanceof ApiError && ([401, 404, 410].includes(e.status) || e.code === "SESSION_EXPIRED" || e.code === "UNAUTHORIZED" || e.code === "NOT_FOUND"); }
 
 // ---------------------------------------------------------------- chat rendering
 function renderChat(full) {
@@ -418,6 +425,21 @@ function stepper(value, { min = 0, max = 100000, step = 1, testid, onChange }) {
   const bump = (d) => { inp.value = String(clamp((Number(inp.value) || 0) + d)); onChange(Number(inp.value)); };
   return h("span", { class: "stepper" }, h("button", { type: "button", class: "stp", onclick: () => bump(-step), "aria-label": "-" }, "−"), inp, h("button", { type: "button", class: "stp", onclick: () => bump(step), "aria-label": "+" }, "+"));
 }
+// Ronda 6: some API labels already carry the unit ("מרחק (ק״מ)") — don't append it twice.
+function fieldLabel(f) {
+  const label = String(loc(f.label) ?? "");
+  if (!f.unit) return label;
+  const u = String(loc(f.unit) ?? "").trim();
+  if (!u || label.includes("(" + u + ")") || label.trim().endsWith(u)) return label;
+  return label + " (" + u + ")";
+}
+// Ronda 6: unit next to a quantity > 1 in plural (the API service unit_label is singular, e.g. "יחידה").
+const UNIT_PLURAL = { "יחידה": "יחידות", "פריט": "פריטים", "חדר": "חדרים", "ארגז": "ארגזים", "מושב": "מושבים", "חלון": "חלונות", "item": "items", "unit": "units", "room": "rooms", "box": "boxes", "seat": "seats", "window": "windows" };
+function unitForQty(u, qty) {
+  const s = u === undefined || u === null ? "" : String(loc(u) ?? "");
+  if (!(Number(qty) > 1)) return s;
+  return UNIT_PLURAL[s.trim()] || s;
+}
 function segmented(options, value, testidBase, onChange) {
   const wrap = h("span", { class: "seg" });
   for (const o of options) {
@@ -447,7 +469,7 @@ function quoteForm(m) {
       return h("div", { class: "line", "data-testid": "line-" + i },
         h("select", { class: "in", "data-testid": "line-" + i + "-service", "aria-label": t("service"), onchange: (e) => { l.service_id = e.target.value; drawLines(); recalc(); } },
           cfg.services.map((s) => h("option", { value: s.id, selected: s.id === l.service_id ? true : null }, loc(s.name)))),
-        h("span", { class: "qty" }, stepper(l.quantity, { min: svc.min_quantity || 1, max: svc.max_quantity || 100000, step: 1, testid: "line-" + i + "-qty", onChange: (v) => { l.quantity = v; recalc(); } }), h("span", { class: "xs muted" }, loc(svc.unit_label))),
+        h("span", { class: "qty" }, stepper(l.quantity, { min: svc.min_quantity || 1, max: svc.max_quantity || 100000, step: 1, testid: "line-" + i + "-qty", onChange: (v) => { l.quantity = v; recalc(); } }), h("span", { class: "xs muted", "data-testid": "line-" + i + "-unit" }, unitForQty(svc.unit_label, l.quantity))),
         hasCond && !svc.manual_review ? segmented(condField.options, l.condition || condField.default, "line-" + i + "-cond", (v) => { l.condition = v; recalc(); }) : null,
         st.lines.length > 1 ? h("button", { type: "button", class: "btn ghost xs", onclick: () => { st.lines.splice(i, 1); drawLines(); recalc(); } }, t("remove")) : null);
     }), st.lines.length < (schema.max_lines || 5) ? h("button", { type: "button", class: "btn ghost sm", "data-testid": "add-line", onclick: () => { st.lines.push({ service_id: cfg.services[0].id, quantity: cfg.services[0].min_quantity || 1 }); drawLines(); recalc(); } }, t("addLine")) : null].filter(Boolean));
@@ -459,7 +481,7 @@ function quoteForm(m) {
     else if (f.type === "boolean") ctl = segmented([{ value: true, label: { he: t("yes"), en: t("yes") } }, { value: false, label: { he: t("no"), en: t("no") } }], v, "job-" + f.id, (x) => { st.job[f.id] = x; recalc(); });
     else if (f.type === "enum") ctl = segmented(f.options, v, "job-" + f.id, (x) => { st.job[f.id] = x; recalc(); });
     else if (f.type === "multi_enum") { st.job[f.id] = Array.isArray(v) ? [...v] : []; ctl = h("span", { class: "chips" }, f.options.map((o) => h("label", { class: "chip" }, h("input", { type: "checkbox", "data-testid": "job-" + f.id + "-" + o.value, checked: st.job[f.id].includes(o.value) ? true : null, onchange: (e) => { const a = st.job[f.id]; if (e.target.checked) a.push(o.value); else a.splice(a.indexOf(o.value), 1); recalc(); } }), loc(o.label)))); }
-    return h("div", { class: "field" }, h("span", { class: "lbl" }, loc(f.label) + (f.unit ? " (" + loc(f.unit) + ")" : "")), ctl);
+    return h("div", { class: "field" }, h("span", { class: "lbl" }, fieldLabel(f)), ctl);
   }));
   drawLines(); recalc();
   return h("div", { class: "qform", "data-testid": "quote-form" }, linesBox, jobBox, live,
@@ -497,7 +519,7 @@ function quoteCard(q) {
   if (!q) return null;
   const b = q.breakdown;
   const rows = [];
-  for (const l of b.lines) rows.push(h("tr", {}, h("td", {}, loc(l.name) + " × " + l.quantity + (l.unit_label ? " " + loc(l.unit_label) : "") + (condText(l) ? " · " + condText(l) : "")), h("td", {}, l.manual_review ? t("needsReview") : money(l.line_total))));
+  for (const l of b.lines) rows.push(h("tr", {}, h("td", {}, loc(l.name) + " × " + l.quantity + (() => { const svc = (S.biz && S.biz.config.services || []).find((s) => s.id === l.service_id); const u = l.unit_label || (svc && svc.unit_label); return u ? " " + loc(u) : ""; })() + (condText(l) ? " · " + condText(l) : "")), h("td", {}, l.manual_review ? t("needsReview") : money(l.line_total))));
   if (b.surcharges.length || b.extras.length || b.minimum_adjustment) rows.push(h("tr", { class: "sub" }, h("td", {}, t("subtotal")), h("td", {}, money(b.subtotal))));
   for (const s of b.surcharges) rows.push(h("tr", {}, h("td", {}, loc(s.name), s.basis ? h("span", { class: "xs muted" }, " (" + s.basis + ")") : null), h("td", {}, "+" + money(s.amount))));
   for (const e of b.extras) rows.push(h("tr", {}, h("td", {}, loc(e.name)), h("td", {}, "+" + money(e.amount))));
@@ -505,7 +527,8 @@ function quoteCard(q) {
   const finalShown = q.final_amount ?? b.total;
   const edited = q.final_amount !== null && q.final_amount !== undefined && q.final_amount !== b.total;
   const vq = quoteVat(q, S.vatMode, S.vatRate);
-  if (vq && vq.vat_mode === "vat_added" && finalShown !== null) {
+  const apiHasVatRows = (b.lines || []).some((l) => l && (l.kind === "vat" || l.type === "vat")) || b.vat_lines_rendered === true;
+  if (vq && vq.vat_mode === "vat_added" && finalShown !== null && !apiHasVatRows) {
     const pct = vatPct(vq.vat_rate);
     return h("div", { class: "qcard vat-added", "data-testid": "quote-card" },
       h("div", { class: "row between" }, h("strong", {}, "#" + q.quote_id.slice(-6)), h("span", { class: "chip st-" + q.status, "data-testid": "quote-status" }, t("st_" + q.status))),
@@ -581,7 +604,8 @@ function setVatMode(mode) {
     S.vatMode = r && (r.vat_mode === "vat_added" || r.vat_mode === "exempt") ? r.vat_mode : mode;
     if (r && typeof r.vat_rate === "number") S.vatRate = r.vat_rate > 0 && r.vat_rate < 1 ? r.vat_rate * 100 : r.vat_rate;
     S.vatLocal = !r; // backend without settings: snapshot new quotes locally
-    TEL.vatModeChange(S.vatMode);
+    // 1.13.2: the API records vat_mode_change itself and returns it in events[]; only send it from the front if it did not.
+    if (!(r && Array.isArray(r.events) && r.events.some((e) => (e && (e.type || e.name)) === "vat_mode_change"))) TEL.vatModeChange(S.vatMode);
     await syncChat();
     await refreshOwner();
     renderHeader();
@@ -597,10 +621,20 @@ function setVatMode(mode) {
   });
 }
 function leadView(l) {
-  const q = l.quotes && l.quotes[0];
+  // Ronda 6: show all quotes of the lead, newest first, whatever order the API returns them in.
+  const quotes = [...(l.quotes || [])].sort((x, y) => (Date.parse(y.created_at) || 0) - (Date.parse(x.created_at) || 0));
+  const kids = leadHead(l);
+  for (const q of quotes) kids.push(...ownerQuoteBlock(q));
+  return h("div", { class: "lead", "data-testid": "lead-item" }, kids);
+}
+function leadHead(l) {
   const kids = [h("div", { class: "row between" }, h("strong", {}, "👤 " + l.label), h("span", { class: "chip ls-" + l.status, "data-testid": "lead-status" }, t("ls_" + l.status)))];
   if (l.photo_ids && l.photo_ids.length) kids.push(h("div", { class: "thumbs" }, h("span", { class: "xs muted" }, t("photosFrom") + ":"), l.photo_ids.map((id) => { const p = (S.biz.photos || []).find((x) => x.photo_id === id); return p ? h("img", { src: p.thumb_url, alt: loc(p.alt), width: 56, height: 42 }) : null; })));
   if (l.appointment) kids.push(h("p", { class: "xs" }, "📅 " + whenText(l.appointment.starts_at)));
+  return kids;
+}
+function ownerQuoteBlock(q) {
+  const kids = [];
   if (q) {
     kids.push(quoteCard(q));
     if (["pending_review", "sent"].includes(q.status)) {
@@ -624,7 +658,7 @@ function leadView(l) {
           h("button", { class: "btn ghost sm danger", "data-testid": "owner-reject", onclick: () => act(async () => { await client.reject(q.quote_id, notes.value || undefined); await syncChat(); await refreshOwner(); }) }, t("reject")))));
     }
   }
-  return h("div", { class: "lead", "data-testid": "lead-item" }, kids);
+  return kids;
 }
 
 // ---------------------------------------------------------------- completion / convert / expiry
@@ -654,12 +688,15 @@ function openConvert(location) {
 }
 function showExpired() {
   S.expired = true;
+  S.pollUntil = 0;
+  if (client.session) client.session = null; // no further session calls (polling, countdown check)
+  try { TEL.stop(); } catch { /* telemetry may not be initialised yet */ }
   if ($("#expired")) return;
   const ov = h("div", { class: "overlay", id: "expired", "data-testid": "expired" }, h("div", { class: "card" },
     h("h2", {}, t("expired")), h("p", {}, t("expiredDesc")),
     h("div", { class: "row center" },
       h("button", { class: "btn primary", onclick: () => openLeads("expired") }, t("leadTitle")),
-      h("button", { class: "btn ghost", "data-testid": "new-demo", onclick: () => { ov.remove(); S.view = "pick"; S.biz = null; S.msgs = []; S.expired = false; client.session = null; render(); } }, t("newDemo")))));
+      h("button", { class: "btn ghost", "data-testid": "new-demo", onclick: () => { ov.remove(); S.view = "pick"; S.biz = null; S.msgs = []; S.expired = false; S.expiryChecked = false; client.session = null; render(); } }, t("newDemo")))));
   document.body.append(ov);
   ov.querySelector(".card").append(feedbackBox());
 }
@@ -667,7 +704,7 @@ function showExpired() {
 // ---------------------------------------------------------------- polling (HttpAdapter): chat updates every 2.5 s, only while waiting
 setInterval(() => {
   if (client.kind !== "http" || S.view !== "demo" || S.expired || S.busy || document.hidden || !client.id || !(S.pollUntil > clock.now())) return;
-  syncChat().catch(handleErr);
+  syncChat().catch((e) => { if (sessionGone(e)) showExpired(); /* other polling errors stay silent */ });
 }, 2500);
 
 

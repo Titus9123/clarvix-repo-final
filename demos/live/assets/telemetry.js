@@ -23,38 +23,58 @@ export function moduleOf(cfg) {
   return q && r ? "both" : q ? "quote" : r ? "reception" : "none";
 }
 
+export const SID_RX = /^[A-Za-z0-9_-]{6,64}$/;
+const clean = (v, max) => (v === undefined || v === null ? undefined : String(v).replace(/[^A-Za-z0-9_.:\-]/g, "_").slice(0, max));
+
 export function createTelemetry({ base, adapter, getSessionId, getModule }) {
   const sent = new Set();
+  let stopped = false; // set after a session event gets 404/410
   const log = (window.__demoApiCalls = window.__demoApiCalls || []);
-  const sid = () => getSessionId() || "anon_" + anon();
-  function anon() {
-    try { let a = sessionStorage.getItem("clarvix-demo-anon"); if (!a) { a = crypto.randomUUID().replace(/-/g, "").slice(0, 16); sessionStorage.setItem("clarvix-demo-anon", a); } return a; } catch { return "local"; }
+  // Ronda 6: only whitelisted types and props {session_id, type, module, step}. session_id only when it is a live demo id.
+  function buildBody(type, step, preset) {
+    if (!EVENT_TYPES.includes(type)) return null;
+    const sid = getSessionId();
+    const live = typeof sid === "string" && SID_RX.test(sid);
+    if (!live && type !== "demo_open") return null; // every type except demo_open needs a live session
+    const body = { type };
+    if (live) body.session_id = sid;
+    const module = clean(getModule(preset), 40);
+    if (module) body.module = module;
+    const st = clean(step || type, 64);
+    if (st) body.step = st;
+    return body;
   }
-  function fire(path, body) {
+  function fire(path, body, isSessionEvent) {
     log.push({ path, body });
     if (base === "mock") { try { adapter.record(path, body); } catch { /* silent */ } return; }
     try {
-      fetch(base.replace(/\/$/, "") + path, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body), keepalive: true, mode: "cors", credentials: "omit" }).catch(() => {});
+      fetch(base.replace(/\/$/, "") + path, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body), keepalive: true, mode: "cors", credentials: "omit" })
+        .then((res) => { if (isSessionEvent && (res.status === 404 || res.status === 410)) stopped = true; })
+        .catch(() => {});
+    } catch { /* silent */ }
+  }
+  function sendEvent(type, step, preset, dedupe) {
+    try {
+      if (stopped) return;
+      const body = buildBody(type, step, preset);
+      if (!body) return;
+      if (dedupe) {
+        const key = body.type + "|" + (body.step || "") + "|" + (body.session_id || "");
+        if (sent.has(key)) return;
+        sent.add(key);
+      }
+      fire("/events", body, !!body.session_id);
     } catch { /* silent */ }
   }
   return {
     // at most one event per type+step per session
-    event(type, step, preset) { const body0 = preset;
-      try {
-        if (!EVENT_TYPES.includes(type)) return;
-        const key = type + "|" + (step || "");
-        if (sent.has(key)) return;
-        sent.add(key);
-        fire("/events", { session_id: sid(), type, step: String(step || type).slice(0, 64), module: getModule(body0) });
-      } catch { /* silent */ }
-    },
+    event(type, step, preset) { sendEvent(type, step, preset, true); },
     // Ronda 5: sent every time the owner uses the VAT toggle (not deduplicated). step = the new vat_mode.
-    vatModeChange(mode, preset) {
-      try { fire("/events", { session_id: sid(), type: "vat_mode_change", step: String(mode).slice(0, 64), module: getModule(preset) }); } catch { /* silent */ }
-    },
-    fromGa4(name, params) { const m = mapGa4(name, params); if (m) this.event(m.type, m.step, params.preset); },
+    vatModeChange(mode, preset) { sendEvent("vat_mode_change", mode, preset, false); },
+    stop() { stopped = true; },
+    fromGa4(name, params) { const m = mapGa4(name, params); if (m) this.event(m.type, m.step, params && params.preset); },
     feedback(useful, comment) {
-      const body = { session_id: sid(), useful };
+      const body = { session_id: getSessionId(), useful };
       if (comment) body.comment = String(comment).slice(0, 280);
       fire("/feedback", body);
     },

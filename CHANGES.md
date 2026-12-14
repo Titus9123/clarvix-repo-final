@@ -149,3 +149,37 @@ Contrato **confirmado por Productos Digitales**: ajuste `vat_mode` = `"exempt"` 
 - **mock.js**: implementa `patchSettings`/`getSettings`, expone `settings` en el negocio, añade los campos de IVA a la cotización y acepta `vat_mode_change` en eventos.
 - **Supuestos**: el IVA se calcula sobre el importe final mostrado, incluido el precio editado por el dueño (ese precio se interpreta como importe antes de IVA). `vat_rate` se devuelve como porcentaje (18). Si llegara como fracción (0.18), el front lo normaliza. Los campos antiguos `breakdown.vat` no cambian.
 - **e2e**: 2 pruebas nuevas (he y en): interruptor, pie, snapshot de la cotización anterior, evento, nueva cotización con IVA y vuelta a exento.
+
+## Ronda 6 — QA de producción 1.13.2 (local, sin push) · versión de assets 1.13.3
+
+Aplicado en `site-draft/demos/live` y `/workspace/showroom-demos-draft/live`.
+
+### Arreglado en el front
+- **Polling / sesión caducada**: el polling de chat es cada **2,5 s** (antes un navegador sondeaba cada 1 s una sesión caducada). Ante 401/404/410 o `SESSION_EXPIRED` se muestra "demo terminada", se detiene el polling, se anula la sesión y se detiene la telemetría. El chequeo del contador al llegar a 0 se hace **una sola vez** (`expiryChecked`); antes se repetía cada segundo si el error no era SESSION_EXPIRED.
+- **Telemetría** (`telemetry.js`): solo tipos `demo_open, module_selected, step_reached, quote_shown, appointment_booked, demo_completed, cta_clicked, vat_mode_change`; solo props `session_id, type, module, step` (module ≤40, step ≤64); sin sesión solo `demo_open`; deja de enviar si un evento de sesión recibe 404/410. **Regresión corregida**: la reescritura dejó `sid()` sin definir en `feedback()` (ReferenceError al enviar feedback); ahora usa `getSessionId()`.
+- **PATCH /settings**: envía `Authorization: Bearer` (igual que el resto de rutas de sesión). Si la respuesta trae `events` con `vat_mode_change`, el front no lo duplica.
+- **Bug 1 — doble IVA en la tarjeta**: `quoteVat` ahora lee cada campo (`subtotal_before_vat`, `vat_mode`, `vat_rate`, `vat_amount`, `total`) del `breakdown` o de la cotización (fusionando ambos) y usa los valores de la API tal cual; `breakdown.total` nunca se usa como "antes de IVA". "total" se elige entre `quote.total`/`breakdown.total` como el que coincide con subtotal+IVA. Ver triage: en 1.13.2 de producción `quoteVat` solo miraba campos de primer nivel.
+- **Bug 2 — snapshot por cotización**: `stampVat` considera también `breakdown.vat_mode`; una cotización con snapshot `exempt` se muestra exenta aunque el negocio esté ahora en `vat_added`. Si la API no devuelve el snapshot en accept/approve, es backend (ver triage).
+- **Bug 3 — panel del dueño**: el panel mostraba solo `quotes[0]`; ahora lista **todas** las cotizaciones del lead, la más nueva primero (orden independiente del orden de la API). Además el panel se refresca cuando el polling trae mensajes nuevos y al abrir la pestaña del dueño.
+- **Bug 4 — "מרחק (ק״מ) (ק״מ)"**: la etiqueta de la API ya incluye la unidad; `fieldLabel()` no la añade otra vez.
+- **Bug 6 — unidad singular junto a cantidad > 1**: el editor pluraliza unidades conocidas (יחידה→יחידות, פריט→פריטים, חדר→חדרים, ארגז→ארגזים, item→items…) cuando la cantidad es > 1.
+- Versionado: `python3 bump-version.py 1.13.3` en ambas carpetas; `--check` OK.
+
+### Triage (front / backend)
+| # | Bug | Lado | Evidencia |
+|---|-----|------|-----------|
+| 1 | Doble IVA en tarjeta | **Front** | 1.13.2 prod: `quoteVat` leía solo `q.vat_mode`/`q.vat_amount` de primer nivel; si la API 1.13.2 manda el snapshot dentro de `breakdown`, caía al espejo local y aplicaba 18% sobre `final_amount`/`breakdown.total` (ya con IVA): 2.006 → +361 → 2.367. Si PD confirma que esos campos vienen en primer nivel con los valores correctos (1700/306/2006), entonces habría que revisar el backend. |
+| 2 | Cotización exenta muestra IVA después | **Front** (si accept/approve devuelven el snapshot) / **Backend** si no lo devuelven | `stampVat` solo miraba `q.vat_mode` de primer nivel; sin él guardaba el ajuste *actual* del negocio como snapshot. El texto "כולל מע״מ 18%" en EN viene de `vatMsgText`, que sustituye la frase hebrea cuando la burbuja es texto guardado en hebreo (ver bug 7). PD: confirmar que `vat_mode`/`vat_rate` snapshot vuelven en las respuestas de accept y approve (chat y owner/leads). |
+| 3 | Panel no lista #529452 | **Front** (parcial) | `leadView` usaba `l.quotes[0]` y el polling no refrescaba el panel. Si `owner/leads` no devuelve la cotización nueva, es backend: PD debe verificar la respuesta de `GET /sessions/{id}/owner/leads`. |
+| 4 | Unidad duplicada en distancia | **Front** | `presets/moving` devuelve `label: "מרחק (ק״מ)"` y `unit: "ק״מ"`; `app.js` concatenaba `" (" + unit + ")"`. |
+| 5 | "ל-יום שלישי" | **Backend** | El texto del `slot_picker` lo genera el servidor; el mock dice "זמנים פנויים ל" + día (sin guion ni "הנה"). PD: "הנה זמנים פנויים ליום שלישי 15.12:". |
+| 6 | "יחידה" singular | **Front** (visualización) | `presets/moving`: `unit_label` de `disassembly`/`heavy_item` = "יחידה" (singular); el editor mostraba `svc.unit_label` sin pluralizar. |
+| 7 | Burbujas en hebreo tras cambiar a EN | **Backend** (casi todo) | El front pinta `m.text`, `buttons[].title` y `l.label` tal cual llegan; al cambiar idioma vuelve a pedir `GET chat/messages`. El mock traduce al vuelo (`textL`), producción devuelve texto guardado en el idioma de creación. PD: enviar `msg_key` + params, o `text`/`title` en ambos idiomas (`{he, en}`), para saludo, instrucciones, fotos, resumen de análisis, "שלחתי את הפרטים", "קיבלנו!", líneas de IVA, aprobación, "אישור ✔", "אישרתם", oferta de cita, horarios, "התור נקבע", botones "שינוי תור"/"ביטול", lead "לקוח דמו", "פגישת ייעוץ". |
+| 8 | 400 "csrf-header absent" en POST /events | **Backend** (probable) | El front nunca envía cabecera CSRF (todos los POST /events llevan solo `Content-Type: application/json`), y el preflight de prod permite solo `Authorization, Content-Type, Idempotency-Key`: una cabecera CSRF sería bloqueada por CORS. Hoy POST /events sin esa cabecera → 201. |
+
+### Tests
+- pricing: 22/22 · e2e mock: 21/21 (nuevos R6 he/en: etiqueta de distancia, plural de unidad, panel con ambas cotizaciones, sin doble IVA, snapshot exento) · r6 unit: 4/4 (whitelist telemetría, solo demo_open sin sesión, feedback con session_id, Bearer en PATCH).
+- El test 1.13.0 de eventos se ajustó al contrato: `demo_open` puede ir sin `session_id`.
+
+Capturas: `/workspace/showroom-demos-draft/site-draft-screens-e/` (tarjeta con IVA he 1440/390, en 1440).
+

@@ -191,15 +191,36 @@ export function applyVat(amountBeforeVat, vat_mode, vat_rate = DEFAULT_VAT_RATE)
 export function quoteVat(q, fallbackMode = "exempt", fallbackRate = DEFAULT_VAT_RATE) {
   if (!q) return null;
   const b = q.breakdown || {};
-  const before = q.final_amount ?? b.total ?? null;
-  const apiMode = q.vat_mode ?? (q.vat && VAT_MODES.includes(q.vat.mode) ? q.vat.mode : undefined);
-  if (apiMode !== undefined && (q.vat_amount !== undefined || apiMode === "exempt")) {
+  // Ronda 6: the 1.13.2 API puts the VAT snapshot inside breakdown; earlier shapes put it on the quote.
+  // Read each field from either place (breakdown first), never mix in the business' current setting when the quote has a snapshot.
+  const pick = (k) => (b[k] !== undefined && b[k] !== null ? b[k] : q[k] !== undefined ? q[k] : undefined);
+  let apiMode = pick("vat_mode");
+  if (apiMode === undefined && q.vat && VAT_MODES.includes(q.vat.mode)) apiMode = q.vat.mode;
+  const apiSub = pick("subtotal_before_vat");
+  const apiVat = pick("vat_amount");
+  // breakdown.total may include VAT (1.13.2) — it is never used as "before VAT".
+  const base = q.final_amount ?? (b.total_before_vat ?? null) ?? (apiMode === "vat_added" ? null : b.total) ?? null;
+  if (apiMode !== undefined && (apiVat !== undefined || apiSub !== undefined || apiMode === "exempt")) {
     const mode = normalizeVatMode(apiMode);
-    const sub = q.subtotal_before_vat ?? before;
-    const vat = mode === "exempt" ? 0 : (q.vat_amount ?? applyVat(sub, mode, q.vat_rate).vat_amount);
-    const total = q.total ?? (sub === null ? null : round2(sub + vat));
-    return { subtotal_before_vat: sub, vat_mode: mode, vat_rate: mode === "exempt" ? 0 : normalizeVatRate(q.vat_rate), vat_amount: vat, total, source: "api" };
+    if (mode === "exempt") {
+      const sub = apiSub ?? q.final_amount ?? b.total ?? null;
+      return { subtotal_before_vat: sub, vat_mode: "exempt", vat_rate: 0, vat_amount: 0, total: sub, source: "api" };
+    }
+    let sub = apiSub;
+    let vat = apiVat;
+    // "total" incl. VAT: prefer whichever of quote.total / breakdown.total equals subtotal + VAT.
+    const cands = [q.total, b.total].filter((x) => x !== undefined && x !== null);
+    let total = cands.find((x) => sub !== undefined && sub !== null && vat !== undefined && vat !== null && Math.abs(x - (sub + vat)) < 0.01);
+    if (total === undefined) total = q.total ?? (b.total_before_vat !== undefined ? b.total : undefined);
+    if (sub === undefined || sub === null) {
+      if (total !== undefined && total !== null && vat !== undefined) sub = round2(total - vat);
+      else sub = base;
+    }
+    if (vat === undefined || vat === null) vat = sub === null ? 0 : applyVat(sub, mode, pick("vat_rate")).vat_amount;
+    if (total === undefined || total === null) total = sub === null ? null : round2(sub + vat);
+    return { subtotal_before_vat: sub, vat_mode: mode, vat_rate: normalizeVatRate(pick("vat_rate")), vat_amount: vat, total, source: "api" };
   }
+  const before = q.final_amount ?? b.total ?? null;
   const snap = q._vat_snapshot;
   const mode = snap ? snap.vat_mode : fallbackMode;
   const rate = snap ? snap.vat_rate : fallbackRate;

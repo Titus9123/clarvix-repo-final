@@ -1,9 +1,9 @@
 // MockAdapter: in-browser implementation of the MUST endpoints of DEMO_API.md (v1), with the backend decisions of 2026-12-14:
 // 10 customer messages/session, 1 session per IP every 30 min, 300 sessions/day, TTL 30 min with purge.
 // Same deterministic pricing (pricing.js = calculate_v2). No AI: unmatched free text degrades to the menu (like the real backend without AI).
-import { calculateV2, PricingError, applyVat, normalizeVatMode, DEFAULT_VAT_RATE } from "./pricing.js?v=1.13.2";
-import { PRESETS, PRESET_ORDER, GENERIC_QUOTE_INPUTS } from "./presets.js?v=1.13.2";
-import { iso, dateStr, addDays, dowOf, DOW_KEYS, hm, localToMs, parts, dayLabel, timeLabel, hoursText } from "./time.js?v=1.13.2";
+import { calculateV2, PricingError, applyVat, normalizeVatMode, DEFAULT_VAT_RATE } from "./pricing.js?v=1.13.3";
+import { PRESETS, PRESET_ORDER, GENERIC_QUOTE_INPUTS } from "./presets.js?v=1.13.3";
+import { iso, dateStr, addDays, dowOf, DOW_KEYS, hm, localToMs, parts, dayLabel, timeLabel, hoursText } from "./time.js?v=1.13.3";
 
 export class ApiError extends Error {
   constructor(status, body) {
@@ -269,6 +269,9 @@ export class MockAdapter {
     // Ronda 5: VAT snapshot taken when the quote was created (contract confirmed by PD).
     const v = applyVat(o.final_amount ?? o.breakdown.total ?? null, q.vat_mode || "exempt", q.vat_rate ?? DEFAULT_VAT_RATE);
     Object.assign(o, { subtotal_before_vat: v.subtotal_before_vat, vat_mode: v.vat_mode, vat_rate: v.vat_rate, vat_amount: v.vat_amount, total: v.total });
+    // 1.13.2 API shape: the same fields inside breakdown (breakdown.total includes VAT).
+    Object.assign(o.breakdown, { subtotal_before_vat: v.subtotal_before_vat, vat_mode: v.vat_mode, vat_rate: v.vat_rate, vat_amount: v.vat_amount });
+    if (v.vat_mode === "vat_added" && v.total !== null) o.breakdown.total_before_vat = v.subtotal_before_vat;
     return o;
   }
   _vatMode() { return normalizeVatMode(this.s && this.s.settings && this.s.settings.vat_mode); }
@@ -277,7 +280,8 @@ export class MockAdapter {
     await this._wait(); this._check(id);
     if (!body || !["exempt", "vat_added"].includes(body.vat_mode)) this._err(400, "VALIDATION_ERROR", [{ field: "vat_mode", reason: "invalid_option" }]);
     this.s.settings = { ...(this.s.settings || {}), vat_mode: body.vat_mode };
-    return this.getSettingsOut();
+    this.record("/events", { session_id: this.s.session_id, type: "vat_mode_change", step: body.vat_mode });
+    return { ...this.getSettingsOut(), events: [{ type: "vat_mode_change", step: body.vat_mode }] };
   }
   async getSettings(id) { await this._wait(); this._check(id); return this.getSettingsOut(); }
   getSettingsOut() { return { vat_mode: this._vatMode(), vat_rate: DEFAULT_VAT_RATE }; }
@@ -732,7 +736,8 @@ export class MockAdapter {
     const fail = new URLSearchParams(location.search).get("api_fail") || "";
     if (fail.split(",").includes(k)) throw new Error("mock_api_failure");
     if (k === "events") {
-      if (!body || !body.session_id || !["demo_open", "module_selected", "step_reached", "quote_shown", "appointment_booked", "demo_completed", "cta_clicked", "vat_mode_change"].includes(body.type)) this._err(400, "VALIDATION_ERROR");
+      // 1.13.2 contract: only demo_open may omit session_id; other types need a live session. Props: session_id, type, module, step, demo_id.
+      if (!body || (!body.session_id && body.type !== "demo_open") || Object.keys(body).some((k) => !["session_id", "type", "module", "step", "demo_id"].includes(k)) || !["demo_open", "module_selected", "step_reached", "quote_shown", "appointment_booked", "demo_completed", "cta_clicked", "vat_mode_change"].includes(body.type)) this._err(400, "VALIDATION_ERROR");
       this.api.events.push(body);
     } else if (k === "feedback") {
       if (!body || !body.session_id || !["yes", "maybe", "no"].includes(body.useful) || (body.comment && body.comment.length > 280)) this._err(400, "VALIDATION_ERROR");
