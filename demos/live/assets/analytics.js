@@ -1,5 +1,5 @@
 // GA4 only on *.clarvix.net hosts (no inline script; gtag.js is the only third-party JS besides Turnstile).
-import { GA4_ID } from "./config.js?v=1.13.1";
+import { GA4_ID } from "./config.js?v=1.13.2";
 window.__demoEvents = window.__demoEvents || [];
 let ready = false;
 export function initAnalytics() {

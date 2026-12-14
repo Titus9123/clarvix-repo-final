@@ -162,6 +162,50 @@ export function calculateV2(config, values, schema) {
   };
 }
 
+// ---------------------------------------------------------------- Ronda 5: owner VAT toggle (contract confirmed by PD)
+// Session setting vat_mode = "exempt" (default) | "vat_added". vat_rate is a percentage (default 18, range 0-30; fixed at 18 in the demo).
+// VAT is applied at the END, over everything (lines + surcharges + extras + minimum, or the owner's edited final price).
+// Amounts are rounded to an integer shekel, half up. Output fields (quote response): subtotal_before_vat, vat_mode, vat_rate, vat_amount,
+// total (includes VAT). With "exempt": vat_amount 0 and total === subtotal_before_vat (identical to the previous behaviour).
+export const VAT_MODES = ["exempt", "vat_added"];
+export const DEFAULT_VAT_RATE = 18;
+export function roundShekel(n) { return Math.floor(n + 0.5 + 1e-9); }
+export function normalizeVatMode(m) { return m === "vat_added" ? "vat_added" : "exempt"; }
+// Accepts a rate as percentage (18) or, defensively, as a fraction (0.18).
+export function normalizeVatRate(r) {
+  if (typeof r !== "number" || !Number.isFinite(r)) return DEFAULT_VAT_RATE;
+  const pct = r > 0 && r < 1 ? r * 100 : r;
+  return Math.min(30, Math.max(0, pct));
+}
+export function applyVat(amountBeforeVat, vat_mode, vat_rate = DEFAULT_VAT_RATE) {
+  const mode = normalizeVatMode(vat_mode);
+  if (amountBeforeVat === null || amountBeforeVat === undefined) return { subtotal_before_vat: null, vat_mode: mode, vat_rate: mode === "exempt" ? 0 : normalizeVatRate(vat_rate), vat_amount: 0, total: null };
+  const before = amountBeforeVat;
+  if (mode === "exempt") return { subtotal_before_vat: before, vat_mode: "exempt", vat_rate: 0, vat_amount: 0, total: before };
+  const rate = normalizeVatRate(vat_rate);
+  const vat = roundShekel(before * rate / 100);
+  return { subtotal_before_vat: before, vat_mode: "vat_added", vat_rate: rate, vat_amount: vat, total: round2(before + vat) };
+}
+// Reads the VAT view of a quote response. Uses the API fields when present (contract), otherwise the local mirror
+// with the snapshot stored on the quote, otherwise fallbackMode (current setting) for compatibility with the API without VAT.
+export function quoteVat(q, fallbackMode = "exempt", fallbackRate = DEFAULT_VAT_RATE) {
+  if (!q) return null;
+  const b = q.breakdown || {};
+  const before = q.final_amount ?? b.total ?? null;
+  const apiMode = q.vat_mode ?? (q.vat && VAT_MODES.includes(q.vat.mode) ? q.vat.mode : undefined);
+  if (apiMode !== undefined && (q.vat_amount !== undefined || apiMode === "exempt")) {
+    const mode = normalizeVatMode(apiMode);
+    const sub = q.subtotal_before_vat ?? before;
+    const vat = mode === "exempt" ? 0 : (q.vat_amount ?? applyVat(sub, mode, q.vat_rate).vat_amount);
+    const total = q.total ?? (sub === null ? null : round2(sub + vat));
+    return { subtotal_before_vat: sub, vat_mode: mode, vat_rate: mode === "exempt" ? 0 : normalizeVatRate(q.vat_rate), vat_amount: vat, total, source: "api" };
+  }
+  const snap = q._vat_snapshot;
+  const mode = snap ? snap.vat_mode : fallbackMode;
+  const rate = snap ? snap.vat_rate : fallbackRate;
+  return { ...applyVat(before, mode, rate), source: "mirror" };
+}
+
 export function pricingSnapshot(c) {
   return { currency: "ILS", vat_mode: c.vat_mode || "exempt", vat_rate: c.vat_rate ?? 0.18, minimum_charge: c.minimum_charge || 0,
     condition_multipliers: Object.assign({}, DEFAULT_CONDITION_MULTIPLIERS, c.condition_multipliers || {}),

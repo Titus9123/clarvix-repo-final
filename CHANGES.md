@@ -135,3 +135,17 @@ Cambios aplicados igual en `demos/live/` y en `../live/`. Las dos carpetas tiene
   - Las reglas 404 de `_redirects` tampoco sirven: Cloudflare Pages no admite reescrituras 404 ("Rewrites (other status codes) ❌"). En local, wrangler las marca como "invalid redirect rule".
   - Por eso se añadieron en `_redirects` reglas **301 hacia `/`** para `/template.html`, `/template` (la URL sin extensión, que también respondía 200), `/texts.json`, `/i18n.js`, `/extract_dict.js`, `/inject_he.js` y `/reconstruct_template.js`. Comprobado con `wrangler pages dev`: las 7 devuelven 301 a `/` y ya no aparece "Law Firms".
 - scripts/verify-catalog.js: las 7 reglas nuevas se añadieron a `expectedRedirects`.
+
+## Ronda 5 (14 dic 2026): el dueño puede añadir IVA del 18 %. Solo local, sin push ni publicación
+
+Pedido de Albert: "Hay solo que agregar la opción para el dueño de agregar iva del 18% al precio". Base: origin/main `023d077` (ya incluye las rondas 1–4). Aplicado igual en `demos/live/` y en `../live/`.
+
+Contrato **confirmado por Productos Digitales**: ajuste `vat_mode` = `"exempt"` (por defecto) | `"vat_added"`; `vat_rate` 18 (0–30, fijo en 18 en el demo); IVA al final sobre todo; la cotización añade `subtotal_before_vat`, `vat_mode`, `vat_rate`, `vat_amount`, `total` (con IVA), con snapshot por cotización; `PATCH /api/demo/v1/sessions/{demo_id}/settings {"vat_mode"}`; evento `vat_mode_change`. Documentado en `../DEMO_API.md` §16 y `../demo-api.openapi.yaml` (fuera de site-draft, no entran en este patch).
+
+- **pricing.js**: `applyVat()`, `quoteVat()` (usa los campos de la API si vienen; si no, el espejo local), `roundShekel()` (half-up). `calculateV2` no cambia. Tests nuevos: exento sin cambios; 3,324 → IVA 598, total 3,922; redondeos (184.5 → 185); snapshot y campos API/fallback.
+- **Panel del dueño**: tarjeta "מע״מ" con "עוסק פטור / עוסק מורשה (מע״מ 18%)" (en: "VAT-exempt dealer / VAT-registered dealer (18% VAT)"). Llama a `PATCH …/settings`; si el backend responde 404/405/501, sigue con el espejo local. Envía `vat_mode_change` (sin deduplicar) en cada cambio.
+- **Cotización con IVA**: "סה״כ לפני מע״מ", "מע״מ 18%", "סה״כ כולל מע״מ", etiqueta "כולל מע״מ 18%" (en sus equivalentes). Importes de IVA en shekels enteros con separador de miles. La vista previa del formulario muestra el total con IVA. Pie: "כל המחירים בש״ח · עוסק מורשה · כולל מע״מ 18%". El mensaje de aprobación dice "כולל מע״מ 18%" en lugar de "עוסק פטור · ללא מע״מ".
+- **Snapshot**: las cotizaciones creadas antes del cambio conservan su modo. En el mock se guarda al crear la cotización; si la API no devuelve los campos, el front guarda un snapshot local la primera vez que ve cada cotización.
+- **mock.js**: implementa `patchSettings`/`getSettings`, expone `settings` en el negocio, añade los campos de IVA a la cotización y acepta `vat_mode_change` en eventos.
+- **Supuestos**: el IVA se calcula sobre el importe final mostrado, incluido el precio editado por el dueño (ese precio se interpreta como importe antes de IVA). `vat_rate` se devuelve como porcentaje (18). Si llegara como fracción (0.18), el front lo normaliza. Los campos antiguos `breakdown.vat` no cambian.
+- **e2e**: 2 pruebas nuevas (he y en): interruptor, pie, snapshot de la cotización anterior, evento, nueva cotización con IVA y vuelta a exento.

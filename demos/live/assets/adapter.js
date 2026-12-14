@@ -1,5 +1,5 @@
 // One interface, two backends. Switch with DEMO_API_BASE in config.js ("mock" or the real base URL).
-import { MockAdapter, ApiError } from "./mock.js?v=1.13.1";
+import { MockAdapter, ApiError } from "./mock.js?v=1.13.2";
 export { ApiError };
 
 export class HttpAdapter {
@@ -49,6 +49,8 @@ export class HttpAdapter {
   fireReminder(id, rid) { return this._req("POST", "/sessions/" + id + "/reminders/" + rid + "/fire-now"); }
   triggerMissedCall(id, body) { return this._req("POST", "/sessions/" + id + "/missed-call", body); }
   convert(id, body) { return this._req("POST", "/sessions/" + id + "/convert", body); }
+  // Ronda 5 (confirmed contract): PATCH /sessions/{id}/settings {vat_mode: "exempt" | "vat_added"}.
+  patchSettings(id, body) { return this._req("PATCH", "/sessions/" + id + "/settings", body); }
 }
 
 // Session-bound client used by the UI: same calls for both adapters, session id handled here.
@@ -66,6 +68,12 @@ export class DemoClient {
   async end() { await this.a.deleteSession(this.id); this.session = null; }
   reset() { return this.a.resetRun(this.id); }
   business() { return this.a.getBusiness(this.id); }
+  // Resolves null when the backend does not support settings yet (404/405/501): the UI then uses the local mirror.
+  async patchSettings(body) {
+    if (typeof this.a.patchSettings !== "function") return null;
+    try { return await this.a.patchSettings(this.id, body); }
+    catch (e) { if (e && [404, 405, 501].includes(e.status)) return null; throw e; }
+  }
   setBusiness(body) { return this.a.putBusiness(this.id, body); }
   send(body) { return this.a.sendMessage(this.id, { client_msg_id: "c-" + crypto.randomUUID().slice(0, 12), ...body }); }
   messages(after) { return this.a.listMessages(this.id, after); }

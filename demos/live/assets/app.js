@@ -1,12 +1,12 @@
-import * as CFG from "./config.js?v=1.13.1";
-import { STR } from "./i18n.js?v=1.13.1";
-import { createClient, ApiError } from "./adapter.js?v=1.13.1";
-import { createClock } from "./clock.js?v=1.13.1";
-import { initAnalytics, track } from "./analytics.js?v=1.13.1";
-import { createTelemetry, moduleOf, normalizeIsraeliPhone } from "./telemetry.js?v=1.13.1";
-import { PRESETS, PRESET_ORDER, customDefaults } from "./presets.js?v=1.13.1";
-import { fmtCountdown, timeLabel, dayLabel, dateStr } from "./time.js?v=1.13.1";
-import { calculateV2 } from "./pricing.js?v=1.13.1";
+import * as CFG from "./config.js?v=1.13.2";
+import { STR } from "./i18n.js?v=1.13.2";
+import { createClient, ApiError } from "./adapter.js?v=1.13.2";
+import { createClock } from "./clock.js?v=1.13.2";
+import { initAnalytics, track } from "./analytics.js?v=1.13.2";
+import { createTelemetry, moduleOf, normalizeIsraeliPhone } from "./telemetry.js?v=1.13.2";
+import { PRESETS, PRESET_ORDER, customDefaults } from "./presets.js?v=1.13.2";
+import { fmtCountdown, timeLabel, dayLabel, dateStr } from "./time.js?v=1.13.2";
+import { calculateV2, applyVat, quoteVat, DEFAULT_VAT_RATE } from "./pricing.js?v=1.13.2";
 
 // ---------------------------------------------------------------- setup
 const qs = new URLSearchParams(location.search);
@@ -17,11 +17,31 @@ const S = {
   lang: qs.get("lang") === "en" ? "en" : qs.get("lang") === "he" ? "he" : (localStorage.getItem("clarvix-catalog-lang") === "en" ? "en" : "he"),
   view: "pick", changing: false, busy: false, biz: null, msgs: [], lastSeq: 0, quota: null, leads: [], reminders: [], apts: [],
   tab: "customer", expired: false, runIndex: 1, completed: false, ownerEdit: {},
+  vatMode: "exempt", vatRate: DEFAULT_VAT_RATE, // Ronda 5: owner VAT setting of the current session
 };
 if (client.kind === "mock") window.__clarvixDemo = { clock, client, state: S };
 const t = (k) => (STR[S.lang] && STR[S.lang][k]) || STR.he[k] || k;
 const loc = (x) => (x && typeof x === "object" ? x[S.lang] || x.he : x || "");
 const money = (n) => "₪" + Number(n).toLocaleString("en-US", { maximumFractionDigits: 2 });
+// Ronda 5: VAT amounts are integer shekels (contract), with thousands separator.
+const moneyInt = (n) => "₪" + Math.round(Number(n)).toLocaleString("en-US");
+const vatPct = (r) => String(Math.round((r ?? DEFAULT_VAT_RATE) * 100) / 100);
+const vatOn = () => S.vatMode === "vat_added";
+// Quotes from a backend without VAT fields get a local snapshot of the setting in force when they are first seen,
+// so quotes created before a toggle keep their VAT mode (contract: snapshot per quote).
+const vatSnaps = new Map();
+function stampVat(q) {
+  if (!q || !q.quote_id) return q;
+  const hasApi = q.vat_mode === "exempt" || q.vat_mode === "vat_added";
+  if (hasApi) return q;
+  if (!vatSnaps.has(q.quote_id)) vatSnaps.set(q.quote_id, { vat_mode: S.vatMode, vat_rate: S.vatRate });
+  q._vat_snapshot = vatSnaps.get(q.quote_id);
+  return q;
+}
+function stampAll() {
+  for (const m of S.msgs) if (m.quote) stampVat(m.quote);
+  for (const l of S.leads) for (const q of l.quotes || []) stampVat(q);
+}
 const utm = () => { const o = {}; for (const k of ["utm_source", "utm_medium", "utm_campaign"]) if (qs.get(k)) o[k] = qs.get(k).slice(0, 60); return o; };
 
 function h(tag, attrs, ...kids) {
@@ -105,7 +125,7 @@ function renderHeader() {
       client.kind === "mock" ? h("span", { class: "mock-badge", title: "DEMO_API_BASE = mock" }, t("mock")) : null,
       h("a", { class: "btn ghost sm", href: CFG.WHATSAPP_URL, target: "_blank", rel: "noopener", "data-testid": "wa-link", onclick: () => trackMapped("whatsapp_click", { location: "header", language: S.lang, preset: (S.biz && S.biz.preset_id) || "none" }) }, t("whatsapp")),
       h("button", { class: "btn ghost sm", "data-testid": "lang-toggle", onclick: toggleLang, "aria-label": "language" }, t("langBtn"))));
-  $("#ftr").replaceChildren(h("p", {}, t("demoNote")), h("p", {}, t("vatNote")));
+  $("#ftr").replaceChildren(h("p", {}, t("demoNote")), h("p", { "data-testid": "vat-note" }, vatOn() ? t("vatNoteAdded").replace("{rate}", vatPct(S.vatRate)) : t("vatNote")));
 }
 
 // ---------------------------------------------------------------- picker
@@ -252,7 +272,7 @@ async function startDemo(presetId, custom) {
       }
       fireEvents(s.events);
       if (custom) await client.setBusiness({ custom });
-      S.runIndex = s.run.index;
+      S.runIndex = s.run.index; S.vatMode = "exempt"; S.vatRate = DEFAULT_VAT_RATE; vatSnaps.clear();
     }
     trackMapped("demo_step", { step_name: custom ? "business_configured" : "preset_selected", step_index: 1, preset: presetId || "custom", language: S.lang });
     await loadAll(true);
@@ -263,6 +283,7 @@ async function startDemo(presetId, custom) {
 async function loadAll(full) {
   const b = await client.business();
   S.biz = b; S.quota = b.quota;
+  if (b.settings && (b.settings.vat_mode === "exempt" || b.settings.vat_mode === "vat_added")) { S.vatMode = b.settings.vat_mode; if (typeof b.settings.vat_rate === "number") S.vatRate = b.settings.vat_rate > 0 && b.settings.vat_rate < 1 ? b.settings.vat_rate * 100 : b.settings.vat_rate; }
   if (full) { const r = await client.messages(0); S.msgs = r.messages; S.lastSeq = r.last_seq; S.quota = r.quota; }
   await refreshOwner();
 }
@@ -270,11 +291,13 @@ async function syncChat() {
   const r = await client.messages(S.lastSeq);
   for (const m of r.messages) if (!S.msgs.some((x) => x.seq === m.seq)) S.msgs.push(m);
   S.lastSeq = r.last_seq; S.quota = r.quota;
+  stampAll();
   renderChat(); renderQuota();
 }
 async function refreshOwner() {
   const [l, rem, ap] = await Promise.all([client.leads(), client.reminders().catch(() => ({ reminders: [] })), client.appointments().catch(() => ({ appointments: [] }))]);
   S.leads = l.leads; S.quota = l.quota || S.quota; S.reminders = rem.reminders; S.apts = ap.appointments;
+  stampAll();
   renderOwner(); renderQuota();
 }
 async function doReset() {
@@ -368,7 +391,7 @@ function renderMsg(m) {
     case "list": return bubble(m, textEl(m.text), h("div", { class: "list" }, m.list.rows.map((r) => h("button", { class: "row-btn", "data-testid": "row-" + r.id, onclick: () => sendPayload("list_reply", r.id) }, r.title))));
     case "photo_picker": return bubble(m, textEl(m.text), photoPicker(m), buttonsEl(m));
     case "quote_form": return bubble(m, quoteForm(m));
-    case "quote_card": return bubble(m, textEl(m.text), quoteCard(m.quote), buttonsEl(m));
+    case "quote_card": return bubble(m, textEl(vatMsgText(m)), quoteCard(m.quote), buttonsEl(m));
     case "slot_picker": return bubble(m, textEl(m.text), h("div", { class: "slots" }, m.slots.map((s) => h("button", { class: "slot", "data-testid": "slot-option", "data-slot": s.slot_id, onclick: () => sendSlot(s.slot_id) }, s.label))), buttonsEl(m));
     default: return bubble(m, textEl(m.text), buttonsEl(m));
   }
@@ -415,7 +438,7 @@ function quoteForm(m) {
   const values = () => ({ lines: st.lines.map((l) => { const o = { service_id: l.service_id, quantity: Number(l.quantity) }; if (hasCond && l.condition) o.condition = l.condition; return o; }), job: st.job });
   const recalc = () => { clearTimeout(timer); timer = setTimeout(async () => {
     // client-side preview with the exact JS mirror of calculate_v2 (no preview endpoint in the day-1 backend)
-    try { const b = calculateV2(cfg, values(), schema); live.replaceChildren(t("live") + " ", h("b", {}, b.total === null ? t("needsReview") : money(b.total))); live.classList.remove("bad"); }
+    try { const b = calculateV2(cfg, values(), schema); live.replaceChildren(t("live") + " ", h("b", {}, b.total === null ? t("needsReview") : vatOn() ? moneyInt(applyVat(b.total, "vat_added", S.vatRate).total) + " (" + t("inclVatShort").replace("{rate}", vatPct(S.vatRate)) + ")" : money(b.total))); live.classList.remove("bad"); }
     catch (e) { live.textContent = (S.lang === "he" ? "בדקו את הנתונים" : "Check the inputs") + (e && e.field ? " (" + e.field + ")" : ""); live.classList.add("bad"); }
   }, 120); };
   const drawLines = () => {
@@ -464,6 +487,12 @@ function whenText(isoStr) {
   if (!Number.isFinite(ms)) return "";
   return dayLabel(dateStr(ms), S.lang) + " · " + timeLabel(ms);
 }
+function vatMsgText(m) {
+  const v = m.quote ? quoteVat(m.quote, S.vatMode, S.vatRate) : null;
+  if (!v || v.vat_mode !== "vat_added" || !m.text) return m.text;
+  const pct = vatPct(v.vat_rate);
+  return m.text.replace("עוסק פטור · ללא מע״מ", "כולל מע״מ " + pct + "%").replace("VAT-exempt dealer · no VAT", "incl. " + pct + "% VAT");
+}
 function quoteCard(q) {
   if (!q) return null;
   const b = q.breakdown;
@@ -475,6 +504,17 @@ function quoteCard(q) {
   if (b.minimum_adjustment) rows.push(h("tr", {}, h("td", {}, t("minimum") + " (" + money(b.minimum_charge) + ")"), h("td", {}, "+" + money(b.minimum_adjustment))));
   const finalShown = q.final_amount ?? b.total;
   const edited = q.final_amount !== null && q.final_amount !== undefined && q.final_amount !== b.total;
+  const vq = quoteVat(q, S.vatMode, S.vatRate);
+  if (vq && vq.vat_mode === "vat_added" && finalShown !== null) {
+    const pct = vatPct(vq.vat_rate);
+    return h("div", { class: "qcard vat-added", "data-testid": "quote-card" },
+      h("div", { class: "row between" }, h("strong", {}, "#" + q.quote_id.slice(-6)), h("span", { class: "chip st-" + q.status, "data-testid": "quote-status" }, t("st_" + q.status))),
+      h("table", { class: "bd" }, h("tbody", {}, rows)),
+      h("div", { class: "row between", "data-testid": "vat-before" }, h("span", {}, t("beforeVat")), h("span", {}, money(vq.subtotal_before_vat))),
+      h("div", { class: "row between", "data-testid": "vat-amount" }, h("span", {}, t("vatLine").replace("{rate}", pct)), h("span", {}, "+" + moneyInt(vq.vat_amount))),
+      h("div", { class: "row between total", "data-testid": "vat-total" }, h("span", {}, t("inclVat")), h("b", { "data-testid": "quote-total" }, moneyInt(vq.total))),
+      h("p", { class: "vat", "data-testid": "vat-label" }, t("inclVatShort").replace("{rate}", pct)));
+  }
   return h("div", { class: "qcard", "data-testid": "quote-card" },
     h("div", { class: "row between" }, h("strong", {}, "#" + q.quote_id.slice(-6)), h("span", { class: "chip st-" + q.status, "data-testid": "quote-status" }, t("st_" + q.status))),
     h("table", { class: "bd" }, h("tbody", {}, rows)),
@@ -525,7 +565,36 @@ function renderOwner() {
       h("div", { class: "row between" }, h("strong", {}, [enumText("rt_", r.reminder_type), whenText(r.due_at)].filter(Boolean).join(" · ")), h("span", { class: "chip" }, r.state === "fired" ? t("fired") : r.state === "scheduled" ? t("scheduled") : enumText("rs_", r.state))),
       h("p", { class: "xs" }, loc(r.rendered_text)),
       r.state === "scheduled" ? h("button", { class: "btn ghost sm", "data-testid": "fire-" + r.reminder_type, onclick: () => fireReminder(r.reminder_id) }, t("fireNow")) : null)))] : null) : null;
-  box.replaceChildren(...[leadsCard, aptCard].filter(Boolean));
+  const vatCard = h("div", { class: "card vat-settings", "data-testid": "vat-settings" },
+    h("h3", {}, t("vatSetting")),
+    h("div", { class: "seg", role: "group", "aria-label": t("vatSetting") },
+      h("button", { type: "button", class: "segb" + (S.vatMode === "exempt" ? " on" : ""), "data-testid": "vat-exempt", "aria-pressed": String(S.vatMode === "exempt"), onclick: () => setVatMode("exempt") }, t("vatExempt")),
+      h("button", { type: "button", class: "segb" + (S.vatMode === "vat_added" ? " on" : ""), "data-testid": "vat-added", "aria-pressed": String(S.vatMode === "vat_added"), onclick: () => setVatMode("vat_added") }, t("vatAdded").replace("{rate}", vatPct(S.vatRate)))),
+    h("p", { class: "xs muted" }, t("vatSettingHint")));
+  box.replaceChildren(...[vatCard, leadsCard, aptCard].filter(Boolean));
+}
+// Ronda 5: owner toggles VAT. PATCH /sessions/{id}/settings {vat_mode}; if the backend does not support it yet, the local mirror is used.
+function setVatMode(mode) {
+  if (mode === S.vatMode) return;
+  act(async () => {
+    const r = await client.patchSettings({ vat_mode: mode });
+    S.vatMode = r && (r.vat_mode === "vat_added" || r.vat_mode === "exempt") ? r.vat_mode : mode;
+    if (r && typeof r.vat_rate === "number") S.vatRate = r.vat_rate > 0 && r.vat_rate < 1 ? r.vat_rate * 100 : r.vat_rate;
+    S.vatLocal = !r; // backend without settings: snapshot new quotes locally
+    TEL.vatModeChange(S.vatMode);
+    await syncChat();
+    await refreshOwner();
+    renderHeader();
+    // Re-render only quote-card messages (each keeps its own snapshot); the open quote form keeps the customer's inputs.
+    const chat = $("#chat");
+    if (chat) for (const m of S.msgs) {
+      if (m.kind !== "quote_card") continue;
+      const node = chat.querySelector('[data-seq="' + m.seq + '"]');
+      if (node) node.replaceWith(renderMsg(m));
+    }
+    const f = [...document.querySelectorAll(".qform")].pop();
+    const inp = f && f.querySelector("input"); if (inp) inp.dispatchEvent(new Event("input"));
+  });
 }
 function leadView(l) {
   const q = l.quotes && l.quotes[0];

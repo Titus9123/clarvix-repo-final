@@ -1,7 +1,7 @@
 // Demo API 1.13.0: events, feedback, leads. Same API base and CORS as the rest of the demo API.
 // Events and feedback are fire-and-forget: never awaited by the UI, every error is swallowed silently.
 
-export const EVENT_TYPES = ["demo_open", "module_selected", "step_reached", "quote_shown", "appointment_booked", "demo_completed", "cta_clicked"];
+export const EVENT_TYPES = ["demo_open", "module_selected", "step_reached", "quote_shown", "appointment_booked", "demo_completed", "cta_clicked", "vat_mode_change"];
 
 // Existing GA4 event -> 1.13.0 event type. Returns null when the GA4 event has no 1.13.0 counterpart.
 export function mapGa4(name, p = {}) {
@@ -47,6 +47,10 @@ export function createTelemetry({ base, adapter, getSessionId, getModule }) {
         sent.add(key);
         fire("/events", { session_id: sid(), type, step: String(step || type).slice(0, 64), module: getModule(body0) });
       } catch { /* silent */ }
+    },
+    // Ronda 5: sent every time the owner uses the VAT toggle (not deduplicated). step = the new vat_mode.
+    vatModeChange(mode, preset) {
+      try { fire("/events", { session_id: sid(), type: "vat_mode_change", step: String(mode).slice(0, 64), module: getModule(preset) }); } catch { /* silent */ }
     },
     fromGa4(name, params) { const m = mapGa4(name, params); if (m) this.event(m.type, m.step, params.preset); },
     feedback(useful, comment) {

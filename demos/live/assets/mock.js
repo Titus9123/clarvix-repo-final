@@ -1,9 +1,9 @@
 // MockAdapter: in-browser implementation of the MUST endpoints of DEMO_API.md (v1), with the backend decisions of 2026-12-14:
 // 10 customer messages/session, 1 session per IP every 30 min, 300 sessions/day, TTL 30 min with purge.
 // Same deterministic pricing (pricing.js = calculate_v2). No AI: unmatched free text degrades to the menu (like the real backend without AI).
-import { calculateV2, PricingError } from "./pricing.js?v=1.13.1";
-import { PRESETS, PRESET_ORDER, GENERIC_QUOTE_INPUTS } from "./presets.js?v=1.13.1";
-import { iso, dateStr, addDays, dowOf, DOW_KEYS, hm, localToMs, parts, dayLabel, timeLabel, hoursText } from "./time.js?v=1.13.1";
+import { calculateV2, PricingError, applyVat, normalizeVatMode, DEFAULT_VAT_RATE } from "./pricing.js?v=1.13.2";
+import { PRESETS, PRESET_ORDER, GENERIC_QUOTE_INPUTS } from "./presets.js?v=1.13.2";
+import { iso, dateStr, addDays, dowOf, DOW_KEYS, hm, localToMs, parts, dayLabel, timeLabel, hoursText } from "./time.js?v=1.13.2";
 
 export class ApiError extends Error {
   constructor(status, body) {
@@ -154,7 +154,7 @@ export class MockAdapter {
   // ---------------- business
   _businessOut() {
     const s = this.s;
-    return { preset_id: s.preset_id, config: clone(s.business), quote_inputs: clone(s.quote_inputs), modules_effective: clone(s.business.modules), photos: s.photos || [], quota: this._quota() };
+    return { preset_id: s.preset_id, config: clone(s.business), quote_inputs: clone(s.quote_inputs), modules_effective: clone(s.business.modules), photos: s.photos || [], quota: this._quota(), settings: this.getSettingsOut() };
   }
   async getBusiness(id) { await this._wait(); this._check(id); if (!this.s.business) this._err(404, "NOT_FOUND"); return this._businessOut(); }
   async putBusiness(id, body, internal = false) {
@@ -266,8 +266,21 @@ export class MockAdapter {
     if (!q) return null;
     const o = { quote_id: q.quote_id, status: snap ? snap.status : q.status, created_at: q.created_at, inputs: clone(q.inputs), photo_ids: [...q.photo_ids], breakdown: this._localizeBreakdown(clone(q.breakdown), q.inputs),
       final_amount: snap ? snap.final_amount : q.final_amount, owner_notes: q.owner_notes };
+    // Ronda 5: VAT snapshot taken when the quote was created (contract confirmed by PD).
+    const v = applyVat(o.final_amount ?? o.breakdown.total ?? null, q.vat_mode || "exempt", q.vat_rate ?? DEFAULT_VAT_RATE);
+    Object.assign(o, { subtotal_before_vat: v.subtotal_before_vat, vat_mode: v.vat_mode, vat_rate: v.vat_rate, vat_amount: v.vat_amount, total: v.total });
     return o;
   }
+  _vatMode() { return normalizeVatMode(this.s && this.s.settings && this.s.settings.vat_mode); }
+  // PATCH /sessions/{id}/settings {vat_mode}: demo sandbox setting. Applies to quotes created from now on.
+  async patchSettings(id, body) {
+    await this._wait(); this._check(id);
+    if (!body || !["exempt", "vat_added"].includes(body.vat_mode)) this._err(400, "VALIDATION_ERROR", [{ field: "vat_mode", reason: "invalid_option" }]);
+    this.s.settings = { ...(this.s.settings || {}), vat_mode: body.vat_mode };
+    return this.getSettingsOut();
+  }
+  async getSettings(id) { await this._wait(); this._check(id); return this.getSettingsOut(); }
+  getSettingsOut() { return { vat_mode: this._vatMode(), vat_rate: DEFAULT_VAT_RATE }; }
   _photoSuggest(ids) {
     const photos = this.s.photos.filter((p) => ids.includes(p.photo_id));
     const order = ["light", "standard", "moderate", "heavy"];
@@ -356,7 +369,7 @@ export class MockAdapter {
           echo(L("שלחתי את הפרטים", "Sent my details"));
           const manual = b.manual_review.required;
           const status = s.business.auto_send && !manual ? "sent" : "pending_review";
-          const q = { quote_id: "q_" + rnd(6), status, created_at: iso(this.now()), inputs: clone(body.values), photo_ids: [...r.photos], breakdown: b, final_amount: status === "sent" ? b.total : null, owner_notes: "" };
+          const q = { quote_id: "q_" + rnd(6), status, created_at: iso(this.now()), inputs: clone(body.values), photo_ids: [...r.photos], breakdown: b, final_amount: status === "sent" ? b.total : null, owner_notes: "", vat_mode: this._vatMode(), vat_rate: DEFAULT_VAT_RATE };
           r.quotes.push(q);
           r.lead.status = "quoted";
           const txt = manual ? L("קיבלנו! חלק מהפריטים דורשים בדיקה של בעל העסק, הוא יאשר מחיר סופי.", "Got it! Some items need the owner's review; they'll confirm a final price.")
@@ -584,8 +597,12 @@ export class MockAdapter {
     if (q.final_amount === null) q.final_amount = q.breakdown.total;
     q.status = q.final_amount === q.breakdown.total ? "approved" : "overridden";
     this.s.run.lead.status = "approved";
-    const amt = "₪" + q.final_amount.toLocaleString("en-US");
-    const m = this._msg("owner", "quote_card", L("ההצעה אושרה: " + amt + " מחיר סופי, עוסק פטור · ללא מע״מ.", "Quote approved: " + amt + " final price, VAT-exempt dealer · no VAT."),
+    const vq = applyVat(q.final_amount, q.vat_mode || "exempt", q.vat_rate ?? DEFAULT_VAT_RATE);
+    const withVat = vq.vat_mode === "vat_added";
+    const amt = "₪" + (withVat ? vq.total : q.final_amount).toLocaleString("en-US");
+    const m = this._msg("owner", "quote_card", withVat
+      ? L("ההצעה אושרה: " + amt + " מחיר סופי, כולל מע״מ " + vq.vat_rate + "%.", "Quote approved: " + amt + " final price, incl. " + vq.vat_rate + "% VAT.")
+      : L("ההצעה אושרה: " + amt + " מחיר סופי, עוסק פטור · ללא מע״מ.", "Quote approved: " + amt + " final price, VAT-exempt dealer · no VAT."),
       { quote_id: q.quote_id, snapshot: { status: q.status, final_amount: q.final_amount }, buttons: [{ id: "accept_" + q.quote_id, title: L("מאשר/ת ✔", "Accept ✔") }], meta: { source: "owner" } });
     const ev = [{ name: "demo_step", params: { step_name: "owner_approved", step_index: 5 } }, { name: "demo_complete", params: { step_name: "owner_approved" } }];
     return { quote: this._quoteOut(q), chat_message: this._out(m), events: this._chatOut([], ev, false).events, quota: this._quota() };
@@ -715,7 +732,7 @@ export class MockAdapter {
     const fail = new URLSearchParams(location.search).get("api_fail") || "";
     if (fail.split(",").includes(k)) throw new Error("mock_api_failure");
     if (k === "events") {
-      if (!body || !body.session_id || !["demo_open", "module_selected", "step_reached", "quote_shown", "appointment_booked", "demo_completed", "cta_clicked"].includes(body.type)) this._err(400, "VALIDATION_ERROR");
+      if (!body || !body.session_id || !["demo_open", "module_selected", "step_reached", "quote_shown", "appointment_booked", "demo_completed", "cta_clicked", "vat_mode_change"].includes(body.type)) this._err(400, "VALIDATION_ERROR");
       this.api.events.push(body);
     } else if (k === "feedback") {
       if (!body || !body.session_id || !["yes", "maybe", "no"].includes(body.useful) || (body.comment && body.comment.length > 280)) this._err(400, "VALIDATION_ERROR");
