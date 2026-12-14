@@ -1,0 +1,505 @@
+{
+  "version": 1,
+  "note": "Placeholder SVG illustrations (fictional, no people or brands). To swap for real photos: replace the files and update 'file'/'thumb'; keep photo_id and analysis in sync with the backend copy.",
+  "base": "samples/",
+  "presets": {
+    "moving": [
+      {
+        "photo_id": "mov_01",
+        "file": "moving/mov_01.svg",
+        "thumb": "moving/mov_01.svg",
+        "alt": {
+          "he": "סלון עם ספה וארגזים",
+          "en": "Living room with a sofa and boxes"
+        },
+        "analysis": {
+          "precomputed": true,
+          "overall_condition": "standard",
+          "confidence": 0.86,
+          "detected_items": [
+            {
+              "service_id": "move_room",
+              "label": {
+                "he": "חדר",
+                "en": "Room"
+              },
+              "quantity": 2,
+              "size_hint": "medium",
+              "condition": "standard",
+              "confidence": 0.9
+            },
+            {
+              "service_id": "disassembly",
+              "label": {
+                "he": "פירוק והרכבה",
+                "en": "Disassembly"
+              },
+              "quantity": 2,
+              "size_hint": null,
+              "condition": null,
+              "confidence": 0.8
+            }
+          ],
+          "suggested_inputs": {
+            "lines": [
+              {
+                "service_id": "move_room",
+                "quantity": 2,
+                "condition": "standard"
+              },
+              {
+                "service_id": "disassembly",
+                "quantity": 2
+              }
+            ]
+          }
+        }
+      },
+      {
+        "photo_id": "mov_02",
+        "file": "moving/mov_02.svg",
+        "thumb": "moving/mov_02.svg",
+        "alt": {
+          "he": "חדר עם פסנתר וארון",
+          "en": "Room with a piano and a wardrobe"
+        },
+        "analysis": {
+          "precomputed": true,
+          "overall_condition": "standard",
+          "confidence": 0.85,
+          "detected_items": [
+            {
+              "service_id": "move_room",
+              "label": {
+                "he": "חדר",
+                "en": "Room"
+              },
+              "quantity": 1,
+              "size_hint": "medium",
+              "condition": "standard",
+              "confidence": 0.88
+            },
+            {
+              "service_id": "heavy_item",
+              "label": {
+                "he": "פסנתר",
+                "en": "Piano"
+              },
+              "quantity": 1,
+              "size_hint": "upright",
+              "condition": null,
+              "confidence": 0.93
+            },
+            {
+              "service_id": "disassembly",
+              "label": {
+                "he": "ארון לפירוק",
+                "en": "Wardrobe to disassemble"
+              },
+              "quantity": 2,
+              "size_hint": null,
+              "condition": null,
+              "confidence": 0.78
+            }
+          ],
+          "suggested_inputs": {
+            "lines": [
+              {
+                "service_id": "move_room",
+                "quantity": 1,
+                "condition": "standard"
+              },
+              {
+                "service_id": "heavy_item",
+                "quantity": 1
+              },
+              {
+                "service_id": "disassembly",
+                "quantity": 2
+              }
+            ]
+          }
+        }
+      },
+      {
+        "photo_id": "mov_03",
+        "file": "moving/mov_03.svg",
+        "thumb": "moving/mov_03.svg",
+        "alt": {
+          "he": "ערימת ארגזים",
+          "en": "A stack of boxes"
+        },
+        "analysis": {
+          "precomputed": true,
+          "overall_condition": null,
+          "confidence": 0.8,
+          "detected_items": [
+            {
+              "service_id": "box_packing",
+              "label": {
+                "he": "ארגזים",
+                "en": "Boxes"
+              },
+              "quantity": 20,
+              "size_hint": null,
+              "condition": null,
+              "confidence": 0.82
+            }
+          ],
+          "suggested_inputs": {
+            "lines": [
+              {
+                "service_id": "box_packing",
+                "quantity": 20
+              }
+            ]
+          }
+        }
+      }
+    ],
+    "cleaning": [
+      {
+        "photo_id": "cln_01",
+        "file": "cleaning/cln_01.svg",
+        "thumb": "cleaning/cln_01.svg",
+        "alt": {
+          "he": "ספת בד עם כתמים",
+          "en": "Fabric sofa with stains"
+        },
+        "analysis": {
+          "precomputed": true,
+          "overall_condition": "moderate",
+          "confidence": 0.89,
+          "detected_items": [
+            {
+              "service_id": "fabric_3_seat",
+              "label": {
+                "he": "ספת בד 3 מושבים",
+                "en": "3-seat fabric sofa"
+              },
+              "quantity": 1,
+              "size_hint": "3 seats",
+              "condition": "moderate",
+              "confidence": 0.91
+            }
+          ],
+          "suggested_inputs": {
+            "lines": [
+              {
+                "service_id": "fabric_3_seat",
+                "quantity": 1,
+                "condition": "moderate"
+              }
+            ]
+          }
+        }
+      },
+      {
+        "photo_id": "cln_02",
+        "file": "cleaning/cln_02.svg",
+        "thumb": "cleaning/cln_02.svg",
+        "alt": {
+          "he": "מזרן זוגי עם כתמים",
+          "en": "Double mattress with marks"
+        },
+        "analysis": {
+          "precomputed": true,
+          "overall_condition": "moderate",
+          "confidence": 0.87,
+          "detected_items": [
+            {
+              "service_id": "double_mattress",
+              "label": {
+                "he": "מזרן זוגי",
+                "en": "Double mattress"
+              },
+              "quantity": 1,
+              "size_hint": "160x200",
+              "condition": "moderate",
+              "confidence": 0.9
+            }
+          ],
+          "suggested_inputs": {
+            "lines": [
+              {
+                "service_id": "double_mattress",
+                "quantity": 1,
+                "condition": "moderate"
+              }
+            ]
+          }
+        }
+      },
+      {
+        "photo_id": "cln_03",
+        "file": "cleaning/cln_03.svg",
+        "thumb": "cleaning/cln_03.svg",
+        "alt": {
+          "he": "שטיח עם כתם",
+          "en": "Patterned rug with a stain"
+        },
+        "analysis": {
+          "precomputed": true,
+          "overall_condition": "moderate",
+          "confidence": 0.8,
+          "detected_items": [
+            {
+              "service_id": "rug",
+              "label": {
+                "he": "שטיח",
+                "en": "Rug"
+              },
+              "quantity": 1,
+              "size_hint": "≈2x3 m",
+              "condition": "moderate",
+              "confidence": 0.84
+            }
+          ],
+          "suggested_inputs": {
+            "lines": [
+              {
+                "service_id": "rug",
+                "quantity": 1,
+                "condition": "moderate"
+              }
+            ]
+          }
+        }
+      }
+    ],
+    "gardening": [
+      {
+        "photo_id": "gar_01",
+        "file": "gardening/gar_01.svg",
+        "thumb": "gardening/gar_01.svg",
+        "alt": {
+          "he": "דשא שצריך כיסוח",
+          "en": "Overgrown lawn"
+        },
+        "analysis": {
+          "precomputed": true,
+          "overall_condition": "moderate",
+          "confidence": 0.8,
+          "detected_items": [
+            {
+              "service_id": "lawn",
+              "label": {
+                "he": "דשא",
+                "en": "Lawn"
+              },
+              "quantity": 60,
+              "size_hint": "≈60 m²",
+              "condition": "moderate",
+              "confidence": 0.83
+            }
+          ],
+          "suggested_inputs": {
+            "lines": [
+              {
+                "service_id": "lawn",
+                "quantity": 60,
+                "condition": "moderate"
+              }
+            ]
+          }
+        }
+      },
+      {
+        "photo_id": "gar_02",
+        "file": "gardening/gar_02.svg",
+        "thumb": "gardening/gar_02.svg",
+        "alt": {
+          "he": "גדר חיה ארוכה",
+          "en": "A long hedge"
+        },
+        "analysis": {
+          "precomputed": true,
+          "overall_condition": "standard",
+          "confidence": 0.84,
+          "detected_items": [
+            {
+              "service_id": "hedge",
+              "label": {
+                "he": "גדר חיה",
+                "en": "Hedge"
+              },
+              "quantity": 12,
+              "size_hint": "≈12 m",
+              "condition": "standard",
+              "confidence": 0.85
+            }
+          ],
+          "suggested_inputs": {
+            "lines": [
+              {
+                "service_id": "hedge",
+                "quantity": 12,
+                "condition": "standard"
+              }
+            ]
+          }
+        }
+      },
+      {
+        "photo_id": "gar_03",
+        "file": "gardening/gar_03.svg",
+        "thumb": "gardening/gar_03.svg",
+        "alt": {
+          "he": "שני עצים לגיזום",
+          "en": "Two trees to prune"
+        },
+        "analysis": {
+          "precomputed": true,
+          "overall_condition": "heavy",
+          "confidence": 0.83,
+          "detected_items": [
+            {
+              "service_id": "tree_pruning",
+              "label": {
+                "he": "עצים",
+                "en": "Trees"
+              },
+              "quantity": 2,
+              "size_hint": "medium",
+              "condition": "heavy",
+              "confidence": 0.86
+            }
+          ],
+          "suggested_inputs": {
+            "lines": [
+              {
+                "service_id": "tree_pruning",
+                "quantity": 2,
+                "condition": "heavy"
+              }
+            ]
+          }
+        }
+      }
+    ],
+    "painting": [
+      {
+        "photo_id": "pnt_01",
+        "file": "painting/pnt_01.svg",
+        "thumb": "painting/pnt_01.svg",
+        "alt": {
+          "he": "חדר לצביעה",
+          "en": "A room ready for painting"
+        },
+        "analysis": {
+          "precomputed": true,
+          "overall_condition": "standard",
+          "confidence": 0.8,
+          "detected_items": [
+            {
+              "service_id": "walls",
+              "label": {
+                "he": "קירות",
+                "en": "Walls"
+              },
+              "quantity": 38,
+              "size_hint": "≈38 m²",
+              "condition": "standard",
+              "confidence": 0.82
+            },
+            {
+              "service_id": "ceiling",
+              "label": {
+                "he": "תקרה",
+                "en": "Ceiling"
+              },
+              "quantity": 12,
+              "size_hint": "≈12 m²",
+              "condition": null,
+              "confidence": 0.8
+            }
+          ],
+          "suggested_inputs": {
+            "lines": [
+              {
+                "service_id": "walls",
+                "quantity": 38,
+                "condition": "standard"
+              },
+              {
+                "service_id": "ceiling",
+                "quantity": 12
+              }
+            ]
+          }
+        }
+      },
+      {
+        "photo_id": "pnt_02",
+        "file": "painting/pnt_02.svg",
+        "thumb": "painting/pnt_02.svg",
+        "alt": {
+          "he": "קיר עם סדקים וקילופים",
+          "en": "Wall with cracks and peeling"
+        },
+        "analysis": {
+          "precomputed": true,
+          "overall_condition": "heavy",
+          "confidence": 0.84,
+          "detected_items": [
+            {
+              "service_id": "walls",
+              "label": {
+                "he": "קיר פגוע",
+                "en": "Damaged wall"
+              },
+              "quantity": 20,
+              "size_hint": "≈20 m²",
+              "condition": "heavy",
+              "confidence": 0.85
+            }
+          ],
+          "suggested_inputs": {
+            "lines": [
+              {
+                "service_id": "walls",
+                "quantity": 20,
+                "condition": "heavy"
+              }
+            ]
+          }
+        }
+      },
+      {
+        "photo_id": "pnt_03",
+        "file": "painting/pnt_03.svg",
+        "thumb": "painting/pnt_03.svg",
+        "alt": {
+          "he": "שלוש דלתות לצביעה",
+          "en": "Three doors to paint"
+        },
+        "analysis": {
+          "precomputed": true,
+          "overall_condition": null,
+          "confidence": 0.9,
+          "detected_items": [
+            {
+              "service_id": "door",
+              "label": {
+                "he": "דלתות",
+                "en": "Doors"
+              },
+              "quantity": 3,
+              "size_hint": null,
+              "condition": null,
+              "confidence": 0.92
+            }
+          ],
+          "suggested_inputs": {
+            "lines": [
+              {
+                "service_id": "door",
+                "quantity": 3
+              }
+            ]
+          }
+        }
+      }
+    ]
+  }
+}
