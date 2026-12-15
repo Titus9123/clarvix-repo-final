@@ -9,8 +9,11 @@
    - Try it free (sign-up): https://one.clarvix.net/signup
    - Log in (owner panel): https://one.clarvix.net/crm
    - Product (live app): https://one.clarvix.net/
-2. ReviewReply — Google review response copilot for local businesses.
-   - Demo: https://clarvix.net/demos/reviewreply/
+2. Clarvix Reviews — AI replies to Google reviews (Google Business Profile) for local businesses, in the reviewer's language. Copilot mode (approve every reply) and Auto mode (4-5 stars publish alone, 1-3 always wait for approval). Free during launch.
+   - Product page: https://clarvix.net/reviews (English: https://clarvix.net/en/reviews)
+   - Demo (no sign-up): https://reviews.clarvix.net/demo
+   - Try it free (sign-up): https://reviews.clarvix.net/signup
+   - Log in: https://reviews.clarvix.net/login
 3. Business CRM — visual kanban and lead management.
    - Demo: https://clarvix.net/demos/crm/
 4. Document Processor — invoice and document extraction, including local file upload, in the browser.
