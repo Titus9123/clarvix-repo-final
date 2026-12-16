@@ -13,6 +13,7 @@
   <link rel="canonical" href="https://clarvix.net/en/one">
   <link rel="alternate" hreflang="he" href="https://clarvix.net/one">
   <link rel="alternate" hreflang="en" href="https://clarvix.net/en/one">
+  <link rel="alternate" hreflang="es" href="https://clarvix.net/es/one">
   <link rel="alternate" hreflang="x-default" href="https://clarvix.net/one">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Clarvix">
@@ -81,23 +82,19 @@
       "provider": {
         "@id": "https://clarvix.net/#organization"
       },
-      "areaServed": {
-        "@type": "Country",
-        "name": "Israel"
-      },
       "featureList": [
         "Photo-based quotes",
         "WhatsApp chatbot",
         "Appointments and reminders",
         "Missed-call replies",
         "Mobile CRM for the owner",
-        "Optional 18% VAT"
+        "Optional tax / VAT line"
       ],
       "potentialAction": [
         {
           "@type": "RegisterAction",
           "name": "Try it free",
-          "target": "https://one.clarvix.net/signup"
+          "target": "https://one.clarvix.net/signup?lang=en"
         },
         {
           "@type": "ViewAction",
@@ -165,7 +162,7 @@
           "name": "How are prices shown?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "Prices are in shekels, final and without VAT (exempt dealer, עוסק פטור). A VAT-registered owner (עוסק מורשה) can switch on 18% VAT in the settings; the quote then shows a VAT line and a VAT-inclusive total. A quote that was already sent does not change."
+            "text": "Quotes use your own price list and currency (USD, EUR, MXN, CAD, AUD and more). You can switch on a tax line (VAT, IVA or sales tax) with your own rate; the quote then shows the tax and the tax-inclusive total. Plans start at $39/month after the 7-day free trial. A quote that was already sent does not change."
           }
         },
         {
@@ -173,7 +170,7 @@
           "name": "Which languages does it support?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "Hebrew (right to left) is the main language, with English as well. The page and the demo switch with the EN button."
+            "text": "English and Spanish (plus Hebrew and Arabic). The bot answers each customer in their own language."
           }
         }
       ]
@@ -183,7 +180,7 @@
   </script>
 <script src="/clarvix-login.js?v=1" defer></script>
 </head>
-<body class="one-page" data-signup="https://one.clarvix.net/signup">
+<body class="one-page" data-signup="https://one.clarvix.net/signup?lang=en">
 <a class="skip" href="#main">Skip to content</a>
 <header class="nav">
   <div class="wrap nav-row">
@@ -199,11 +196,11 @@
     </ul>
     <div class="nav-actions">
       <div class="langs" role="group" aria-label="Language">
-        <a href="/one" hreflang="he" lang="he">עברית</a>
+        <a href="/es/one" hreflang="es" lang="es">ES</a>
         <a href="/en/one" hreflang="en" lang="en" aria-current="page">EN</a>
       </div>
       <a class="btn btn-login" href="https://one.clarvix.net/crm" data-clx-login="nav" data-track="one_login_click" data-placement="nav">Log in</a>
-      <a class="btn btn-primary btn-cta-nav" href="https://one.clarvix.net/signup" data-track="one_cta_click" data-placement="nav">Try it free</a>
+      <a class="btn btn-primary btn-cta-nav" href="https://one.clarvix.net/signup?lang=en" data-track="one_cta_click" data-placement="nav">Try it free</a>
       <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="mobileMenu" aria-label="Menu">Menu</button>
     </div>
   </div>
@@ -223,13 +220,13 @@
       <h1>One product to chat, quote, book appointments and return calls.</h1>
       <p class="hero-lede">Clarvix One is a white-label WhatsApp platform for any business: exact photo-based quotes, a chatbot, appointments, reminders and missed-call replies. The customer writes, and you approve from your phone.</p>
       <div class="actions hero-actions">
-        <a class="btn btn-primary btn-lg" href="https://one.clarvix.net/signup" data-track="one_cta_click" data-placement="hero">Try it free</a>
+        <a class="btn btn-primary btn-lg" href="https://one.clarvix.net/signup?lang=en" data-track="one_cta_click" data-placement="hero">Try it free</a>
         <a class="btn btn-ghost btn-lg" href="#demo" data-track="one_demo_jump" data-placement="hero">Try the demo now</a>
       </div>
       <ul class="hero-points">
         <li>Demo with no sign-up</li>
-        <li>Final prices · exempt dealer · no VAT</li>
-        <li>Optional 18% VAT for VAT-registered owners</li>
+        <li>Your prices, your currency</li>
+        <li>Optional tax line (VAT / IVA / sales tax)</li>
       </ul>
     </div>
     <div class="flow-card" role="img" aria-label="The flow: photo, questions, quote, appointment"><span class="flow-step">📷 Photo</span><span class="arrow" aria-hidden="true">→</span><span class="flow-step">💬 Questions</span><span class="arrow" aria-hidden="true">→</span><span class="flow-step">🧾 Quote</span><span class="arrow" aria-hidden="true">→</span><span class="flow-step">📅 Appointment</span></div>
@@ -281,8 +278,8 @@
       <details class="faq"><summary>How do I get started with Clarvix One?</summary><p>Click “Try it free” to go to the Clarvix One sign-up page. From there you set up your business and its price list.</p></details>
       <details class="faq"><summary>What kind of business is it for?</summary><p>Any business that quotes from photos or takes enquiries and appointments on WhatsApp: moving, cleaning, gardening, painting, clinics and more. Clarvix One runs under the business’s own brand, and each business chooses which modules to turn on.</p></details>
       <details class="faq"><summary>Does the demo send real messages?</summary><p>No. Business names, photos and conversations in the demo are fictional, and no real messages are sent and no real appointments are booked.</p></details>
-      <details class="faq"><summary>How are prices shown?</summary><p>Prices are in shekels, final and without VAT (exempt dealer, עוסק פטור). A VAT-registered owner (עוסק מורשה) can switch on 18% VAT in the settings; the quote then shows a VAT line and a VAT-inclusive total. A quote that was already sent does not change.</p></details>
-      <details class="faq"><summary>Which languages does it support?</summary><p>Hebrew (right to left) is the main language, with English as well. The page and the demo switch with the EN button.</p></details>
+      <details class="faq"><summary>How are prices shown?</summary><p>Quotes use your own price list and currency (USD, EUR, MXN, CAD, AUD and more). You can switch on a tax line (VAT, IVA or sales tax) with your own rate; the quote then shows the tax and the tax-inclusive total. Plans start at $39/month after the 7-day free trial. A quote that was already sent does not change.</p></details>
+      <details class="faq"><summary>Which languages does it support?</summary><p>English and Spanish (plus Hebrew and Arabic). The bot answers each customer in their own language.</p></details>
     </div>
   </section>
 
@@ -291,7 +288,7 @@
       <h2 id="final-title">Ready to try it on your business?</h2>
       <p>Click “Try it free” and start getting quotes and WhatsApp enquiries under your own brand.</p>
       <div class="actions">
-        <a class="btn btn-primary btn-lg" href="https://one.clarvix.net/signup" data-track="one_cta_click" data-placement="final">Try it free</a>
+        <a class="btn btn-primary btn-lg" href="https://one.clarvix.net/signup?lang=en" data-track="one_cta_click" data-placement="final">Try it free</a>
         <a class="btn btn-ghost btn-lg" href="https://wa.me/972534377718" target="_blank" rel="noopener noreferrer" data-track="one_whatsapp_click" data-placement="final">WhatsApp</a>
       </div>
     </div>
@@ -311,7 +308,7 @@
     </ul>
     <ul>
       <li><a href="https://one.clarvix.net/crm" data-track="one_login_click" data-placement="footer">Log in</a></li>
-      <li><a href="https://one.clarvix.net/signup" data-track="one_cta_click" data-placement="footer">Try it free</a></li>
+      <li><a href="https://one.clarvix.net/signup?lang=en" data-track="one_cta_click" data-placement="footer">Try it free</a></li>
       <li><a href="https://wa.me/972534377718" target="_blank" rel="noopener noreferrer" data-track="one_whatsapp_click" data-placement="footer">WhatsApp</a></li>
     </ul>
   </div>
