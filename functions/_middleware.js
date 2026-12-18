@@ -1,0 +1,165 @@
+const ES_COUNTRIES = new Set([
+  "AR", "BO", "CL", "CO", "CR", "CU", "DO", "EC", "ES", "GQ",
+  "GT", "HN", "MX", "NI", "PA", "PE", "PR", "PY", "SV", "UY", "VE",
+]);
+const VALID_LANGS = new Set(["he", "en", "es"]);
+const COOKIE_NAME = "clv_lang";
+
+function parseCookie(header, name) {
+  if (!header) return null;
+  for (const part of header.split(";")) {
+    const idx = part.indexOf("=");
+    if (idx === -1) continue;
+    if (part.slice(0, idx).trim() === name) {
+      const val = part.slice(idx + 1).trim().toLowerCase();
+      return VALID_LANGS.has(val) ? val : null;
+    }
+  }
+  return null;
+}
+
+function langFromAcceptLanguage(header) {
+  if (!header) return null;
+  const items = header.split(",").map((part) => {
+    const [tag, ...params] = part.trim().split(";");
+    let q = 1;
+    for (const p of params) {
+      const m = p.trim().match(/^q=([0-9.]+)$/);
+      if (m) q = parseFloat(m[1]);
+    }
+    return { tag: (tag || "").toLowerCase().split("-")[0], q: Number.isFinite(q) ? q : 0 };
+  }).sort((a, b) => b.q - a.q);
+
+  for (const { tag, q } of items) {
+    if (q <= 0) continue;
+    if (tag === "he" || tag === "iw") return "he";
+    if (tag === "es") return "es";
+    if (tag === "en") return "en";
+  }
+  return null;
+}
+
+function detectGeoLang(request) {
+  const country = (request.headers.get("CF-IPCountry") || (request.cf && request.cf.country) || "").toUpperCase();
+  if (country && country.length === 2 && country !== "XX" && country !== "T1") {
+    if (country === "IL") return "he";
+    if (ES_COUNTRIES.has(country)) return "es";
+    return "en";
+  }
+  return langFromAcceptLanguage(request.headers.get("Accept-Language")) || "en";
+}
+
+function langCookieHeader(lang) {
+  return COOKIE_NAME + "=" + lang + "; Path=/; Max-Age=31536000; SameSite=Lax; Secure";
+}
+
+function targetPathFor(baseRoute, lang) {
+  if (baseRoute === "/") return lang === "he" ? "/" : "/" + lang;
+  return lang === "he" ? baseRoute : "/" + lang + baseRoute;
+}
+
+function assetPathFor(baseRoute, lang) {
+  if (baseRoute === "/") {
+    if (lang === "en") return "/en.html";
+    if (lang === "es") return "/es.html";
+    return "/index.html";
+  }
+  if (lang === "en") return "/en" + baseRoute + ".html";
+  if (lang === "es") return "/es" + baseRoute + ".html";
+  return baseRoute + ".html";
+}
+
+function baseRouteOf(pathname) {
+  const p = pathname.replace(/\/+$/, "") || "/";
+  if (p === "/" || p === "/index.html" || p === "/he" || p === "/he.html") return "/";
+  if (p === "/one" || p === "/one.html") return "/one";
+  if (p === "/reviews" || p === "/reviews.html") return "/reviews";
+  return null;
+}
+
+export async function onRequest(context) {
+  const { request, env, next } = context;
+  if (request.method !== "GET" && request.method !== "HEAD") {
+    return next();
+  }
+
+  const url = new URL(request.url);
+  const path = url.pathname;
+  const cleanPath = path.replace(/\/+$/, "") || "/";
+
+  if (cleanPath === "/he" || cleanPath === "/he/one" || cleanPath === "/he/reviews") {
+    const dest = cleanPath === "/he" ? "/" : cleanPath.slice(3);
+    return new Response(null, {
+      status: 302,
+      headers: {
+        Location: dest + url.search,
+        "Set-Cookie": langCookieHeader("he"),
+        "Cache-Control": "private, no-store",
+        Vary: "CF-IPCountry, Accept-Language, Cookie",
+      },
+    });
+  }
+
+  const qLang = (url.searchParams.get("lang") || "").toLowerCase();
+  if (VALID_LANGS.has(qLang)) {
+    const base = baseRouteOf(path)
+      || (cleanPath === "/en" || cleanPath === "/es" ? "/" : null)
+      || (cleanPath === "/en/one" || cleanPath === "/es/one" ? "/one" : null)
+      || (cleanPath === "/en/reviews" || cleanPath === "/es/reviews" ? "/reviews" : null);
+    if (base) {
+      const destUrl = new URL(url.toString());
+      destUrl.pathname = targetPathFor(base, qLang);
+      destUrl.searchParams.delete("lang");
+      return new Response(null, {
+        status: 302,
+        headers: {
+          Location: destUrl.pathname + destUrl.search,
+          "Set-Cookie": langCookieHeader(qLang),
+          "Cache-Control": "private, no-store",
+          Vary: "CF-IPCountry, Accept-Language, Cookie",
+        },
+      });
+    }
+  }
+
+  if (cleanPath === "/en" || cleanPath === "/en.html" || cleanPath.startsWith("/en/")) {
+    const resp = await next();
+    const out = new Response(resp.body, resp);
+    out.headers.append("Set-Cookie", langCookieHeader("en"));
+    return out;
+  }
+  if (cleanPath === "/es" || cleanPath === "/es.html" || cleanPath.startsWith("/es/")) {
+    const resp = await next();
+    const out = new Response(resp.body, resp);
+    out.headers.append("Set-Cookie", langCookieHeader("es"));
+    return out;
+  }
+
+  const base = baseRouteOf(path);
+  if (!base) {
+    return next();
+  }
+
+  const cookieLang = parseCookie(request.headers.get("Cookie"), COOKIE_NAME);
+  const lang = cookieLang || detectGeoLang(request);
+
+  if (lang === "he") {
+    const resp = await next();
+    const out = new Response(resp.body, resp);
+    out.headers.set("Vary", "CF-IPCountry, Accept-Language, Cookie");
+    out.headers.set("Cache-Control", "private, no-store");
+    out.headers.set("X-Clarvix-Lang", "he");
+    return out;
+  }
+
+  const assetUrl = new URL(assetPathFor(base, lang), url.origin);
+  const assetResp = await env.ASSETS.fetch(new Request(assetUrl.toString(), {
+    method: request.method,
+    headers: request.headers,
+  }));
+  const out = new Response(assetResp.body, assetResp);
+  out.headers.set("Vary", "CF-IPCountry, Accept-Language, Cookie");
+  out.headers.set("Cache-Control", "private, no-store");
+  out.headers.set("X-Clarvix-Lang", lang);
+  return out;
+}

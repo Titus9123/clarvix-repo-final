@@ -1,18 +1,28 @@
+/* Clarvix Design System (synced from official Clarvix.zip style.css) */
 :root {
-  --bg: #07111c;
-  --bg-2: #0c1b2c;
-  --ink: #f4f7fb;
-  --muted: #b7c3d4;
-  --dim: #7f90a8;
-  --line: rgba(140, 196, 214, 0.18);
-  --teal: #1fe0cf;
-  --teal-2: #8ff6ea;
-  --teal-ink: #062824;
-  --gold: #e7c56a;
-  --card: rgba(12, 28, 46, 0.92);
-  --shadow: 0 24px 60px rgba(0, 0, 0, 0.28);
-  --sans: "Rubik", "Segoe UI", "Avenir Next", sans-serif;
-  --display: "Space Grotesk", "Rubik", sans-serif;
+  --navy-1: #04081a;
+  --navy-2: #07112a;
+  --navy-3: #0b1a3a;
+  --navy-line: rgba(120, 200, 255, 0.10);
+  --navy-line-2: rgba(120, 200, 255, 0.18);
+  --bg: #04081a;
+  --bg-2: #07112a;
+  --ink: #f3f6fb;
+  --muted: #b9c4dc;
+  --dim: #7587a6;
+  --line: rgba(120, 200, 255, 0.16);
+  --teal: #19e3d6;
+  --teal-bright: #5ff5ea;
+  --teal-deep: #0fb9ad;
+  --teal-2: #5ff5ea;
+  --teal-ink: #04081a;
+  --gold: #f0c14b;
+  --card: rgba(11, 26, 58, 0.88);
+  --shadow: 0 1px 0 rgba(255, 255, 255, 0.04) inset, 0 12px 40px rgba(0, 0, 0, 0.45);
+  --shadow-glow: 0 0 0 1px rgba(25, 227, 214, 0.32), 0 18px 48px rgba(25, 227, 214, 0.18);
+  --sans: "Manrope", "Rubik", "Segoe UI", system-ui, sans-serif;
+  --display: "Space Grotesk", "Rubik", system-ui, sans-serif;
+  --mono: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, monospace;
   --radius: 22px;
 }
 
@@ -22,7 +32,7 @@ body {
   margin: 0;
   background:
     radial-gradient(900px 420px at 100% -10%, rgba(31, 224, 207, 0.16), transparent 55%),
-    linear-gradient(180deg, #08131f 0%, var(--bg) 28%, #0a1624 100%);
+    linear-gradient(180deg, #04081a 0%, var(--bg) 28%, #07112a 100%);
   color: var(--ink);
   font-family: var(--sans);
   line-height: 1.6;
@@ -55,7 +65,7 @@ img { max-width: 100%; }
   top: 0;
   z-index: 10;
   backdrop-filter: blur(16px);
-  background: rgba(7, 17, 28, 0.82);
+  background: rgba(4, 8, 26, 0.86);
   border-bottom: 1px solid var(--line);
 }
 .nav-row, .footer-grid, .contact-grid {
