@@ -1,0 +1,6 @@
+/* Clarvix AdTech format add-ons (2026-12-19): floating sun/moon toggle placement, same as catalog.css */
+.theme-toggle.theme-toggle-float{position:fixed!important;bottom:calc(170px + env(safe-area-inset-bottom,0px))!important;inset-inline-end:18px!important;inset-inline-start:auto!important;z-index:9998!important;width:48px;height:48px;margin:0;border-radius:50%;border:1px solid rgba(25,227,214,.45);background:rgba(7,17,42,.94);box-shadow:0 3px 14px rgba(0,0,0,.40);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+html[data-theme="light"] .theme-toggle.theme-toggle-float{border-color:rgba(90,53,29,.40);background:rgba(255,251,243,.96);box-shadow:0 3px 14px rgba(101,66,31,.22)}
+@media print{.theme-toggle.theme-toggle-float{display:none!important}}
+/* Fixed C watermark uses currentColor like the official Clarvix pages */
+.brand-watermark svg{stroke:currentColor}

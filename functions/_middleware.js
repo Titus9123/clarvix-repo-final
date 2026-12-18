@@ -87,6 +87,29 @@ export async function onRequest(context) {
   const path = url.pathname;
   const cleanPath = path.replace(/\/+$/, "") || "/";
 
+  // AdTech AI service pages: free geo-language on /adtech-ai (IL -> he, ES countries -> es, others -> en).
+  // Explicit language URLs (/adtech-ai-es, /adtech-ai-he, /adtech-ai-ar) are never redirected.
+  {
+    const adtechMap = { "/adtech-ai": "auto", "/adtech-ai.html": "auto", "/adtech-ai-en": "en", "/adtech-ai-en.html": "en" };
+    const mode = adtechMap[cleanPath];
+    if (mode) {
+      const adtechAsset = { he: "/adtech-ai-he.html", es: "/adtech-ai-es.html", en: "/adtech-ai.html" };
+      const q = (url.searchParams.get("lang") || "").toLowerCase();
+      const cookieLang = parseCookie(request.headers.get("Cookie"), COOKIE_NAME);
+      const lang = VALID_LANGS.has(q) ? q : (mode === "en" ? (cookieLang && cookieLang !== "he" && cookieLang !== "es" ? "en" : "en") : (cookieLang || detectGeoLang(request)));
+      const assetResp = await env.ASSETS.fetch(new Request(new URL(adtechAsset[lang], url.origin).toString(), {
+        method: request.method,
+        headers: request.headers,
+      }));
+      const out = new Response(assetResp.body, assetResp);
+      if (VALID_LANGS.has(q)) out.headers.set("Set-Cookie", langCookieHeader(q));
+      out.headers.set("Vary", "CF-IPCountry, Accept-Language, Cookie");
+      out.headers.set("Cache-Control", "private, no-store");
+      out.headers.set("X-Clarvix-Lang", lang);
+      return out;
+    }
+  }
+
   if (cleanPath === "/he" || cleanPath === "/he/one" || cleanPath === "/he/reviews") {
     const dest = cleanPath === "/he" ? "/" : cleanPath.slice(3);
     return new Response(null, {
