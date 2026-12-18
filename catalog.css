@@ -224,3 +224,55 @@ input:focus-visible, button:focus-visible, a:focus-visible { outline: 3px solid 
   .btn-login { padding: 8px 12px; }
   .langs button, .langs a { padding: 6px 8px; }
 }
+
+/* === Clarvix fixed brand watermark (original: style.css "GLOBAL LOGO WATERMARK", Clarvix.zip) === */
+.brand-watermark{position:fixed;top:70px;left:0;right:0;bottom:0;z-index:0;pointer-events:none;display:grid;place-items:center;overflow:hidden;color:#19e3d6}
+.brand-watermark svg{width:min(58vmin,540px);height:auto;opacity:.13;filter:drop-shadow(0 0 90px rgba(25,227,214,.22))}
+.brand-watermark::after{content:"";position:absolute;inset:0;background:radial-gradient(ellipse 70% 50% at 50% 0%,rgba(25,227,214,.06),transparent 60%),radial-gradient(ellipse 90% 70% at 50% 100%,rgba(11,26,58,.5),transparent 70%)}
+@media (max-width:720px){.brand-watermark svg{width:78vmin;opacity:.10}}
+body > header, body > nav, body > main, body > footer, body > section, body > .wrap, body > .wa-fab, body > div:not(.brand-watermark):not([id^="clv-a11y"]){position:relative;z-index:1}
+.skip,.skip-link{z-index:9999}
+
+/* === Original theme toggle (style.css .theme-toggle) === */
+.theme-toggle{width:44px;height:44px;display:inline-grid;place-items:center;flex:0 0 auto;appearance:none;border:0;border-radius:50%;background:transparent;color:#19e3d6;box-shadow:none;cursor:pointer;padding:0;-webkit-tap-highlight-color:transparent;touch-action:manipulation;transition:transform .18s ease,color .2s ease,filter .2s ease}
+.theme-toggle:hover,.theme-toggle:focus-visible{transform:translateY(-1px);filter:drop-shadow(0 0 10px rgba(25,227,214,.26))}
+.theme-icon{width:24px;height:24px;stroke:currentColor;stroke-width:1.8;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.theme-label{display:none}
+.theme-icon-moon{display:none}
+html[data-theme="light"] .theme-toggle{color:#4b2c17}
+html[data-theme="light"] .theme-toggle:hover,html[data-theme="light"] .theme-toggle:focus-visible{filter:drop-shadow(0 0 9px rgba(75,44,23,.18))}
+html[data-theme="light"] .theme-icon-sun{display:none}
+html[data-theme="light"] .theme-icon-moon{display:block}
+
+/* === Original light mode: warm brown + very light cream/beige (style.css html[data-theme="light"]) === */
+html[data-theme="light"] .brand-watermark{color:#9b6f45}
+html[data-theme="light"] .brand-watermark svg{opacity:.16;filter:drop-shadow(0 0 90px rgba(155,111,69,.18))}
+html[data-theme="light"] .brand-watermark::after{background:radial-gradient(ellipse 80% 62% at 50% 45%,rgba(155,111,69,.08),transparent 70%)}
+
+
+/* === Clarvix theme system: dark (default) + original light mode (warm brown + cream) === */
+:root{--dim:#8d9cb8}
+.btn-wa,.wa-fab{background:#166e40;color:#fff}
+.num{color:var(--gold)}
+html[data-theme="light"]{
+  --navy-1:#fbf5e8;--navy-2:#fff9ee;--navy-3:#fffbf3;
+  --bg:#fbf5e8;--bg-2:#fff9ee;
+  --ink:#17120d;--muted:#4f4337;--dim:#5f4b39;
+  --line:rgba(139,94,52,.26);
+  --teal:#5a351d;--teal-bright:#6f4726;--teal-deep:#4b2c17;--teal-2:#6f4726;--teal-ink:#fffaf0;
+  --gold:#604107;
+  --card:rgba(255,251,243,.90);
+  --shadow:0 1px 0 rgba(255,255,255,.72) inset,0 18px 48px rgba(101,66,31,.13);
+  --shadow-glow:0 0 0 1px rgba(139,94,52,.25),0 18px 42px rgba(139,94,52,.14);
+}
+html[data-theme="light"] body{background:radial-gradient(ellipse 70% 45% at 50% 0%,rgba(155,111,69,.09),transparent 62%),#fbf5e8;color:#17120d}
+html[data-theme="light"] body::before{background-image:linear-gradient(rgba(90,53,29,.05) 1px,transparent 1px),linear-gradient(90deg,rgba(90,53,29,.05) 1px,transparent 1px)}
+html[data-theme="light"] .nav{background:rgba(251,245,232,.88);border-bottom-color:rgba(139,94,52,.26)}
+html[data-theme="light"] .mobile-menu{background:#fff9ee}
+html[data-theme="light"] .btn-login:hover{background:#5a351d;color:#fffaf0}
+html[data-theme="light"] .langs a[aria-current="page"],html[data-theme="light"] .langs button[aria-pressed="true"]{background:#5a351d;color:#fffaf0}
+html[data-theme="light"] .btn-primary{background:#5a351d;color:#fffaf0}
+html[data-theme="light"] .btn-primary:hover{background:#4b2c17}
+html[data-theme="light"] .skip{background:#5a351d;color:#fffaf0}
+html[data-theme="light"] input,html[data-theme="light"] textarea,html[data-theme="light"] select{background:#fffbf3;color:#17120d;border-color:rgba(139,94,52,.36)}
+html[data-theme="light"] :focus-visible{outline-color:#4b2c17}
