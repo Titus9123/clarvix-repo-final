@@ -107,18 +107,17 @@ export async function onRequest(context) {
       || (cleanPath === "/en/one" || cleanPath === "/es/one" ? "/one" : null)
       || (cleanPath === "/en/reviews" || cleanPath === "/es/reviews" ? "/reviews" : null);
     if (base) {
-      const destUrl = new URL(url.toString());
-      destUrl.pathname = targetPathFor(base, qLang);
-      destUrl.searchParams.delete("lang");
-      return new Response(null, {
-        status: 302,
-        headers: {
-          Location: destUrl.pathname + destUrl.search,
-          "Set-Cookie": langCookieHeader(qLang),
-          "Cache-Control": "private, no-store",
-          Vary: "CF-IPCountry, Accept-Language, Cookie",
-        },
-      });
+      const assetUrl = new URL(assetPathFor(base, qLang), url.origin);
+      const assetResp = await env.ASSETS.fetch(new Request(assetUrl.toString(), {
+        method: request.method,
+        headers: request.headers,
+      }));
+      const out = new Response(assetResp.body, assetResp);
+      out.headers.set("Set-Cookie", langCookieHeader(qLang));
+      out.headers.set("Vary", "CF-IPCountry, Accept-Language, Cookie");
+      out.headers.set("Cache-Control", "private, no-store");
+      out.headers.set("X-Clarvix-Lang", qLang);
+      return out;
     }
   }
 
