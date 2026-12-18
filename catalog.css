@@ -276,3 +276,8 @@ html[data-theme="light"] .btn-primary:hover{background:#4b2c17}
 html[data-theme="light"] .skip{background:#5a351d;color:#fffaf0}
 html[data-theme="light"] input,html[data-theme="light"] textarea,html[data-theme="light"] select{background:#fffbf3;color:#17120d;border-color:rgba(139,94,52,.36)}
 html[data-theme="light"] :focus-visible{outline-color:#4b2c17}
+
+/* === Theme toggle: floating, bottom corner opposite the accessibility button (#clv-a11y-btn sits on the inline-start side) === */
+.theme-toggle.theme-toggle-float{position:fixed!important;bottom:calc(170px + env(safe-area-inset-bottom,0px))!important;inset-inline-end:18px!important;inset-inline-start:auto!important;z-index:9998!important;width:48px;height:48px;margin:0;border-radius:50%;border:1px solid rgba(25,227,214,.45);background:rgba(7,17,42,.94);box-shadow:0 3px 14px rgba(0,0,0,.40);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+html[data-theme="light"] .theme-toggle.theme-toggle-float{border-color:rgba(90,53,29,.40);background:rgba(255,251,243,.96);box-shadow:0 3px 14px rgba(101,66,31,.22)}
+@media print{.theme-toggle.theme-toggle-float{display:none!important}}

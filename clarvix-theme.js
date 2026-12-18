@@ -34,22 +34,19 @@
       document.body.insertBefore(d, document.body.firstChild);
     }
     if (!document.getElementById('themeToggle')) {
-      var host = document.querySelector('.nav-actions') || document.querySelector('header .langs') ||
-        document.querySelector('header.hdr .wrap') || document.querySelector('header.top') || document.querySelector('header');
-      if (host) {
-        var b = document.createElement('button');
-        b.type = 'button';
-        b.className = 'theme-toggle';
-        b.id = 'themeToggle';
-        b.innerHTML = SVG_T;
-        if (host.classList.contains('hdr') || host.tagName === 'HEADER' && !host.classList.contains('top') && !host.classList.contains('nav')) {
-          var g = host.querySelector('.grow');
-          if (g && g.nextSibling) host.insertBefore(b, g.nextSibling); else host.appendChild(b);
-        } else if (host.classList.contains('nav-actions')) {
-          host.insertBefore(b, host.firstChild);
-        } else {
-          host.appendChild(b);
-        }
+      /* Floating sun/moon button: bottom corner opposite the accessibility button (inline-end side),
+         so it never crowds the Clarvix logo in LTR (EN/ES) or RTL (HE), mobile or desktop. */
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'theme-toggle theme-toggle-float';
+      b.id = 'themeToggle';
+      b.innerHTML = SVG_T;
+      document.body.appendChild(b);
+    } else {
+      var ex = document.getElementById('themeToggle');
+      if (ex.closest('header')) {
+        ex.classList.add('theme-toggle-float');
+        document.body.appendChild(ex);
       }
     }
     var btn = document.getElementById('themeToggle');
