@@ -56,7 +56,7 @@
         pos: '¡Muchas gracias{n} por tu reseña y tus palabras! Nos alegra que lo hayas disfrutado y esperamos verte pronto.', neg: 'Gracias{n} por contárnoslo y sentimos mucho tu experiencia. No es el nivel que queremos ofrecer, y nos encantaría que nos contactaras para poder solucionarlo.', short: 'Escribe una reseña corta (al menos unas palabras) para ver la respuesta.' }
     }
   };
-  var NEG = /(cold|rude|wait|slow|dirty|terrible|awful|bad|worst|horrible|disappoint|never|twice|fr[ií]o|groser|esper|lent|suci|mal[oa]?\b|fatal|nunca|cobraron|קר|לא אדיב|חיכ|איטי|מלוכלך|גרוע|נורא|אכזב|פעמיים|לא רצה)/i;
+  var NEG = /\b(cold|rude|wait|waited|waiting|slow|dirty|terrible|awful|bad|worst|horrible|disappoint\w*|never|twice|charged twice)\b|\b(fr[ií]o|groser\w*|espera\w*|esperamos|lent[oa]s?|suci[oa]s?|mal[oa]?s?|fatal|nunca|cobraron)\b|(היה קר|אוכל קר|קר מדי|לא אדיב|חיכינו|חיכיתי|איטי|מלוכלך|גרוע|נורא|אכזב|פעמיים|לא רצה)/i;
   function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
   function money(t, n) { return t.cur === '$' ? '$' + n : n + ' ₪'; }
   function timeNow() { var d = new Date(); return ('0' + d.getHours()).slice(-2) + ':' + ('0' + d.getMinutes()).slice(-2); }
