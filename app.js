@@ -438,6 +438,8 @@ function initThemeToggle() {
   applyTheme(initialTheme);
 
   if (!themeToggle) return;
+  /* clarvix-theme.js already owns the toggle on pages that load it (avoid double toggle). */
+  if (themeToggle.getAttribute('data-bound')) return;
 
   themeToggle.addEventListener('click', function () {
     var current = document.documentElement.getAttribute('data-theme') || 'dark';
