@@ -27,6 +27,7 @@
   function withMock(src) { return mock ? src + (src.indexOf('?') < 0 ? '?' : '&') + 'mock=1' : src; }
   var near = !('IntersectionObserver' in window); // iframes load only once the demo section is near the viewport
   function loadFrame(panel) {
+    if (!panel) return;
     var f = panel.querySelector('iframe');
     if (near && f && !f.getAttribute('src')) f.setAttribute('src', withMock(f.getAttribute('data-src')));
   }
@@ -36,6 +37,7 @@
       t.setAttribute('aria-selected', on ? 'true' : 'false');
       t.setAttribute('tabindex', on ? '0' : '-1');
       var panel = document.getElementById(t.getAttribute('aria-controls'));
+      if (!panel) return;
       if (on) { panel.removeAttribute('hidden'); loadFrame(panel); if (focus) t.focus(); } else panel.setAttribute('hidden', '');
     });
     if (openLink) openLink.setAttribute('href', withMock(openLink.getAttribute(name === 'reception' ? 'data-reception-href' : 'data-quote-href')));
@@ -51,6 +53,7 @@
       if (j !== null && tabs[(j + tabs.length) % tabs.length]) { e.preventDefault(); select(tabs[(j + tabs.length) % tabs.length].getAttribute('data-tab'), true); }
     });
   });
+  if (!tabs.length) return;
   var initial = location.hash === '#reception' || location.hash === '#demo-reception' ? 'reception' : 'quote';
   select(initial, false, true);
   var section = document.getElementById('demo');

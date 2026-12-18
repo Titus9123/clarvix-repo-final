@@ -1,0 +1,42 @@
+/* Clarvix interactive demo widget: dark (default) + light (warm brown + cream). WCAG AA contrast in both. */
+.clv-demo{--d-surface:#0b1a3a;--d-ink:#f3f6fb;--d-muted:#b9c4dc;--d-line:rgba(120,200,255,.22);--d-accent:#19e3d6;--d-accent-ink:#04081a;--d-in:#10264f;--d-out:#0f4a45;--d-chip:#07112a;margin:22px auto;max-width:560px;color:var(--d-ink);text-align:start}
+html[data-theme="light"] .clv-demo{--d-surface:#fffbf3;--d-ink:#17120d;--d-muted:#4f4337;--d-line:rgba(139,94,52,.30);--d-accent:#5a351d;--d-accent-ink:#fffaf0;--d-in:#f3e8d6;--d-out:#e6d3b8;--d-chip:#fff9ee}
+.clv-demo .clv-demo-title{margin:0 0 6px;font-size:1.2rem;color:var(--d-ink)}
+.clv-demo .clv-demo-hint{margin:0 0 12px;font-weight:700;color:var(--d-accent)}
+html[data-theme="light"] .clv-demo .clv-demo-hint{color:#4b2c17}
+.clv-demo .clv-phone{border:1px solid var(--d-line);border-radius:18px;overflow:hidden;background:var(--d-surface);box-shadow:0 14px 34px rgba(0,0,0,.25)}
+.clv-demo .clv-phone-head{display:flex;align-items:center;gap:10px;padding:10px 14px;background:var(--d-chip);border-bottom:1px solid var(--d-line);color:var(--d-ink)}
+.clv-demo .clv-avatar{font-size:24px}
+.clv-demo .clv-phone-title{display:flex;flex-direction:column;line-height:1.25}
+.clv-demo .clv-phone-title small{color:var(--d-muted);font-size:.8rem}
+.clv-demo .clv-chat{display:flex;flex-direction:column;gap:8px;padding:12px;min-height:220px;max-height:420px;overflow-y:auto}
+.clv-demo .clv-msg{max-width:84%;padding:8px 10px 4px;border-radius:12px;color:var(--d-ink);font-size:.95rem;line-height:1.4;white-space:pre-wrap;overflow-wrap:anywhere}
+.clv-demo .clv-msg.in{align-self:flex-start;background:var(--d-in);border-start-start-radius:4px}
+.clv-demo .clv-msg.out{align-self:flex-end;background:var(--d-out);border-start-end-radius:4px}
+.clv-demo .clv-time{display:block;text-align:end;font-size:.68rem;color:var(--d-muted);margin-top:2px}
+.clv-demo .clv-photo{display:block;max-width:220px;width:100%;height:auto;border-radius:8px;margin-bottom:6px}
+.clv-demo .clv-typing{letter-spacing:2px;color:var(--d-muted)}
+.clv-demo .clv-note{align-self:center;font-size:.82rem;color:var(--d-muted);text-align:center}
+.clv-demo .clv-chips{display:flex;flex-wrap:wrap;gap:6px;padding:8px 12px}
+.clv-demo .clv-chip{border:1px solid var(--d-line);background:var(--d-chip);color:var(--d-ink);border-radius:999px;padding:7px 12px;font:inherit;font-size:.85rem;cursor:pointer;min-height:36px}
+.clv-demo .clv-chip:hover,.clv-demo .clv-chip:focus-visible{border-color:var(--d-accent)}
+.clv-demo .clv-compose{display:flex;align-items:center;gap:6px;padding:8px 10px;border-top:1px solid var(--d-line);background:var(--d-chip)}
+.clv-demo .clv-file{position:absolute!important;width:1px!important;height:1px!important;opacity:0;overflow:hidden;clip:rect(0,0,0,0)}
+.clv-demo .clv-cam,.clv-demo .clv-send{flex:0 0 auto;width:44px;height:44px;border-radius:50%;border:1px solid var(--d-line);background:var(--d-surface);color:var(--d-ink);font-size:20px;cursor:pointer;display:inline-grid;place-items:center;padding:0}
+.clv-demo .clv-send{background:var(--d-accent);color:var(--d-accent-ink);border-color:var(--d-accent)}
+[dir="rtl"] .clv-demo .clv-send{transform:scaleX(-1)}
+.clv-demo .clv-input{flex:1 1 auto;min-width:0;height:44px;border-radius:22px;border:1px solid var(--d-line);background:var(--d-surface);color:var(--d-ink);padding:0 14px;font:inherit;font-size:16px}
+.clv-demo .clv-input::placeholder,.clv-demo .clv-rv-text::placeholder{color:var(--d-muted);opacity:1}
+.clv-demo .clv-sample{display:block;margin:10px auto 0;border:1px solid var(--d-accent);background:transparent;color:var(--d-ink);border-radius:999px;padding:10px 16px;font:inherit;font-weight:700;cursor:pointer;min-height:44px}
+.clv-demo .clv-rv{border:1px solid var(--d-line);border-radius:18px;background:var(--d-surface);padding:14px;color:var(--d-ink)}
+.clv-demo .clv-rv-samples-label{font-size:.9rem;color:var(--d-muted);padding:0 12px}
+.clv-demo .clv-rv .clv-chips{padding:6px 0 10px}
+.clv-demo .clv-rv-row{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+.clv-demo .clv-rv-label{color:var(--d-ink);font-weight:600}
+.clv-demo .clv-rv-stars{height:40px;border-radius:10px;border:1px solid var(--d-line);background:var(--d-chip);color:var(--d-ink);font:inherit;padding:0 8px}
+.clv-demo .clv-rv-stars option{background:var(--d-surface);color:var(--d-ink)}
+.clv-demo .clv-rv-text{display:block;width:100%;box-sizing:border-box;border-radius:12px;border:1px solid var(--d-line);background:var(--d-chip);color:var(--d-ink);padding:10px 12px;font:inherit;font-size:16px;resize:vertical}
+.clv-demo .clv-rv-btn{margin-top:10px;border:0;border-radius:12px;background:var(--d-accent);color:var(--d-accent-ink);font:inherit;font-weight:700;padding:11px 18px;cursor:pointer;min-height:44px}
+.clv-demo .clv-rv-reply{margin-top:12px;border-radius:12px;border-inline-start:4px solid var(--d-accent);background:var(--d-in);color:var(--d-ink);padding:10px 12px;white-space:pre-wrap}
+.clv-demo .clv-rv-reply-lbl{display:block;font-size:.8rem;color:var(--d-muted);margin-bottom:4px}
+.clv-demo :focus-visible{outline:2px solid var(--d-accent);outline-offset:2px}

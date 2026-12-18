@@ -481,10 +481,17 @@ html[data-theme="light"] body.clv-links .btn *:not(svg):not(path) {
 }
 `;
 
-  const styleEl = document.createElement('style');
-  styleEl.id = 'clv-a11y-styles';
-  styleEl.textContent = css;
-  document.head.appendChild(styleEl);
+  /* Styles come from an external same-origin stylesheet: CSP style-src 'self' on one./reviews.clarvix.net blocks injected <style>. */
+  if (!document.getElementById('clv-a11y-styles')) {
+    var selfScript = document.currentScript || document.querySelector('script[src*="accessibility-widget.js"]');
+    var cssHref = '/accessibility-widget.css?v=is5568';
+    try { if (selfScript && selfScript.src) cssHref = selfScript.src.replace(/accessibility-widget\.js.*$/, 'accessibility-widget.css?v=is5568'); } catch (e) {}
+    const linkEl = document.createElement('link');
+    linkEl.id = 'clv-a11y-styles';
+    linkEl.rel = 'stylesheet';
+    linkEl.href = cssHref;
+    document.head.appendChild(linkEl);
+  }
 
   // ── Skip to content link ───────────────────────────────────────────────
   const skipLink = document.createElement('a');
