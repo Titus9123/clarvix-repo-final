@@ -4,3 +4,5 @@ html[data-theme="light"] .theme-toggle.theme-toggle-float{border-color:rgba(90,5
 @media print{.theme-toggle.theme-toggle-float{display:none!important}}
 /* Fixed C watermark uses currentColor like the official Clarvix pages */
 .brand-watermark svg{stroke:currentColor}
+/* Order modal footnote: was #4a6178 on dark navy (2.5:1) */
+.order-modal .modal-footnote{color:#b9c4dc!important}
