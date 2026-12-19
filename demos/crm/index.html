@@ -1,16 +1,378 @@
-<!doctype html><html lang="he" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="הדגמת Business CRM של Clarvix: לוח מכירות קנבן, לידים, משימות וייצוא. עובד בדפדפן בלי התחברות.">
-<link rel="canonical" href="https://clarvix.net/demos/crm/">
-<meta name="robots" content="index,follow">
-<meta property="og:type" content="website">
-<meta property="og:site_name" content="Clarvix">
-<meta property="og:locale" content="he_IL">
-<meta property="og:url" content="https://clarvix.net/demos/crm/">
-<meta property="og:title" content="Business CRM · לוח לידים ומכירות | Clarvix">
-<meta property="og:description" content="הדגמת CRM ויזואלי עם קנבן, לידים, משימות וייצוא. בדפדפן בלבד, בלי התחברות.">
-<meta property="og:image" content="https://clarvix.net/images/logo.png">
-<meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="Business CRM · לוח לידים ומכירות | Clarvix">
-<meta name="twitter:description" content="הדגמת CRM ויזואלי עם קנבן, לידים, משימות וייצוא.">
-<meta name="twitter:image" content="https://clarvix.net/images/logo.png">
-<title>Business CRM · לוח לידים ומכירות | Clarvix</title><link rel="stylesheet" href="app.css"><script defer src="/ga4.js"></script><script defer src="app.js"></script><script src="/clarvix-login.js?v=1" defer></script>
-</head><body><header><a class="back" href="https://clarvix.net/">← לקטלוג</a><div class="brand"><span class="logo">C</span><div><b>CLARVIX</b><small>BUSINESS CRM</small></div></div><span class="demo">גרסת הדגמה</span></header><main><section class="intro"><div><small>ניהול לקוחות ומכירות</small><h1>מרכז הפעילות העסקית</h1><p>כל הפניות, העסקאות והמשימות במקום אחד.</p></div><button id="add">+ פנייה חדשה</button></section><div id="metrics" class="metrics"></div><nav id="nav" aria-label="ניווט"><button data-tab="pipeline" class="active">לוח מכירות</button><button data-tab="leads">לקוחות ופניות</button><button data-tab="tasks">משימות</button></nav><section class="panel"><div class="toolbar"><input id="search" type="search" placeholder="חיפוש שם, עסק או טלפון" aria-label="חיפוש"><select id="source" aria-label="מקור פנייה"><option value="all">כל המקורות</option><option>WhatsApp</option><option>אתר</option><option>הפניה</option><option>טלפון</option></select><button class="secondary" id="simulate">+ הדמיית WhatsApp</button><button class="secondary" id="export">ייצוא CSV</button></div><div id="content"></div></section><footer><span>הדגמה בלבד. אין להזין מידע אישי אמיתי. הנתונים נשמרים בדפדפן בלבד.</span><button id="reset" class="textbutton">איפוס הדגמה</button></footer></main><dialog id="editor"><form id="leadForm"><div class="dialoghead"><h2 id="editorTitle">פנייה חדשה</h2><button type="button" class="secondary" id="close">סגירה</button></div><div class="fields"><label>שם<input name="name" required maxlength="80"></label><label>עסק<input name="business" maxlength="100"></label><label>טלפון (פיקטיבי)<input name="phone" maxlength="30" dir="ltr"></label><label>מקור<select name="source"><option>WhatsApp</option><option>אתר</option><option>הפניה</option><option>טלפון</option></select></label><label>שווי עסקה משוער (₪)<input name="value" type="number" min="0" max="100000000" required></label><label>שלב<select name="stage" id="stageSelect"></select></label><label>אחראי<select name="owner"><option>נועה</option><option>דניאל</option><option>משרד</option></select></label><label>משימת מעקב<input name="task" maxlength="150"></label><label>תאריך מעקב<input name="due" type="date"></label></div><label>תיאור הפנייה<textarea name="note" maxlength="500" rows="2"></textarea></label><section id="history"></section><label>הוספת תיעוד שיחה<textarea name="interaction" maxlength="500" rows="2"></textarea></label><div class="actions"><button type="submit">שמירה</button><button type="button" id="delete" class="danger">מחיקה</button></div></form></dialog><div id="toast" role="status" aria-live="polite"></div></body></html>
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#04081a">
+  <title>Business CRM · מערכת ניהול לידים, עסקאות ומשימות | Clarvix</title>
+  <meta name="description" content="Clarvix Business CRM לעסקים קטנים: לוח קנבן ויזואלי ללידים, משימות מעקב, תגובה אוטומטית לפניות וייצוא CSV. נסו את הדמו החי עכשיו — ₪110 לחודש (עוסק פטור, ללא מע״מ).">
+  <meta name="robots" content="index, follow">
+  <link rel="canonical" href="https://clarvix.net/demos/crm/">
+  <link rel="alternate" hreflang="he" href="https://clarvix.net/demos/crm/">
+  <link rel="alternate" hreflang="en" href="https://clarvix.net/demos/crm/en">
+  <link rel="alternate" hreflang="es" href="https://clarvix.net/demos/crm/es">
+  <link rel="alternate" hreflang="x-default" href="https://clarvix.net/demos/crm/en">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Clarvix">
+  <meta property="og:locale" content="he_IL">
+  <meta property="og:url" content="https://clarvix.net/demos/crm/">
+  <meta property="og:title" content="Business CRM · מערכת ניהול לידים, עסקאות ומשימות | Clarvix">
+  <meta property="og:description" content="Clarvix Business CRM לעסקים קטנים: לוח קנבן ויזואלי ללידים, משימות מעקב, תגובה אוטומטית לפניות וייצוא CSV. נסו את הדמו החי עכשיו — ₪110 לחודש (עוסק פטור, ללא מע״מ).">
+  <meta property="og:image" content="https://clarvix.net/images/logo.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Business CRM · מערכת ניהול לידים, עסקאות ומשימות | Clarvix">
+  <meta name="twitter:description" content="Clarvix Business CRM לעסקים קטנים: לוח קנבן ויזואלי ללידים, משימות מעקב, תגובה אוטומטית לפניות וייצוא CSV. נסו את הדמו החי עכשיו — ₪110 לחודש (עוסק פטור, ללא מע״מ).">
+  <meta name="twitter:image" content="https://clarvix.net/images/logo.png">
+  <link rel="icon" type="image/svg+xml" href="/images/clarvix-mark.svg">
+  <link rel="icon" type="image/png" sizes="32x32" href="/images/favicon-icon-32.png">
+  <link rel="apple-touch-icon" href="/images/favicon-icon-180.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/style.css">
+  <script src="/clarvix-login.js?v=1" defer></script>
+  <script src="/clarvix-theme.js?v=2"></script>
+  <link rel="stylesheet" href="/clarvix-theme.css?v=3">
+  <link rel="stylesheet" href="/demos/crm/app.css?v=2">
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "SoftwareApplication",
+      "name": "Clarvix Business CRM",
+      "applicationCategory": "BusinessApplication",
+      "operatingSystem": "Web",
+      "url": "https://clarvix.net/demos/crm/",
+      "description": "Clarvix Business CRM לעסקים קטנים: לוח קנבן ויזואלי ללידים, משימות מעקב, תגובה אוטומטית לפניות וייצוא CSV. נסו את הדמו החי עכשיו — ₪110 לחודש (עוסק פטור, ללא מע״מ).",
+      "inLanguage": "he",
+      "brand": {
+        "@type": "Organization",
+        "name": "Clarvix",
+        "url": "https://clarvix.net/"
+      },
+      "offers": {
+        "@type": "Offer",
+        "price": "110",
+        "priceCurrency": "ILS",
+        "availability": "https://schema.org/InStock",
+        "url": "https://clarvix.net/demos/crm/"
+      }
+    },
+    {
+      "@type": "Product",
+      "name": "Clarvix Business CRM",
+      "description": "Clarvix Business CRM לעסקים קטנים: לוח קנבן ויזואלי ללידים, משימות מעקב, תגובה אוטומטית לפניות וייצוא CSV. נסו את הדמו החי עכשיו — ₪110 לחודש (עוסק פטור, ללא מע״מ).",
+      "brand": {
+        "@type": "Brand",
+        "name": "Clarvix"
+      },
+      "url": "https://clarvix.net/demos/crm/",
+      "offers": {
+        "@type": "Offer",
+        "price": "110",
+        "priceCurrency": "ILS",
+        "availability": "https://schema.org/InStock",
+        "url": "https://clarvix.net/demos/crm/"
+      }
+    }
+  ]
+}
+  </script>
+</head>
+<body>
+
+<a href="#main" class="skip-link">דילוג לתוכן הראשי</a>
+
+<div class="brand-watermark" aria-hidden="true">
+  <svg viewBox="0 0 200 250" xmlns="http://www.w3.org/2000/svg" fill="none"
+       stroke="currentColor" stroke-width="24" stroke-linejoin="miter"
+       stroke-miterlimit="10" stroke-linecap="square" focusable="false">
+    <path d="M 100 5 L 195 65 L 115 125 L 195 185 L 100 245 L 5 185 L 5 65 Z"/>
+  </svg>
+</div>
+
+<nav class="nav" id="navbar" aria-label="ניווט ראשי">
+  <div class="container nav-row">
+    <a href="/" class="nav-brand" aria-label="Clarvix">
+      <svg class="nav-mark" viewBox="0 0 200 250" xmlns="http://www.w3.org/2000/svg" fill="none"
+           stroke="currentColor" stroke-width="24" stroke-linejoin="miter" stroke-miterlimit="10" aria-hidden="true">
+        <path d="M 100 5 L 195 65 L 115 125 L 195 185 L 100 245 L 5 185 L 5 65 Z"/>
+      </svg>
+      <span class="wordmark" dir="ltr">CLARVIX</span>
+    </a>
+
+    <ul class="nav-links">
+      <li><a href="#benefits">יתרונות</a></li>
+      <li><a href="#demo">דמו חי</a></li>
+      <li><a href="#pricing">מחיר</a></li>
+      <li><a href="#faq">שאלות נפוצות</a></li>
+    </ul>
+
+    <div class="nav-right">
+      <div class="lang" role="group" aria-label="שפה">
+        <a href="/demos/crm/?lang=he" hreflang="he" lang="he" class="active" aria-current="page">HE</a>
+        <a href="/demos/crm/en?lang=en" hreflang="en" lang="en">EN</a>
+        <a href="/demos/crm/es?lang=es" hreflang="es" lang="es">ES</a>
+      </div>
+      <!-- PD: wire iCount paypage URL (USD/ILS) here -->
+      <a href="#signup-form" class="btn btn-primary" data-checkout-plan="crm_monthly" data-checkout-url="https://app.icount.co.il/m/e6c80">התחילו עכשיו</a>
+      <button class="nav-toggle" type="button" aria-label="תפריט" aria-expanded="false" aria-controls="mobileMenu">
+        <span></span>
+      </button>
+    </div>
+  </div>
+
+  <div class="container">
+    <div class="mobile-menu" id="mobileMenu" hidden>
+      <a href="#benefits">יתרונות</a>
+      <a href="#demo">דמו חי</a>
+      <a href="#pricing">מחיר</a>
+      <a href="#faq">שאלות נפוצות</a>
+      <div class="mm-lang" role="group" aria-label="שפה">
+        <span class="mm-lang-label">שפה</span>
+        <div class="mm-lang-group">
+          <a href="/demos/crm/?lang=he" hreflang="he" lang="he" class="active" aria-current="page">HE</a>
+          <a href="/demos/crm/en?lang=en" hreflang="en" lang="en">EN</a>
+          <a href="/demos/crm/es?lang=es" hreflang="es" lang="es">ES</a>
+        </div>
+      </div>
+      <a href="#signup-form" class="btn btn-primary" data-checkout-plan="crm_monthly" data-checkout-url="https://app.icount.co.il/m/e6c80">התחילו עכשיו</a>
+    </div>
+  </div>
+</nav>
+
+<main id="main">
+  <section class="crm-section crm-hero">
+    <div class="container">
+      <span class="crm-eyebrow">Clarvix · Business CRM לעסקים קטנים</span>
+      <h1 class="crm-title">כל הפניות, העסקאות והמשימות <span class="accent">בלוח אחד ברור</span></h1>
+      <p class="crm-lead">מפסיקים לאבד לידים בין וואטסאפ, טפסים ומחברות. מערכת CRM נקייה ומהירה עם לוח קנבן, מעקב משימות, אוטומציות קליטה וייצוא CSV — מוכנה לעבודה תוך דקות.</p>
+      <div class="crm-actions">
+        <a href="#demo" class="btn btn-primary">נסו את הדמו</a>
+        <!-- PD: wire iCount paypage URL (USD/ILS) here -->
+        <a href="#signup-form" class="btn btn-secondary" data-checkout-plan="crm_monthly" data-checkout-url="https://app.icount.co.il/m/e6c80">התחילו עכשיו</a>
+      </div>
+      <div class="crm-contact-inline">
+        <a href="https://wa.me/972534377718?text=%D7%A9%D7%9C%D7%95%D7%9D%20Clarvix%2C%20%D7%90%D7%A9%D7%9E%D7%97%20%D7%9C%D7%94%D7%A6%D7%98%D7%A8%D7%A3%20%D7%9C-Clarvix%20Business%20CRM%20(%E2%82%AA110%20%D7%9C%D7%97%D7%95%D7%93%D7%A9)." target="_blank" rel="noopener noreferrer">דברו איתנו בוואטסאפ</a>
+        <span aria-hidden="true">·</span>
+        <a href="mailto:contact@clarvix.net">contact@clarvix.net</a>
+      </div>
+      <div class="crm-trust-strip">
+        <div class="crm-trust-item"><strong>לוח קנבן ויזואלי</strong><span>5 שלבי מכירה ברורים מפנייה חדשה ועד סגירה.</span></div>
+        <div class="crm-trust-item"><strong>משימות ותאריכי יעד</strong><span>כל לקוח עם משימת המשך מסודרת כדי שאף פנייה לא תישכח.</span></div>
+        <div class="crm-trust-item"><strong>אוטומציות קליטה</strong><span>תגובה אוטומטית וקליטת פניות מוואטסאפ, אתר, הפניות וטלפון.</span></div>
+        <div class="crm-trust-item"><strong>בעלות מלאה על הנתונים</strong><span>ייצוא CSV בלחיצה אחת וללא התחייבות ארוכת טווח.</span></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="crm-section" id="benefits">
+    <div class="container">
+      <h2 class="crm-h2">בנוי לעסקים שרוצים לסגור יותר עסקאות בפחות כאב ראש</h2>
+      <p class="crm-sub">בלי מסכים עמוסים ובלי חודשים של הטמעה. רק הכלים שמזיזים עסקאות קדימה כל יום.</p>
+      <div class="crm-grid-4">
+        <article class="crm-card"><span class="crm-step-num">01</span><h3>כל הלידים מול העיניים</h3><p>רואים בשנייה כמה פניות נכנסו, מה השווי הפתוח בצבר ואילו עסקאות מחכות להצעת מחיר.</p></article>
+        <article class="crm-card"><span class="crm-step-num">02</span><h3>תגובה אוטומטית ומעקב מסודר</h3><p>קולטים פניות מוואטסאפ ומהאתר עם אוטומציות קבועות, תיעוד שיחות ומשימת מעקב לכל לקוח.</p></article>
+        <article class="crm-card"><span class="crm-step-num">03</span><h3>עבודה נוחה מהמשרד או מהנייד</h3><p>עדכון שלב עסקה, הוספת הערת שיחה וסימון משימות שהושלמו בקליק — בלי גיליונות מסורבלים.</p></article>
+        <article class="crm-card"><span class="crm-step-num">04</span><h3>שליטה מלאה וייצוא CSV</h3><p>המידע שלכם נשאר נקי, מסונן לפי מקור ובעל תפקיד, וניתן לייצוא ל-Excel או CSV בכל רגע.</p></article>
+      </div>
+    </div>
+  </section>
+
+  <section class="crm-section" id="demo">
+    <div class="container">
+      <h2 class="crm-h2">נסו את הדמו החי של Business CRM</h2>
+      <p class="crm-sub">הדמו המלא עובד ישירות כאן בדפדפן: הוסיפו פנייה, העבירו שלבים בקנבן, בצעו הדמיית WhatsApp, סמנו משימה שהושלמה וייצאו ל-CSV.</p>
+      <div class="crm-app-shell">
+        <div class="crm-app-top">
+          <div class="crm-app-top-text">
+            <small>דמו אינטראקטיבי חי</small>
+            <h3>מרכז הפעילות העסקית</h3>
+            <p>כל הפניות, העסקאות והמשימות במקום אחד — לחצו, ערכו ונסו בחופשיות.</p>
+          </div>
+          <button type="button" id="add" class="btn btn-primary">+ פנייה חדשה</button>
+        </div>
+
+        <div id="metrics" class="crm-metrics"></div>
+
+        <div id="crmTabs" class="crm-tabs" role="tablist" aria-label="תצוגות CRM">
+          <button type="button" data-tab="pipeline" class="active" aria-pressed="true">לוח מכירות</button>
+          <button type="button" data-tab="leads" aria-pressed="false">לקוחות ופניות</button>
+          <button type="button" data-tab="tasks" aria-pressed="false">משימות</button>
+        </div>
+
+        <div class="crm-panel">
+          <div class="crm-toolbar">
+            <input id="search" type="search" placeholder="חיפוש שם, עסק או טלפון" aria-label="חיפוש">
+            <select id="source" aria-label="מקור פנייה">
+              <option value="all">כל המקורות</option>
+              <option value="WhatsApp">WhatsApp</option>
+              <option value="אתר">אתר</option>
+              <option value="הפניה">הפניה</option>
+              <option value="טלפון">טלפון</option>
+            </select>
+            <button type="button" class="crm-btn-sec" id="simulate">+ הדמיית WhatsApp</button>
+            <button type="button" class="crm-btn-sec" id="export">ייצוא CSV</button>
+          </div>
+          <div id="content"></div>
+        </div>
+
+        <div class="crm-demo-bar">
+          <span>דמו אינטראקטיבי עם נתונים פיקטיביים. הנתונים נשמרים בדפדפן שלך לצורך התנסות בלבד.</span>
+          <button type="button" id="reset" class="crm-text-btn">איפוס הדגמה</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="crm-section" id="pricing">
+    <div class="container">
+      <div class="crm-center">
+        <h2 class="crm-h2">מסלול אחד ברור, בלי הפתעות</h2>
+        <p class="crm-sub">מחיר חודשי קבוע לכל הכלים שצריך כדי לנהל לידים, עסקאות ומשימות בצורה מסודרת.</p>
+      </div>
+      <div class="crm-pricing-wrap">
+        <article class="crm-card featured">
+          <span class="crm-badge">מסלול Business CRM מלא</span>
+          <h3>Clarvix Business CRM</h3>
+          <div class="crm-price-row">
+            <span class="crm-price">₪110</span>
+            <span class="crm-price-period">/ חודש</span>
+          </div>
+          <p class="crm-price-note">עוסק פטור · ללא מע״מ · ללא עלות הקמה · ביטול בכל עת</p>
+          <ul class="crm-list">
+            <li>לוח קנבן מלא לניהול לידים ועסקאות ללא הגבלת פניות</li>
+            <li>משימות מעקב, תאריכי יעד והיסטוריית שיחות לכל לקוח</li>
+            <li>חיבור אוטומציות לקליטת פניות מוואטסאפ וטפסי האתר</li>
+            <li>סינון לפי מקור, חיפוש מיידי וייצוא CSV בכל עת</li>
+            <li>ליווי אישי בהקמה ובתמיכה שוטפת בוואטסאפ ובמייל</li>
+          </ul>
+          <div class="crm-pricing-actions">
+            <!-- PD: wire iCount paypage URL (USD/ILS) here -->
+            <a href="#signup-form" class="btn btn-primary" data-checkout-plan="crm_monthly" data-checkout-url="https://app.icount.co.il/m/e6c80">התחילו עכשיו — ₪110 לחודש</a>
+            <a href="https://wa.me/972534377718?text=%D7%A9%D7%9C%D7%95%D7%9D%20Clarvix%2C%20%D7%90%D7%A9%D7%9E%D7%97%20%D7%9C%D7%94%D7%A6%D7%98%D7%A8%D7%A3%20%D7%9C-Clarvix%20Business%20CRM%20(%E2%82%AA110%20%D7%9C%D7%97%D7%95%D7%93%D7%A9)." target="_blank" rel="noopener noreferrer" class="btn btn-secondary">או דברו איתנו בוואטסאפ</a>
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="crm-section" id="faq">
+    <div class="container">
+      <h2 class="crm-h2">שאלות נפוצות</h2>
+      <p class="crm-sub">תשובות קצרות על ההקמה, התשלום והעבודה השוטפת עם המערכת.</p>
+      <div class="crm-faq-list">
+        <article class="crm-faq-item"><h3>כמה זמן לוקח להתחיל לעבוד?</h3><p>בתוך יום עסקים אחד אנחנו מקימים לכם את סביבת ה-CRM עם השלבים והמקורות של העסק שלכם.</p></article>
+        <article class="crm-faq-item"><h3>האם אפשר לחבר פניות מוואטסאפ ומהאתר?</h3><p>כן. אנחנו מגדירים אוטומציות קליטה ותגובה אוטומטית כך שכל פנייה נכנסת אוטומטית ללוח.</p></article>
+        <article class="crm-faq-item"><h3>האם יש התחייבות או עלות הקמה?</h3><p>לא. התשלום הוא חודשי (₪110 לחודש, עוסק פטור ללא מע״מ) וניתן לבטל בכל עת.</p></article>
+        <article class="crm-faq-item"><h3>האם הנתונים שלי ניתנים לייצוא?</h3><p>כן, תמיד. ניתן לייצא את כל הלידים והעסקאות לקובץ CSV בלחיצה אחת.</p></article>
+      </div>
+    </div>
+  </section>
+
+  <section class="crm-section" id="signup-form">
+    <div class="container">
+      <div class="crm-center">
+        <h2 class="crm-h2">רוצים להתחיל עם Clarvix Business CRM?</h2>
+        <p class="crm-sub">השאירו פרטים קצרים ונחזור אליכם עם קישור הפעלה וההקמה הראשונית של הלוח שלכם.</p>
+      </div>
+      <div class="crm-form-wrap">
+        <!-- PD: wire n8n lead webhook URL in data-webhook-url below -->
+        <form id="crm-lead-form" method="POST" data-webhook-url="https://n8n.clarvix.net/webhook/clarvix/crm-lead" data-msg-success="הפנייה התקבלה! נחזור אליכם בהקדם עם פרטי ההפעלה." data-msg-whatsapp="פותח את WhatsApp עם פרטי הפנייה שלך...">
+          <div class="crm-form-grid">
+            <div class="crm-field">
+              <label for="crm-name">שם מלא</label>
+              <input id="crm-name" name="name" type="text" required maxlength="100" placeholder="דנה כהן">
+            </div>
+            <div class="crm-field">
+              <label for="crm-business">שם העסק</label>
+              <input id="crm-business" name="business" type="text" required maxlength="120" placeholder="סטודיו דנה">
+            </div>
+          </div>
+          <div class="crm-form-grid">
+            <div class="crm-field">
+              <label for="crm-email">אימייל</label>
+              <input id="crm-email" name="email" type="email" required maxlength="120" placeholder="name@business.com" dir="ltr">
+            </div>
+            <div class="crm-field">
+              <label for="crm-phone">טלפון / וואטסאפ</label>
+              <input id="crm-phone" name="phone" type="tel" maxlength="40" placeholder="050-0000000" dir="ltr">
+            </div>
+          </div>
+          <div class="crm-field">
+            <label for="crm-notes">מה חשוב לכם לנהל ב-CRM? (אופציונלי)</label>
+            <textarea id="crm-notes" name="notes" rows="3" maxlength="600" placeholder="לדוגמה: פניות מוואטסאפ, הצעות מחיר ומעקב משימות"></textarea>
+          </div>
+          <div class="crm-hp" aria-hidden="true">
+            <label for="crm-company">Company</label>
+            <input id="crm-company" name="company" type="text" tabindex="-1" autocomplete="off">
+          </div>
+          <button type="submit" class="btn btn-primary">בקשת הפעלה ל-Business CRM</button>
+          <p class="crm-form-note">מענה אישי בתוך יום עסקים אחד. אפשר גם לפנות ישירות ל-contact@clarvix.net או בוואטסאפ.</p>
+          <div id="crm-form-status" class="crm-form-status" role="status" aria-live="polite" hidden></div>
+        </form>
+      </div>
+    </div>
+  </section>
+</main>
+
+<dialog id="editor" class="crm-dialog">
+  <form id="leadForm">
+    <div class="crm-dialog-head">
+      <h3 id="editorTitle">פנייה חדשה</h3>
+      <button type="button" class="crm-btn-sec" id="close">סגירה</button>
+    </div>
+    <div class="crm-dialog-fields">
+      <label>שם<input name="name" required maxlength="80"></label>
+      <label>עסק<input name="business" maxlength="100"></label>
+      <label>טלפון (פיקטיבי)<input name="phone" maxlength="30" dir="ltr"></label>
+      <label>מקור<select name="source"><option value="WhatsApp">WhatsApp</option><option value="אתר">אתר</option><option value="הפניה">הפניה</option><option value="טלפון">טלפון</option></select></label>
+      <label>שווי עסקה משוער (₪)<input name="value" type="number" min="0" max="100000000" required></label>
+      <label>שלב<select name="stage" id="stageSelect"></select></label>
+      <label>אחראי<select name="owner"><option value="נועה">נועה</option><option value="דניאל">דניאל</option><option value="משרד">משרד</option></select></label>
+      <label>משימת מעקב<input name="task" maxlength="150"></label>
+      <label>תאריך מעקב<input name="due" type="date"></label>
+    </div>
+    <label>תיאור הפנייה<textarea name="note" maxlength="500" rows="2"></textarea></label>
+    <section id="history" class="crm-history"></section>
+    <label>הוספת תיעוד שיחה<textarea name="interaction" maxlength="500" rows="2"></textarea></label>
+    <div class="crm-dialog-actions">
+      <button type="submit" class="btn btn-primary">שמירה</button>
+      <button type="button" id="delete" class="crm-btn-danger">מחיקה</button>
+    </div>
+  </form>
+</dialog>
+
+<div id="toast" class="crm-toast" role="status" aria-live="polite"></div>
+
+<footer class="crm-footer">
+  <div class="container crm-footer-row">
+    <div>
+      <strong class="crm-footer-brand" dir="ltr">CLARVIX</strong>
+      <p class="crm-footer-copy">Clarvix Business CRM · ניהול לידים, עסקאות ומשימות לעסקים קטנים</p>
+    </div>
+    <div class="crm-footer-links">
+      <a href="/">כל המוצרים</a>
+      <a href="#pricing">מחיר</a>
+      <a href="mailto:contact@clarvix.net">contact@clarvix.net</a>
+      <a href="/privacy-policy-he.html">פרטיות</a>
+      <a href="/accessibility.html">הצהרת נגישות</a>
+    </div>
+    <p class="crm-footer-copy">© 2026 Clarvix. עובדות. בהירות. פעולה.</p>
+  </div>
+</footer>
+
+<a class="wa-fab" href="https://wa.me/972534377718?text=%D7%A9%D7%9C%D7%95%D7%9D%20Clarvix%2C%20%D7%90%D7%A9%D7%9E%D7%97%20%D7%9C%D7%94%D7%A6%D7%98%D7%A8%D7%A3%20%D7%9C-Clarvix%20Business%20CRM%20(%E2%82%AA110%20%D7%9C%D7%97%D7%95%D7%93%D7%A9)." target="_blank" rel="noopener noreferrer" aria-label="שוחחו עם Clarvix בוואטסאפ">
+  <span class="wa-pulse" aria-hidden="true"></span>
+  <svg viewBox="0 0 32 32" fill="currentColor" aria-hidden="true">
+    <path d="M16.01 3.2C8.94 3.2 3.2 8.94 3.2 16.01c0 2.26.59 4.46 1.71 6.41L3.1 28.9l6.65-1.74a12.76 12.76 0 0 0 6.26 1.62h.01c7.07 0 12.81-5.74 12.81-12.81 0-3.42-1.33-6.64-3.75-9.06A12.72 12.72 0 0 0 16.01 3.2zm0 23.43h-.01a10.6 10.6 0 0 1-5.41-1.48l-.39-.23-3.95 1.04 1.05-3.85-.25-.4a10.59 10.59 0 0 1-1.63-5.7c0-5.86 4.77-10.63 10.64-10.63 2.84 0 5.51 1.11 7.52 3.12a10.56 10.56 0 0 1 3.11 7.52c0 5.86-4.77 10.61-10.68 10.61zm5.83-7.95c-.32-.16-1.89-.93-2.18-1.04-.29-.11-.5-.16-.72.16-.21.32-.82 1.04-1.01 1.25-.19.21-.37.24-.69.08-.32-.16-1.35-.5-2.57-1.59-.95-.85-1.59-1.9-1.78-2.22-.19-.32-.02-.49.14-.65.14-.14.32-.37.48-.56.16-.19.21-.32.32-.53.11-.21.05-.4-.03-.56-.08-.16-.72-1.73-.98-2.37-.26-.62-.52-.54-.72-.55h-.61c-.21 0-.56.08-.85.4-.29.32-1.12 1.09-1.12 2.66s1.15 3.09 1.31 3.3c.16.21 2.26 3.45 5.47 4.84.76.33 1.36.53 1.82.68.77.24 1.47.21 2.02.13.62-.09 1.89-.77 2.16-1.52.27-.75.27-1.39.19-1.52-.08-.13-.29-.21-.61-.37z"/>
+  </svg>
+</a>
+
+<script defer src="/ga4.js"></script>
+<script defer src="/demos/crm/app.js?v=2"></script>
+<script defer src="/demos/crm/crm-lead.js?v=1"></script>
+<script defer src="/accessibility-widget.js?v=is5568-css1"></script>
+</body>
+</html>

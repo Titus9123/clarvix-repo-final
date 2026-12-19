@@ -55,6 +55,7 @@ function langCookieHeader(lang) {
 
 function targetPathFor(baseRoute, lang) {
   if (baseRoute === "/") return lang === "he" ? "/" : "/" + lang;
+  if (baseRoute === "/demos/crm") return lang === "he" ? "/demos/crm/" : "/demos/crm/" + lang;
   return lang === "he" ? baseRoute : "/" + lang + baseRoute;
 }
 
@@ -63,6 +64,11 @@ function assetPathFor(baseRoute, lang) {
     if (lang === "en") return "/en.html";
     if (lang === "es") return "/es.html";
     return "/index.html";
+  }
+  if (baseRoute === "/demos/crm") {
+    if (lang === "en") return "/demos/crm/en.html";
+    if (lang === "es") return "/demos/crm/es.html";
+    return "/demos/crm/index.html";
   }
   if (lang === "en") return "/en" + baseRoute + ".html";
   if (lang === "es") return "/es" + baseRoute + ".html";
@@ -74,6 +80,7 @@ function baseRouteOf(pathname) {
   if (p === "/" || p === "/index.html" || p === "/he" || p === "/he.html") return "/";
   if (p === "/one" || p === "/one.html") return "/one";
   if (p === "/reviews" || p === "/reviews.html") return "/reviews";
+  if (p === "/demos/crm" || p === "/demos/crm/index.html") return "/demos/crm";
   return null;
 }
 
@@ -110,8 +117,8 @@ export async function onRequest(context) {
     }
   }
 
-  if (cleanPath === "/he" || cleanPath === "/he/one" || cleanPath === "/he/reviews") {
-    const dest = cleanPath === "/he" ? "/" : cleanPath.slice(3);
+  if (cleanPath === "/he" || cleanPath === "/he/one" || cleanPath === "/he/reviews" || cleanPath === "/demos/crm/he" || cleanPath === "/demos/crm/he.html") {
+    const dest = cleanPath === "/he" ? "/" : (cleanPath.startsWith("/demos/crm/") ? "/demos/crm/" : cleanPath.slice(3));
     return new Response(null, {
       status: 302,
       headers: {
@@ -128,7 +135,8 @@ export async function onRequest(context) {
     const base = baseRouteOf(path)
       || (cleanPath === "/en" || cleanPath === "/es" ? "/" : null)
       || (cleanPath === "/en/one" || cleanPath === "/es/one" ? "/one" : null)
-      || (cleanPath === "/en/reviews" || cleanPath === "/es/reviews" ? "/reviews" : null);
+      || (cleanPath === "/en/reviews" || cleanPath === "/es/reviews" ? "/reviews" : null)
+      || (cleanPath === "/demos/crm/en" || cleanPath === "/demos/crm/en.html" || cleanPath === "/demos/crm/es" || cleanPath === "/demos/crm/es.html" ? "/demos/crm" : null);
     if (base) {
       const assetUrl = new URL(assetPathFor(base, qLang), url.origin);
       const assetResp = await env.ASSETS.fetch(new Request(assetUrl.toString(), {
@@ -144,13 +152,13 @@ export async function onRequest(context) {
     }
   }
 
-  if (cleanPath === "/en" || cleanPath === "/en.html" || cleanPath.startsWith("/en/")) {
+  if (cleanPath === "/en" || cleanPath === "/en.html" || cleanPath.startsWith("/en/") || cleanPath === "/demos/crm/en" || cleanPath === "/demos/crm/en.html") {
     const resp = await next();
     const out = new Response(resp.body, resp);
     out.headers.append("Set-Cookie", langCookieHeader("en"));
     return out;
   }
-  if (cleanPath === "/es" || cleanPath === "/es.html" || cleanPath.startsWith("/es/")) {
+  if (cleanPath === "/es" || cleanPath === "/es.html" || cleanPath.startsWith("/es/") || cleanPath === "/demos/crm/es" || cleanPath === "/demos/crm/es.html") {
     const resp = await next();
     const out = new Response(resp.body, resp);
     out.headers.append("Set-Cookie", langCookieHeader("es"));
