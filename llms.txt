@@ -1,6 +1,6 @@
 # Clarvix
 
-> Clarvix is a Hebrew-first showroom of digital products for Israeli businesses. It sells Clarvix One (white-label WhatsApp platform for any business), review replies, CRM, document extraction, lead qualification, revenue-leak diagnostics, and read-only account onboarding. Interactive demos run in the browser. Clarvix One prices are final and do not include VAT (עוסק פטור · ללא מע״מ).
+> Clarvix is a Hebrew-first showroom of digital products for Israeli businesses. It sells Clarvix One (white-label WhatsApp platform for any business), review replies, CRM, revenue-leak diagnostics, and read-only account onboarding. Interactive demos run in the browser. Clarvix One prices are final and do not include VAT (עוסק פטור · ללא מע״מ).
 
 ## Products
 
@@ -14,17 +14,18 @@
    - Demo (no sign-up): https://reviews.clarvix.net/demo
    - Try it free (sign-up): https://reviews.clarvix.net/signup
    - Log in: https://reviews.clarvix.net/login
-3. Business CRM — visual kanban and lead management.
-   - Demo: https://clarvix.net/demos/crm/
-4. Document Processor — invoice and document extraction, including local file upload, in the browser.
-   - Demo: https://clarvix.net/demos/documents/
-5. Clarvix AdWatch — revenue leak scan, tracking and ads diagnostics, and an executive brief for Israeli SMBs.
+3. Business CRM — visual kanban, lead management, tasks, WhatsApp quick-chat and CSV export ($29/month USD or ₪110/month ILS, 7-day free trial).
+   - Product page & preview: https://clarvix.net/demos/crm/
+   - Try it free (sign-up): https://crm.clarvix.net/signup
+   - Log in: https://crm.clarvix.net/login
+   - Product (live app): https://crm.clarvix.net/
+4. Clarvix AdWatch — revenue leak scan, tracking and ads diagnostics, and an executive brief for Israeli SMBs.
    - Product page: https://clarvix.net/adtech-ai
    - Public scan: https://clarvix.net/revenue-leak-scan-israel/
-6. Clarvix Connect — read-only onboarding for GA4, Google Ads, WhatsApp, Calendar, Pipedrive and Shopify.
+5. Clarvix Connect — read-only onboarding for GA4, Google Ads, WhatsApp, Calendar, Pipedrive and Shopify.
    - Demo: https://clarvix.net/demos/connect/
    - Product: https://connect.clarvix.net/
-7. Free Utility Lab — 90+ free browser utilities.
+6. Free Utility Lab — 90+ free browser utilities.
    - https://freeutilitylab.com/
 
 ## Israel and pricing

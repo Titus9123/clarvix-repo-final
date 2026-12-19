@@ -94,6 +94,11 @@ export async function onRequest(context) {
   const path = url.pathname;
   const cleanPath = path.replace(/\/+$/, "") || "/";
 
+  // Document Processor was removed from the catalog; old links redirect to catalog home.
+  if (cleanPath === "/demos/documents" || path.startsWith("/demos/documents/")) {
+    return Response.redirect(new URL("/" + url.search, url.origin).toString(), 301);
+  }
+
   // Lead Bot was removed from the catalog; old links land on Clarvix One.
   if (cleanPath === "/demos/lead-bot" || path.startsWith("/demos/lead-bot/")) {
     return Response.redirect(new URL("/one" + url.search, url.origin).toString(), 301);

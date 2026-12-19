@@ -6,8 +6,8 @@
     en: 'Clarvix product catalog | quoting, reception and CRM for Israeli businesses'
   };
   var descriptions = {
-    he: 'קטלוג מוצרי Clarvix לעסקים בישראל: Clarvix One, ReviewReply, CRM, מסמכים, מגדל בקרה ו-Connect. הדגמות חיות בדפדפן.',
-    en: 'Clarvix product catalog for Israeli businesses: Clarvix One, ReviewReply, CRM, documents, Control Tower and Connect. Live demos in the browser.'
+    he: 'קטלוג מוצרי Clarvix לעסקים בישראל: Clarvix One, ReviewReply, CRM, מגדל בקרה ו-Connect. הדגמות חיות בדפדפן.',
+    en: 'Clarvix product catalog for Israeli businesses: Clarvix One, ReviewReply, CRM, Control Tower and Connect. Live demos in the browser.'
   };
 
   function stored() {

@@ -48,3 +48,8 @@
 /demos/lead-bot /one 301
 /demos/lead-bot/ /one 301
 /demos/lead-bot/* /one 301
+
+# Document Processor was removed from the catalog.
+/demos/documents / 301
+/demos/documents/ / 301
+/demos/documents/* / 301
