@@ -94,6 +94,11 @@ export async function onRequest(context) {
   const path = url.pathname;
   const cleanPath = path.replace(/\/+$/, "") || "/";
 
+  // Lead Bot was removed from the catalog; old links land on Clarvix One.
+  if (cleanPath === "/demos/lead-bot" || path.startsWith("/demos/lead-bot/")) {
+    return Response.redirect(new URL("/one" + url.search, url.origin).toString(), 301);
+  }
+
   // AdTech AI service pages: free geo-language on /adtech-ai (IL -> he, ES countries -> es, others -> en).
   // Explicit language URLs (/adtech-ai-es, /adtech-ai-he, /adtech-ai-ar) are never redirected.
   {

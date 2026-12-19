@@ -43,3 +43,8 @@
 /adtech-control-tower/ /adtech-ai 301
 /demos/adtech /adtech-ai 301
 /demos/adtech/ /adtech-ai 301
+
+# Lead Bot was removed from the catalog (folded into Clarvix One). Old links land on Clarvix One.
+/demos/lead-bot /one 301
+/demos/lead-bot/ /one 301
+/demos/lead-bot/* /one 301

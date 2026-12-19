@@ -299,6 +299,5 @@
     <changefreq>weekly</changefreq><priority>0.8</priority>
   </url>
   <url><loc>https://clarvix.net/demos/documents/</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
-  <url><loc>https://clarvix.net/demos/lead-bot/</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
   <url><loc>https://clarvix.net/demos/connect/</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
 </urlset>
