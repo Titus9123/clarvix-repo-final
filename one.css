@@ -68,3 +68,23 @@
   .demo-frame { height: clamp(560px, calc(100vh - 24px), 820px); }
   .btn-cta-nav { display: none; }
 }
+
+/* Clarvix One 3-in-1 Modular Configurator */
+.one-mod-section .mod-top{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;margin:14px 0 18px}
+.one-mod-section .mod-crm-pill{display:inline-flex;align-items:center;gap:8px;padding:6px 14px;border-radius:999px;font-weight:700;font-size:.92rem;background:rgba(16,185,129,.15);color:#10b981;border:1px solid rgba(16,185,129,.35)}
+.one-mod-section .mod-cycle{display:inline-flex;border-radius:999px;padding:4px;border:1px solid var(--border,rgba(255,255,255,.14));background:var(--surface,rgba(255,255,255,.03))}
+.one-mod-section .mod-cycle button{border:0;background:transparent;color:inherit;padding:7px 14px;border-radius:999px;font-weight:600;cursor:pointer;font-size:.9rem}
+.one-mod-section .mod-cycle button.on{background:var(--accent,#d4a373);color:#111}
+.one-mod-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px;margin-bottom:18px}
+.one-mod-card{display:flex;flex-direction:column;gap:8px;padding:18px;border-radius:16px;border:1px solid var(--border,rgba(255,255,255,.14));background:var(--surface,rgba(255,255,255,.03));cursor:pointer;transition:border-color .16s,transform .16s,background .16s}
+.one-mod-card.is-on{border-color:var(--accent,#d4a373);background:rgba(212,163,115,.08)}
+.one-mod-card .mod-row{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.one-mod-card h3{margin:0;font-size:1.05rem}
+.one-mod-card p{margin:0;opacity:.84;font-size:.92rem;line-height:1.45}
+.one-mod-card .mod-unit{margin-top:auto;font-weight:700;font-size:1.05rem}
+.one-mod-card input[type=checkbox]{width:20px;height:20px;accent-color:var(--accent,#d4a373);cursor:pointer}
+.one-mod-summary{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:16px;padding:20px;border-radius:18px;border:1px solid var(--border,rgba(255,255,255,.16));background:var(--surface,rgba(255,255,255,.04))}
+.one-mod-summary .mod-sub{font-size:.92rem;opacity:.82;display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.one-mod-summary .mod-disc-pill{display:inline-flex;padding:3px 10px;border-radius:999px;font-size:.82rem;font-weight:700;background:rgba(245,158,11,.18);color:#f59e0b}
+.one-mod-summary .mod-total{font-size:clamp(1.6rem,3vw,2.2rem);font-weight:800;line-height:1.15;margin:4px 0}
+.one-mod-summary .mod-note{font-size:.85rem;opacity:.78}

@@ -83,3 +83,88 @@
     a.addEventListener('click', function () { track('one_language_change', { language: a.getAttribute('hreflang') }); });
   });
 })();
+
+(function initOneModular(){
+  var root = document.getElementById('one-modular-config');
+  if (!root) return;
+  var cur = root.dataset.currency === 'ILS' ? 'ILS' : 'USD';
+  var sym = cur === 'ILS' ? '₪' : '$';
+  var perMo = root.dataset.perMo || '/mo';
+  var perYr = root.dataset.perYr || '/yr';
+  var disc2Label = root.dataset.disc2 || '-15%';
+  var disc3Label = root.dataset.disc3 || '3-in-1';
+  var minMsg = root.dataset.minMsg || 'Keep at least 1 module active';
+  var UNIT = cur === 'ILS'
+    ? {quotes: 89, appointments: 79, missed_calls: 55}
+    : {quotes: 25, appointments: 22, missed_calls: 15};
+  var BUNDLES = cur === 'ILS'
+    ? {'appointments+quotes': 143, 'missed_calls+quotes': 122, 'appointments+missed_calls': 114, 'all3': 149}
+    : {'appointments+quotes': 40, 'missed_calls+quotes': 34, 'appointments+missed_calls': 31, 'all3': 39};
+  var state = {quotes: true, appointments: true, missed_calls: true};
+  var cycle = 'monthly';
+
+  var checks = root.querySelectorAll('input[data-mod]');
+  var cycleBtns = root.querySelectorAll('button[data-cycle]');
+  var elSub = root.querySelector('[data-mod-subtotal]');
+  var elDisc = root.querySelector('[data-mod-disc]');
+  var elTotal = root.querySelector('[data-mod-total]');
+  var elHint = root.querySelector('[data-mod-hint]');
+
+  function render(){
+    var active = Object.keys(state).filter(function(k){ return state[k]; }).sort();
+    var subMo = active.reduce(function(s, k){ return s + UNIT[k]; }, 0);
+    var mo = subMo, discText = '';
+    if (active.length === 2){
+      mo = BUNDLES[active.join('+')] || Math.round(subMo * 0.85);
+      discText = disc2Label;
+    } else if (active.length === 3){
+      mo = BUNDLES.all3;
+      var pct = Math.round((1 - mo / subMo) * 100);
+      discText = disc3Label.replace('{pct}', String(pct));
+    }
+    var mult = cycle === 'annual' ? 10 : 1;
+    var finalAmt = mo * mult;
+    var subAmt = subMo * mult;
+    var suffix = cycle === 'annual' ? perYr : perMo;
+    if (elSub) elSub.innerHTML = discText ? '<s>' + sym + subAmt + suffix + '</s>' : (sym + subAmt + suffix);
+    if (elDisc){
+      elDisc.textContent = discText;
+      elDisc.style.display = discText ? 'inline-flex' : 'none';
+    }
+    if (elTotal) elTotal.textContent = sym + finalAmt + suffix;
+    checks.forEach(function(inp){
+      var k = inp.dataset.mod;
+      inp.checked = !!state[k];
+      var card = inp.closest('.one-mod-card');
+      if (card) card.classList.toggle('is-on', !!state[k]);
+    });
+    cycleBtns.forEach(function(b){
+      b.classList.toggle('on', b.dataset.cycle === cycle);
+    });
+  }
+
+  checks.forEach(function(inp){
+    inp.addEventListener('change', function(){
+      var k = inp.dataset.mod;
+      var next = Object.assign({}, state);
+      next[k] = inp.checked;
+      if (!next.quotes && !next.appointments && !next.missed_calls){
+        inp.checked = true;
+        if (elHint) elHint.textContent = minMsg;
+        return;
+      }
+      if (elHint) elHint.textContent = '';
+      state = next;
+      render();
+    });
+  });
+
+  cycleBtns.forEach(function(b){
+    b.addEventListener('click', function(){
+      cycle = b.dataset.cycle === 'annual' ? 'annual' : 'monthly';
+      render();
+    });
+  });
+
+  render();
+})();
