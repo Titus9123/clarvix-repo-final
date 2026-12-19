@@ -100,7 +100,7 @@ for (const loc of [
   '/demos/connect/',
   '/blog/',
   '/revenue-leak-scan-israel/',
-  '/adtech-control-tower/'
+  '/adtech-ai'
 ]) {
   assert(sitemap.includes('https://clarvix.net' + loc), 'sitemap missing ' + loc);
 }
@@ -144,7 +144,11 @@ const expectedRedirects = {
   '/demos/whatsapp': '/one',
   '/demos/whatsapp/': '/one',
   '/showroom': '/',
-  '/showroom/': '/'
+  '/showroom/': '/',
+  '/adtech-control-tower': '/adtech-ai',
+  '/adtech-control-tower/': '/adtech-ai',
+  '/demos/adtech': '/adtech-ai',
+  '/demos/adtech/': '/adtech-ai'
 };
 assert(redirectLines.length === Object.keys(expectedRedirects).length, 'unexpected _redirects rule count');
 for (const line of redirectLines) {
@@ -209,7 +213,7 @@ const wanted = [
   '/demos/crm/',
   '/demos/documents/',
   '/demos/lead-bot/',
-  '/adtech-control-tower/',
+  '/adtech-ai',
   '/revenue-leak-scan-israel/',
   '/demos/connect/',
   'https://connect.clarvix.net/',
@@ -317,10 +321,8 @@ const preserved = [
   'accessibility.html',
   'accessibility-widget.js',
   'lead-engine.html',
-  'adtech-ai.html',
   'ai-revenue-optimization.html',
-  'revenue-leak-scan-israel/index.html',
-  'adtech-control-tower/index.html'
+  'revenue-leak-scan-israel/index.html'
 ];
 for (const rel of preserved) {
   const head = execSync(`git show HEAD:${rel}`, { cwd: root, stdio: ['ignore', 'pipe', 'pipe'] });
@@ -375,7 +377,7 @@ for (const rel of preserved) {
 
 
 const status = execSync('git status --porcelain', { cwd: root, encoding: 'utf8' }).trim().split('\n').filter(Boolean);
-const allowed = /^(?:[^/]+\.html|[^/]+\/.*\.html|one\.(?:css|js)|clarvix-login\.(?:js|css)|scripts\/(?:add-login-script|make-embeds)\.py|index\.html|sitemap\.xml|llms\.txt|_redirects|_headers|catalog\.css|catalog\.js|ga4\.js|scripts\/verify-catalog\.js|demos\/|CHANGES\.md|privacy-policy\.html|privacy-policy-he\.html|privacy-policy-es\.html)/;
+const allowed = /^(?:[^/]+\.html|[^/]+\/.*\.html|one\.(?:css|js)|clarvix-login\.(?:js|css)|scripts\/(?:add-login-script|make-embeds)\.py|index\.html|sitemap\.xml|llms\.txt|_redirects|_headers|catalog\.css|catalog\.js|ga4\.js|scripts\/verify-catalog\.js|adtech-format\.css|adwatch-lead\.jsdemos\/|CHANGES\.md|privacy-policy\.html|privacy-policy-he\.html|privacy-policy-es\.html)/;
 for (const line of status) {
   const rel = line.replace(/^[ MADRCU?!]{1,2}\s+/, '').replace(/.* -> /, '').trim();
   assert(allowed.test(rel), 'unexpected path in the diff: ' + rel);

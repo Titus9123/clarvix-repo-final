@@ -20,8 +20,8 @@
    - Demo: https://clarvix.net/demos/documents/
 5. Lead Bot — interactive lead qualification, editable questions, live score, and a mini CRM card.
    - Demo: https://clarvix.net/demos/lead-bot/
-6. AdTech Control Tower — revenue leak scan, tracking and ads diagnostics, and an executive brief for Israeli SMBs.
-   - Control tower: https://clarvix.net/adtech-control-tower/
+6. Clarvix AdWatch — revenue leak scan, tracking and ads diagnostics, and an executive brief for Israeli SMBs.
+   - Product page: https://clarvix.net/adtech-ai
    - Public scan: https://clarvix.net/revenue-leak-scan-israel/
 7. Clarvix Connect — read-only onboarding for GA4, Google Ads, WhatsApp, Calendar, Pipedrive and Shopify.
    - Demo: https://clarvix.net/demos/connect/

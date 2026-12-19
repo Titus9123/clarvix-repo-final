@@ -37,3 +37,9 @@
 /demos/whatsapp/ /one 301
 /showroom / 301
 /showroom/ / 301
+
+# Clarvix AdWatch (unified at /adtech-ai; legacy /adtech-control-tower and /demos/adtech redirect here)
+/adtech-control-tower /adtech-ai 301
+/adtech-control-tower/ /adtech-ai 301
+/demos/adtech /adtech-ai 301
+/demos/adtech/ /adtech-ai 301
