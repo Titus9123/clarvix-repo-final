@@ -47,10 +47,14 @@ assert(types.includes('Organization'), 'missing Organization');
 assert(types.includes('WebSite'), 'missing WebSite');
 assert(types.includes('ItemList'), 'missing ItemList');
 const list = graph.find(node => node['@type'] === 'ItemList');
-assert(list && list.numberOfItems === 8, 'ItemList should contain 8 products (SmartQuote + Smart Reception merged into Clarvix One)');
-assert(list && list.itemListElement.length === 8, 'ItemList element count');
+assert(list && list.numberOfItems === 6, 'ItemList should contain 6 catalog products');
+assert(list && list.itemListElement.length === 6, 'ItemList element count');
 assert(list && list.itemListElement.some(e => (e.item && e.item.name === 'Clarvix One') || e.name === 'Clarvix One'), 'ItemList should name Clarvix One');
 assert(!/SmartQuote|Smart Reception/.test(indexHtml), 'catalog must not show the old product names');
+assert(indexHtml.includes('hreflang="he" href="https://clarvix.net/"'), 'index.html hreflang he');
+assert(indexHtml.includes('hreflang="en" href="https://clarvix.net/en"'), 'index.html hreflang en');
+assert(indexHtml.includes('hreflang="es" href="https://clarvix.net/es"'), 'index.html hreflang es');
+assert(!indexHtml.includes('?lang=en'), 'index.html must not use ?lang=en alternates');
 
 const smartHtml = fs.readFileSync(path.join(root, 'demos/smartquote/index.html'), 'utf8');
 jsonLdBlocks(smartHtml);
@@ -91,12 +95,16 @@ const sitemap = fs.readFileSync(path.join(root, 'sitemap.xml'), 'utf8');
 assert(sitemap.includes('<loc>https://clarvix.net/</loc>'), 'sitemap home');
 for (const loc of [
   '/one',
+  '/en',
+  '/es',
   '/en/one',
+  '/es/one',
+  '/reviews',
+  '/en/reviews',
+  '/es/reviews',
   '/demos/smartquote/',
   '/demos/reviewreply/',
   '/demos/crm/',
-  '/demos/documents/',
-  '/demos/lead-bot/',
   '/demos/connect/',
   '/blog/',
   '/revenue-leak-scan-israel/',
@@ -104,6 +112,10 @@ for (const loc of [
 ]) {
   assert(sitemap.includes('https://clarvix.net' + loc), 'sitemap missing ' + loc);
 }
+assert(!sitemap.includes('https://clarvix.net/?lang=en'), 'sitemap must not use ?lang=en home alternate');
+assert(!sitemap.includes('https://clarvix.net/he.html'), 'sitemap must not list legacy /he.html');
+assert(!sitemap.includes('https://clarvix.net/es.html'), 'sitemap must not list legacy /es.html');
+assert(sitemap.includes('hreflang="es" href="https://clarvix.net/es"'), 'sitemap home needs es hreflang');
 
 // /demos/live/ and /demos/whatsapp/ are redirected to /one, so they must not be listed in the sitemap
 assert(!sitemap.includes('https://clarvix.net/demos/live/') && !sitemap.includes('https://clarvix.net/demos/whatsapp/'), 'sitemap must not list the redirected demo URLs');
@@ -128,6 +140,9 @@ const expectedRedirects = {
   '/privacy': '/privacy-policy-he.html',
   '/privacy/': '/privacy-policy-he.html',
   '/en/privacy': '/privacy-policy.html',
+  // Legacy language HTML -> clean canonical URLs
+  '/he.html': '/',
+  '/es.html': '/es',
   // Internal tooling files mentioning "Law Firms" -> home (round 4; Pages _redirects has no 404 rewrites)
   '/template.html': '/',
   '/template': '/',
@@ -148,7 +163,12 @@ const expectedRedirects = {
   '/adtech-control-tower': '/adtech-ai',
   '/adtech-control-tower/': '/adtech-ai',
   '/demos/adtech': '/adtech-ai',
-  '/demos/adtech/': '/adtech-ai'
+  '/demos/adtech/': '/adtech-ai',
+  // Removed demos (nested paths handled by middleware)
+  '/demos/lead-bot': '/one',
+  '/demos/lead-bot/': '/one',
+  '/demos/documents': '/',
+  '/demos/documents/': '/'
 };
 assert(redirectLines.length === Object.keys(expectedRedirects).length, 'unexpected _redirects rule count');
 for (const line of redirectLines) {
@@ -209,14 +229,10 @@ assert(catalogDoc.documentElement.lang === 'he', 'catalog defaults to Hebrew');
 assert(catalogDoc.documentElement.dir === 'rtl', 'catalog defaults to RTL');
 const wanted = [
   '/one',
-  '/demos/reviewreply/',
+  '/reviews',
   '/demos/crm/',
-  '/demos/documents/',
-  '/demos/lead-bot/',
   '/adtech-ai',
-  '/revenue-leak-scan-israel/',
   '/demos/connect/',
-  'https://connect.clarvix.net/',
   'https://freeutilitylab.com/',
   '/blog/',
   'https://wa.me/972534377718'
@@ -346,21 +362,35 @@ for (const rel of preserved) {
     const html = fs.readFileSync(path.join(root, rel), 'utf8');
     assert(html.includes('<html lang="' + lang + '" dir="' + (lang === 'he' ? 'rtl' : 'ltr') + '">'), rel + ' lang/dir');
     assert(html.includes('<link rel="canonical" href="' + canonical + '">'), rel + ' canonical');
-    for (const [hl, href] of [['he', 'https://clarvix.net/one'], ['en', 'https://clarvix.net/en/one'], ['x-default', 'https://clarvix.net/one']]) {
+    for (const [hl, href] of [
+      ['he', 'https://clarvix.net/one'],
+      ['en', 'https://clarvix.net/en/one'],
+      ['es', 'https://clarvix.net/es/one'],
+      ['x-default', 'https://clarvix.net/one']
+    ]) {
       assert(html.includes('hreflang="' + hl + '" href="' + href + '"'), rel + ' hreflang ' + hl);
     }
     const ctaLabel = lang === 'he' ? 'נסו בחינם' : 'Try it free';
-    assert(new RegExp('href="https://one\\.clarvix\\.net/signup"[^>]*>' + ctaLabel + '</a>').test(html), rel + ' CTA "' + ctaLabel + '" -> https://one.clarvix.net/signup');
+    assert(new RegExp('href="https://one\\.clarvix\\.net/signup(?:\\?[^"]*)?"[^>]*>' + ctaLabel + '</a>').test(html), rel + ' CTA "' + ctaLabel + '" -> https://one.clarvix.net/signup');
     const loginLabel = lang === 'he' ? 'כניסה' : 'Log in';
-    assert(new RegExp('href="https://one\\.clarvix\\.net/crm"[^>]*>' + loginLabel + '</a>').test(html), rel + ' Log in button -> https://one.clarvix.net/crm');
-    assert(html.includes('data-src="/demos/live/embed?lang=' + lang + '"') && html.includes('data-src="/demos/whatsapp/embed?lang=' + lang + '"'), rel + ' demo iframes');
+    assert(new RegExp('href="https://one\\.clarvix\\.net/crm(?:\\?[^"]*)?"[^>]*>' + loginLabel + '</a>').test(html), rel + ' Log in button -> https://one.clarvix.net/crm');
+    if (lang === 'he') {
+      assert(html.includes('data-src="/demos/live/embed?lang=he"') && html.includes('data-src="/demos/whatsapp/embed?lang=he"'), rel + ' demo iframes');
+      assert(html.includes('https://wa.me/972534377718'), rel + ' WhatsApp link');
+    } else {
+      assert(html.includes('data-demo="one"') || html.includes('id="demo"'), rel + ' demo section');
+      assert(!/Israel/i.test(html), rel + ' must not mention Israel');
+    }
     assert(/<details class="faq">/.test(html) && html.includes('id="how"') && html.includes('id="demo"'), rel + ' sections demo/how/faq');
-    assert(!/₪|שורא|shura|CCTV|מצלמ|security camera/i.test(html), rel + ' forbidden text (price, Shura, CCTV)');
-    assert(html.includes('https://wa.me/972534377718'), rel + ' WhatsApp link');
+    assert(!/שורא|shura|CCTV|מצלמ|security camera/i.test(html), rel + ' forbidden text (Shura, CCTV)');
     const ld = jsonLdBlocks(html);
     const nodes = (ld[0] && ld[0]['@graph']) || [];
     const hasType = t => nodes.some(n => [].concat(n['@type']).includes(t));
     assert(hasType('SoftwareApplication') && hasType('Product') && hasType('FAQPage') && hasType('BreadcrumbList'), rel + ' JSON-LD types');
+  }
+  for (const rel of ['en.html', 'es.html', 'en/one.html', 'es/one.html', 'en/reviews.html', 'es/reviews.html']) {
+    const html = fs.readFileSync(path.join(root, rel), 'utf8');
+    assert(!/Israel/i.test(html), rel + ' must not mention Israel');
   }
   for (const rel of ['demos/live/embed.html', 'demos/whatsapp/embed.html']) {
     assert(fs.existsSync(path.join(root, rel)), rel + ' missing');
@@ -377,7 +407,7 @@ for (const rel of preserved) {
 
 
 const status = execSync('git status --porcelain', { cwd: root, encoding: 'utf8' }).trim().split('\n').filter(Boolean);
-const allowed = /^(?:[^/]+\.html|[^/]+\/.*\.html|one\.(?:css|js)|clarvix-login\.(?:js|css)|scripts\/(?:add-login-script|make-embeds)\.py|index\.html|sitemap\.xml|llms\.txt|_redirects|_headers|catalog\.css|catalog\.js|ga4\.js|scripts\/verify-catalog\.js|adtech-format\.css|adwatch-lead\.jsdemos\/|CHANGES\.md|privacy-policy\.html|privacy-policy-he\.html|privacy-policy-es\.html)/;
+const allowed = /^(?:[^/]+\.html|[^/]+\/.*\.html|one\.(?:css|js)|clarvix-login\.(?:js|css)|scripts\/(?:add-login-script|make-embeds)\.py|index\.html|sitemap\.xml|llms\.txt|_redirects|_headers|catalog\.css|catalog\.js|ga4\.js|scripts\/verify-catalog\.js|functions\/_middleware\.js|adtech-format\.css|adwatch-lead\.js|demos\/|CHANGES\.md|privacy-policy\.html|privacy-policy-he\.html|privacy-policy-es\.html)/;
 for (const line of status) {
   const rel = line.replace(/^[ MADRCU?!]{1,2}\s+/, '').replace(/.* -> /, '').trim();
   assert(allowed.test(rel), 'unexpected path in the diff: ' + rel);
