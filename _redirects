@@ -17,6 +17,10 @@
 /privacy/ /privacy-policy-he.html 301
 /en/privacy /privacy-policy.html 301
 
+# Legacy language HTML files -> clean canonical language URLs
+/he.html / 301
+/es.html /es 301
+
 # Internal template/translation tooling files that mention "Law Firms" (not used by any published page or script).
 # Cloudflare Pages does not support 404 rewrites in _redirects, so they redirect (301) to the home page.
 /template.html / 301
@@ -45,11 +49,11 @@
 /demos/adtech/ /adtech-ai 301
 
 # Lead Bot was removed from the catalog (folded into Clarvix One). Old links land on Clarvix One.
+# Nested paths under /demos/lead-bot/ are handled by functions/_middleware.js (301 -> /one).
 /demos/lead-bot /one 301
 /demos/lead-bot/ /one 301
-/demos/lead-bot/* /one 301
 
 # Document Processor was removed from the catalog.
+# Nested paths under /demos/documents/ are handled by functions/_middleware.js (301 -> /).
 /demos/documents / 301
 /demos/documents/ / 301
-/demos/documents/* / 301
