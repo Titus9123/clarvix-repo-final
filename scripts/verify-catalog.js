@@ -380,6 +380,8 @@ for (const rel of preserved) {
     } else {
       assert(html.includes('data-demo="one"') || html.includes('id="demo"'), rel + ' demo section');
       assert(!/Israel/i.test(html), rel + ' must not mention Israel');
+      assert(/SMS/.test(html) && /MMS/.test(html) && /missed-call text-back/i.test(html), rel + ' US SMS/MMS and missed-call text-back positioning');
+      assert(!/[\u0590-\u05FF]/.test(html), rel + ' must not contain Hebrew');
     }
     assert(/<details class="faq">/.test(html) && html.includes('id="how"') && html.includes('id="demo"'), rel + ' sections demo/how/faq');
     assert(!/שורא|shura|CCTV|מצלמ|security camera/i.test(html), rel + ' forbidden text (Shura, CCTV)');
@@ -388,9 +390,15 @@ for (const rel of preserved) {
     const hasType = t => nodes.some(n => [].concat(n['@type']).includes(t));
     assert(hasType('SoftwareApplication') && hasType('Product') && hasType('FAQPage') && hasType('BreadcrumbList'), rel + ' JSON-LD types');
   }
-  for (const rel of ['en.html', 'es.html', 'en/one.html', 'es/one.html', 'en/reviews.html', 'es/reviews.html']) {
+  for (const rel of ['en.html', 'en/index.html', 'es.html', 'en/one.html', 'es/one.html', 'en/reviews.html', 'es/reviews.html']) {
     const html = fs.readFileSync(path.join(root, rel), 'utf8');
     assert(!/Israel/i.test(html), rel + ' must not mention Israel');
+    assert(!/[\u0590-\u05FF]/.test(html), rel + ' must not contain Hebrew');
+  }
+  for (const rel of ['en.html', 'en/index.html']) {
+    const html = fs.readFileSync(path.join(root, rel), 'utf8');
+    assert(/SMS/.test(html) && /MMS/.test(html) && /missed-call text-back/i.test(html), rel + ' US SMS/MMS catalog positioning');
+    assert(html.includes('Starter $39/month · Pro $79/month (USD)'), rel + ' keep existing EN catalog prices');
   }
   for (const rel of ['demos/live/embed.html', 'demos/whatsapp/embed.html']) {
     assert(fs.existsSync(path.join(root, rel)), rel + ' missing');
@@ -407,7 +415,7 @@ for (const rel of preserved) {
 
 
 const status = execSync('git status --porcelain', { cwd: root, encoding: 'utf8' }).trim().split('\n').filter(Boolean);
-const allowed = /^(?:[^/]+\.html|[^/]+\/.*\.html|one\.(?:css|js)|clarvix-login\.(?:js|css)|scripts\/(?:add-login-script|make-embeds)\.py|index\.html|sitemap\.xml|llms\.txt|_redirects|_headers|catalog\.css|catalog\.js|ga4\.js|scripts\/verify-catalog\.js|functions\/_middleware\.js|adtech-format\.css|adwatch-lead\.js|demos\/|CHANGES\.md|privacy-policy\.html|privacy-policy-he\.html|privacy-policy-es\.html)/;
+const allowed = /^(?:[^/]+\.html|[^/]+\/.*\.html|one\.(?:css|js)|clarvix-demo\.(?:js|css)|clarvix-login\.(?:js|css)|scripts\/(?:add-login-script|make-embeds)\.py|index\.html|sitemap\.xml|llms\.txt|_redirects|_headers|catalog\.css|catalog\.js|ga4\.js|scripts\/verify-catalog\.js|functions\/_middleware\.js|adtech-format\.css|adwatch-lead\.js|demos\/|CHANGES\.md|privacy-policy\.html|privacy-policy-he\.html|privacy-policy-es\.html)/;
 for (const line of status) {
   const rel = line.replace(/^[ MADRCU?!]{1,2}\s+/, '').replace(/.* -> /, '').trim();
   assert(allowed.test(rel), 'unexpected path in the diff: ' + rel);
