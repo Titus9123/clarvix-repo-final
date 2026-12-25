@@ -1,5 +1,5 @@
 /* Clarvix interactive demos (client-side, no sign-up, nothing is sent anywhere).
-   <div class="clv-demo" data-demo="one"></div>     -> WhatsApp-style quote chat: type a message or send a photo.
+   <div class="clv-demo" data-demo="one"></div>     -> quote chat: type a message or send a photo (EN copy is SMS/MMS).
    <div class="clv-demo" data-demo="reviews"></div> -> write a review (or pick a sample) and get an automatic reply. */
 (function () {
   'use strict';
@@ -19,16 +19,16 @@
         fallback: 'תודה על ההודעה! כדי לתת הצעת מחיר מדויקת, שלחו תמונה 📷 או כתבו מה צריך לנקות (למשל: ספה פינתית עם כתמים).',
         items: { corner: 'ספה פינתית', two: 'ספה דו-מושבית', three: 'ספה תלת-מושבית', mattress: 'מזרן זוגי', carpet: 'שטיח (3 מ״ר)', chair: 'כורסה' },
         cur: '₪', prices: { corner: 520, two: 280, three: 360, mattress: 300, carpet: 180, chair: 150 }, stain: 60, yes: ['כן', 'יש'], opts: ['בד', 'מיקרופייבר', 'עור'], stainsOpts: ['כן, יש כתמים', 'לא, אין כתמים'] },
-      en: { title: 'Try it yourself: sample WhatsApp chat', hint: 'Type a message or send a photo to try', ph: 'Type a message as the customer…', send: 'Send', photo: 'Send a photo', sample: '📷 Send a sample photo', biz: 'Your business', online: 'online · automatic reply', you: 'customer',
+      en: { title: 'Try it yourself: sample SMS / MMS chat', hint: 'Type a text or send a photo — same as iPhone Messages or Android', ph: 'Text as the customer…', send: 'Send', photo: 'Send a photo', sample: '📷 Send a sample photo', biz: 'Your business', online: 'SMS · automatic reply', you: 'customer',
         chips: ['How much to clean a 3-seat sofa?', 'Do you have an appointment tomorrow?', 'What are your opening hours?'],
-        hello: 'Hi! 👋 I am the automatic reply assistant of this business. Tell me what you need or send a photo of your sofa, and I will send you a quote.',
+        hello: 'Hi! 👋 This is the automatic text assistant for this business. Tell me what you need or send a photo of your sofa, and I will text you a quote.',
         photoCap: 'Hi, can I get a quote to clean this sofa?', photoGot: 'Got the photo 👍 It looks like a fabric corner sofa. What fabric is it, and are there any heavy stains?',
-        askSize: 'Sure! 📸 Can you send a photo of the sofa? Meanwhile: how many seats does it have?',
+        askSize: 'Sure! 📸 Can you text a photo of the sofa? Meanwhile: how many seats does it have?',
         qFabric: 'Thanks! What is the upholstery made of: fabric, microfiber or leather?', qStains: 'And are there any heavy stains?',
         quote: 'Quote: {item} {price} + stain treatment {stain} = {total} (final price, from the business price list). When suits you?',
         approved: '✅ The owner approves the quote in one tap from the phone',
         appt: 'Sure! There is a free slot tomorrow at 10:00 or 16:30. Which one suits you?', hours: 'We are open Monday to Friday, 8:00 to 19:00. Would you like to book an appointment?',
-        fallback: 'Thanks for your message! To give an exact quote, send a photo 📷 or tell me what needs cleaning (for example: corner sofa with stains).',
+        fallback: 'Thanks for your text! To give an exact quote, send a photo 📷 or tell me what needs cleaning (for example: corner sofa with stains).',
         items: { corner: 'Corner sofa', two: '2-seat sofa', three: '3-seat sofa', mattress: 'Double mattress', carpet: 'Carpet (3 m²)', chair: 'Armchair' },
         cur: '$', prices: { corner: 140, two: 80, three: 100, mattress: 85, carpet: 50, chair: 40 }, stain: 25, yes: ['yes', 'yeah'], opts: ['Fabric', 'Microfiber', 'Leather'], stainsOpts: ['Yes, there are stains', 'No stains'] },
       es: { title: 'Pruébalo tú mismo: chat de WhatsApp de ejemplo', hint: 'Escribe un mensaje o sube una foto para probar', ph: 'Escribe un mensaje como cliente…', send: 'Enviar', photo: 'Enviar una foto', sample: '📷 Enviar una foto de ejemplo', biz: 'Tu negocio', online: 'en línea · respuesta automática', you: 'cliente',
