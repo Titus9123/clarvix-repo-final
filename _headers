@@ -39,3 +39,35 @@
   X-Frame-Options: SAMEORIGIN
   ! Cache-Control
   Cache-Control: no-cache
+
+# Clarvix AdWatch landings (/adtech-ai*): Meta and Google tracking are out of scope. Detach the site-wide CSP and allow only the resources these pages use.
+/adtech-ai
+  ! Content-Security-Policy
+  Content-Security-Policy: default-src 'self'; base-uri 'self'; object-src 'none'; frame-ancestors 'none'; form-action 'self' https://api.clarvix.net; script-src 'self' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self' https://api.clarvix.net https://cloudflareinsights.com; frame-src 'none'; worker-src 'self' blob:; upgrade-insecure-requests
+/adtech-ai.html
+  ! Content-Security-Policy
+  Content-Security-Policy: default-src 'self'; base-uri 'self'; object-src 'none'; frame-ancestors 'none'; form-action 'self' https://api.clarvix.net; script-src 'self' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self' https://api.clarvix.net https://cloudflareinsights.com; frame-src 'none'; worker-src 'self' blob:; upgrade-insecure-requests
+/adtech-ai-en
+  ! Content-Security-Policy
+  Content-Security-Policy: default-src 'self'; base-uri 'self'; object-src 'none'; frame-ancestors 'none'; form-action 'self' https://api.clarvix.net; script-src 'self' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self' https://api.clarvix.net https://cloudflareinsights.com; frame-src 'none'; worker-src 'self' blob:; upgrade-insecure-requests
+/adtech-ai-en.html
+  ! Content-Security-Policy
+  Content-Security-Policy: default-src 'self'; base-uri 'self'; object-src 'none'; frame-ancestors 'none'; form-action 'self' https://api.clarvix.net; script-src 'self' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self' https://api.clarvix.net https://cloudflareinsights.com; frame-src 'none'; worker-src 'self' blob:; upgrade-insecure-requests
+/adtech-ai-es
+  ! Content-Security-Policy
+  Content-Security-Policy: default-src 'self'; base-uri 'self'; object-src 'none'; frame-ancestors 'none'; form-action 'self' https://api.clarvix.net; script-src 'self' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self' https://api.clarvix.net https://cloudflareinsights.com; frame-src 'none'; worker-src 'self' blob:; upgrade-insecure-requests
+/adtech-ai-es.html
+  ! Content-Security-Policy
+  Content-Security-Policy: default-src 'self'; base-uri 'self'; object-src 'none'; frame-ancestors 'none'; form-action 'self' https://api.clarvix.net; script-src 'self' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self' https://api.clarvix.net https://cloudflareinsights.com; frame-src 'none'; worker-src 'self' blob:; upgrade-insecure-requests
+/adtech-ai-he
+  ! Content-Security-Policy
+  Content-Security-Policy: default-src 'self'; base-uri 'self'; object-src 'none'; frame-ancestors 'none'; form-action 'self' https://api.clarvix.net; script-src 'self' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self' https://api.clarvix.net https://cloudflareinsights.com; frame-src 'none'; worker-src 'self' blob:; upgrade-insecure-requests
+/adtech-ai-he.html
+  ! Content-Security-Policy
+  Content-Security-Policy: default-src 'self'; base-uri 'self'; object-src 'none'; frame-ancestors 'none'; form-action 'self' https://api.clarvix.net; script-src 'self' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self' https://api.clarvix.net https://cloudflareinsights.com; frame-src 'none'; worker-src 'self' blob:; upgrade-insecure-requests
+/adtech-ai-ar
+  ! Content-Security-Policy
+  Content-Security-Policy: default-src 'self'; base-uri 'self'; object-src 'none'; frame-ancestors 'none'; form-action 'self' https://api.clarvix.net; script-src 'self' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self' https://api.clarvix.net https://cloudflareinsights.com; frame-src 'none'; worker-src 'self' blob:; upgrade-insecure-requests
+/adtech-ai-ar.html
+  ! Content-Security-Policy
+  Content-Security-Policy: default-src 'self'; base-uri 'self'; object-src 'none'; frame-ancestors 'none'; form-action 'self' https://api.clarvix.net; script-src 'self' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self' https://api.clarvix.net https://cloudflareinsights.com; frame-src 'none'; worker-src 'self' blob:; upgrade-insecure-requests

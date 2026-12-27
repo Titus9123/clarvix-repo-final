@@ -54,3 +54,11 @@ The public intake accepts only public website information, contact details, plan
 4. Review the report before delivery; do not treat automated findings as final without human review.
 5. Record delivery, cancellation, refund, or correction decisions in the operator system.
 6. Check health/readiness and scheduler status after deployment or recovery.
+
+## Production readiness update (GB-82)
+
+- Checkout: paid intake creates a real iCount sale through `paypage/generate_sale` using the existing Clarvix iCount API token and the AdWatch paypages (USD 43/48/52, ILS 57/62/67). Prices: Verify Lite 149 USD / 550 ILS, Monitor 129 USD / 450 ILS per month, Control Tower 349 USD / 1250 ILS per month.
+- Confirmation: iCount does not HMAC-sign IPNs. Each generated sale registers an `ipn_url` containing the payment id and a per-payment random secret; only its SHA-256 hash is stored. The IPN validates that secret, amount, currency (when present), provider reference uniqueness and replay. The optional HMAC webhook remains available and fails closed without `ADTECH_ICOUNT_WEBHOOK_SECRET`. Browser return URLs never mark a payment paid.
+- Recurrence: `adtech_subscriptions` stores start, current period and next renewal. Monitor and Control Tower renew monthly by a new payment link (no automatic card charging). Expired, cancelled and past_due subscriptions are not executed. Every attempt is logged in `adtech_schedule_attempts`; renewals in `adtech_subscription_events`.
+- Delivery: Spacemail SMTP from contact@clarvix.net. Events are `queued`, `accepted`, `delivered`, `failed`, `bounced`, `retryable`, `dead_letter`, `skipped`. SMTP acceptance is `accepted`, never `delivered`. Until external delivery is explicitly enabled, only controlled recipients are emailed.
+- Google OAuth (GA4, Search Console, GTM) stores tokens encrypted and fails closed until Google client credentials are configured. Meta is out of scope and rejected.

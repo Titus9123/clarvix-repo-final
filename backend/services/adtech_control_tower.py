@@ -15,6 +15,7 @@ from backend.db.database import get_connection
 from backend.db.repositories import ReportRepository, ServiceRequestRepository, WorkflowRunRepository, now_iso
 from backend.schemas.common import ReportCreate, RequestStatus, RunStatus, ServiceType, WorkflowRunCreate
 from backend.tools.adtech_scan import PublicAdTechScanner
+from backend.services.adtech_delivery import deliver_report
 
 ALLOWED_PROVIDERS = {"ga4", "search_console", "gtm", "meta_ads"}
 READ_ONLY_PERMISSIONS = {"ga4": "analytics.readonly", "search_console": "webmasters.readonly", "gtm": "tagmanager.readonly", "meta_ads": "ads_read"}
@@ -44,7 +45,7 @@ class AdTechControlTowerService:
 
     @staticmethod
     def _markdown(results: list[dict], history: list[dict] | None = None) -> str:
-        lines = ["# Clarvix AdWatch — AdTech Control Tower", "", "Public-only diagnostic output. Findings remain suspected until read-only verification and human review.", ""]
+        lines = ["# Clarvix AdWatch — AdTech Control Tower", "", "Automatically generated diagnostic output. Connected provider data is read-only; public findings are clearly marked when verification is unavailable.", ""]
         for item in results:
             lines += [f"## {item['url']}", f"Pages scanned: {item['pages_scanned']}" + (" (partial)" if item.get("partial") else ""), "", "### Findings"]
             lines += [f"- **{f['severity'].upper()} — {f['title']}**: {f['evidence']} Fix: {f['recommendation']}" for f in item["findings"]] or ["- No public findings."]
@@ -56,23 +57,27 @@ class AdTechControlTowerService:
     def execute_for_request(self, request_id: UUID):
         request = self._request(request_id)
         run = self.run_repo.create(WorkflowRunCreate(request_id=request.id, run_input={"input_payload": request.input_payload}))
-        self.request_repo.update_status(request_id, RequestStatus.IN_REVIEW)
+        # AdWatch is a productized automation service.  Human review is an
+        # optional operator feature, never a prerequisite for delivery.
+        self.request_repo.update_status(request_id, RequestStatus.READY_TO_RUN)
         try:
             results = [self.scanner.scan(site) for site in self._sites(request)]
             history = self.history(request_id, 5)
-            report = {"schema_version": "adtower.v1", "review_status": "pending_human_review", "read_only": True, "partial": any(x.get("partial") for x in results), "sites": results, "history": history}
-            output = {"report_json": report, "report_markdown": self._markdown(results, history), "approval_required": True, "oauth_providers": sorted(ALLOWED_PROVIDERS)}
-            updated = self.run_repo.update(run.id, RunStatus.NEEDS_REVIEW, output, None)
+            report = {"schema_version": "adtower.v1", "review_status": "automatically_generated", "read_only": True, "partial": any(x.get("partial") for x in results), "sites": results, "history": history}
+            output = {"report_json": report, "report_markdown": self._markdown(results, history), "approval_required": False, "delivery": "automatic", "oauth_providers": sorted(ALLOWED_PROVIDERS)}
             if self.report_repo:
                 self.report_repo.create(ReportCreate(request_id=request.id, run_id=run.id, service_type=ServiceType.ADTECH_CONTROL_TOWER, report_json=report, report_markdown=output["report_markdown"]))
-            self._create_review_items(request_id, run.id, results)
+            pass  # alerts are diffed against the previous snapshot by the scheduler (adtech_alerts.evaluate)
+            output["delivery_result"] = deliver_report(request_id)
+            updated = self.run_repo.update(run.id, RunStatus.APPROVED, output, None)
+            self.request_repo.update_status(request_id, RequestStatus.COMPLETED)
             return updated
         except Exception as exc:
             self.run_repo.update(run.id, RunStatus.FAILED, {"phase": "public_scan"}, "public_scan_failed")
             self.request_repo.update_status(request_id, RequestStatus.FAILED)
             raise exc
 
-    def _create_review_items(self, request_id: UUID, run_id: UUID, results: list[dict]) -> None:
+    def _create_review_items(self, request_id: UUID, run_id: UUID, results: list[dict], create_review_items: bool = True) -> None:
         conn = get_connection(); now = now_iso()
         for site in results:
             for finding in site.get("findings", []):
@@ -81,9 +86,10 @@ class AdTechControlTowerService:
                 code = finding.get("code") or re.sub(r"[^a-z0-9]+", "_", finding.get("title", "finding").lower()).strip("_") or "finding"
                 alert_key = f"{site['url']}::{code}"
                 alert_id = str(uuid4())
-                conn.execute("INSERT OR IGNORE INTO adtech_alerts VALUES (?, ?, ?, ?, ?, ?, ?, 'open', NULL, NULL, ?, NULL)", (alert_id, str(request_id), str(run_id), alert_key, finding["severity"], finding["title"], _safe_text(finding["evidence"]), now))
+                conn.execute("INSERT OR IGNORE INTO adtech_alerts (id, request_id, monitor_run_id, alert_key, severity, title, evidence, status, assigned_to, resolution_note, created_at, resolved_at, generated_at, last_seen_at) VALUES (?, ?, ?, ?, ?, ?, ?, 'open', NULL, NULL, ?, NULL, ?, ?)", (alert_id, str(request_id), str(run_id), alert_key, finding["severity"], finding["title"], _safe_text(finding["evidence"]), now, now, now))
                 row = conn.execute("SELECT id FROM adtech_alerts WHERE request_id=? AND alert_key=?", (str(request_id), alert_key)).fetchone()
-                conn.execute("INSERT INTO adtech_review_items VALUES (?, ?, ?, ?, 'pending', NULL, NULL, ?, ?)", (str(uuid4()), str(request_id), str(run_id), row[0], now, now))
+                if create_review_items:
+                    conn.execute("INSERT INTO adtech_review_items VALUES (?, ?, ?, ?, 'pending', NULL, NULL, ?, ?)", (str(uuid4()), str(request_id), str(run_id), row[0], now, now))
         conn.commit(); conn.close()
 
     def register_connection(self, request_id: UUID, provider: str, external_account_ref: str, secret_ref: str, verification: dict | None = None) -> dict:
@@ -103,12 +109,15 @@ class AdTechControlTowerService:
 
     def monitor_now(self, request_id: UUID, cadence: str = "weekly") -> dict:
         if cadence not in CADENCES: raise AppError("invalid_cadence", "Cadence must be daily, weekly, or monthly", 422)
+        from backend.services.adtech_alerts import evaluate, previous_snapshot
+        previous = previous_snapshot(str(request_id))
         run = self.execute_for_request(request_id); result = run.run_output["report_json"]
+        evaluate(str(request_id), str(run.id), result, previous)
         monitor_id = str(uuid4()); conn = get_connection()
         conn.execute("INSERT INTO adtech_monitor_runs VALUES (?, ?, ?, ?, ?, ?)", (monitor_id, str(request_id), str(run.id), cadence, json.dumps(result), now_iso()))
         conn.commit(); conn.close()
         alerts = self.list_alerts(request_id)
-        return {"id": monitor_id, "request_id": str(request_id), "run_id": str(run.id), "cadence": cadence, "status": "needs_review", "alerts": len([a for a in alerts if a["status"] == "open"]), "deduplicated": True}
+        return {"id": monitor_id, "request_id": str(request_id), "run_id": str(run.id), "cadence": cadence, "status": "completed", "alerts": len([a for a in alerts if a["status"] == "open"]), "deduplicated": True, "delivery": "automatic"}
 
     def history(self, request_id: UUID, limit: int = 12) -> list[dict]:
         self._request(request_id); conn = get_connection(); rows = conn.execute("SELECT created_at, result_json, cadence FROM adtech_monitor_runs WHERE request_id=? ORDER BY created_at DESC LIMIT ?", (str(request_id), limit)).fetchall(); conn.close()

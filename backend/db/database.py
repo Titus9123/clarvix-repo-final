@@ -151,6 +151,7 @@ def init_db() -> None:
         "ALTER TABLE adtech_schedules ADD COLUMN attempts INTEGER NOT NULL DEFAULT 0",
         "ALTER TABLE adtech_schedules ADD COLUMN max_attempts INTEGER NOT NULL DEFAULT 3",
         "ALTER TABLE adtech_schedules ADD COLUMN last_error TEXT",
+        "ALTER TABLE adtech_public_report_tokens ADD COLUMN token_ciphertext TEXT",
     ):
         try:
             cur.execute(statement)
@@ -176,6 +177,76 @@ def init_db() -> None:
             last_error TEXT, created_at TEXT NOT NULL, updated_at TEXT NOT NULL,
             FOREIGN KEY(request_id) REFERENCES service_requests(id)
         )
+    """)
+    cur.execute("""
+    CREATE TABLE IF NOT EXISTS adtech_payments (
+        id TEXT PRIMARY KEY, request_id TEXT NOT NULL, plan TEXT NOT NULL,
+        amount_minor INTEGER NOT NULL, currency TEXT NOT NULL, provider TEXT NOT NULL,
+        provider_payment_id TEXT UNIQUE, status TEXT NOT NULL, checkout_url TEXT,
+        created_at TEXT NOT NULL, updated_at TEXT NOT NULL, paid_at TEXT,
+        FOREIGN KEY(request_id) REFERENCES service_requests(id)
+    )
+    """)
+    # GB-82: commercial recurrence, verifiable delivery, alerts, OAuth token vault, audit.
+    for statement in (
+        "ALTER TABLE adtech_payments ADD COLUMN ipn_secret_hash TEXT",
+        "ALTER TABLE adtech_payments ADD COLUMN kind TEXT NOT NULL DEFAULT 'initial'",
+        "ALTER TABLE adtech_payments ADD COLUMN provider_sale_ref TEXT",
+        "ALTER TABLE adtech_delivery_events ADD COLUMN kind TEXT NOT NULL DEFAULT 'report'",
+        "ALTER TABLE adtech_delivery_events ADD COLUMN dedupe_key TEXT",
+        "ALTER TABLE adtech_delivery_events ADD COLUMN next_attempt_at TEXT",
+        "ALTER TABLE adtech_delivery_events ADD COLUMN accepted_at TEXT",
+        "ALTER TABLE adtech_delivery_events ADD COLUMN delivered_at TEXT",
+        "ALTER TABLE adtech_delivery_events ADD COLUMN provider_ref TEXT",
+        "ALTER TABLE adtech_delivery_events ADD COLUMN alert_ids TEXT",
+        "ALTER TABLE adtech_alerts ADD COLUMN occurrences INTEGER NOT NULL DEFAULT 1",
+        "ALTER TABLE adtech_alerts ADD COLUMN last_seen_at TEXT",
+        "ALTER TABLE adtech_alerts ADD COLUMN generated_at TEXT",
+        "ALTER TABLE adtech_alerts ADD COLUMN delivered_at TEXT",
+        "ALTER TABLE adtech_alerts ADD COLUMN delivery_status TEXT NOT NULL DEFAULT 'pending'",
+        "ALTER TABLE adtech_schedules ADD COLUMN started_at TEXT",
+        "ALTER TABLE adtech_schedules ADD COLUMN lease_owner TEXT",
+    ):
+        try:
+            cur.execute(statement)
+        except sqlite3.OperationalError as exc:
+            if "duplicate column name" not in str(exc).lower():
+                raise
+    cur.executescript("""
+        CREATE TABLE IF NOT EXISTS adtech_subscriptions (
+            request_id TEXT PRIMARY KEY, plan TEXT NOT NULL, currency TEXT NOT NULL,
+            status TEXT NOT NULL, started_at TEXT, current_period_start TEXT, current_period_end TEXT,
+            next_renewal_at TEXT, cancel_at_period_end INTEGER NOT NULL DEFAULT 0,
+            cancelled_at TEXT, last_payment_id TEXT, created_at TEXT NOT NULL, updated_at TEXT NOT NULL,
+            FOREIGN KEY(request_id) REFERENCES service_requests(id)
+        );
+        CREATE TABLE IF NOT EXISTS adtech_subscription_events (
+            id TEXT PRIMARY KEY, request_id TEXT NOT NULL, event TEXT NOT NULL,
+            payment_id TEXT, detail TEXT, created_at TEXT NOT NULL
+        );
+        CREATE INDEX IF NOT EXISTS idx_adtech_subscription_events_request ON adtech_subscription_events(request_id, created_at);
+        CREATE TABLE IF NOT EXISTS adtech_schedule_attempts (
+            id TEXT PRIMARY KEY, schedule_id TEXT NOT NULL, request_id TEXT NOT NULL,
+            due_at TEXT NOT NULL, owner TEXT, attempt INTEGER NOT NULL, outcome TEXT NOT NULL,
+            error TEXT, run_id TEXT, started_at TEXT NOT NULL, finished_at TEXT,
+            UNIQUE(schedule_id, due_at, attempt)
+        );
+        CREATE UNIQUE INDEX IF NOT EXISTS idx_adtech_delivery_dedupe ON adtech_delivery_events(dedupe_key) WHERE dedupe_key IS NOT NULL;
+        CREATE TABLE IF NOT EXISTS adtech_oauth_tokens (
+            id TEXT PRIMARY KEY, request_id TEXT NOT NULL, provider TEXT NOT NULL,
+            external_account_ref TEXT NOT NULL, access_ciphertext TEXT, refresh_ciphertext TEXT,
+            key_version INTEGER NOT NULL DEFAULT 1, scopes TEXT NOT NULL, expires_at TEXT,
+            status TEXT NOT NULL, last_error TEXT, created_at TEXT NOT NULL, updated_at TEXT NOT NULL,
+            revoked_at TEXT, UNIQUE(request_id, provider, external_account_ref),
+            FOREIGN KEY(request_id) REFERENCES service_requests(id)
+        );
+        CREATE TABLE IF NOT EXISTS adtech_admin_audit (
+            id TEXT PRIMARY KEY, actor TEXT NOT NULL, action TEXT NOT NULL, target TEXT,
+            result TEXT NOT NULL, client_ip TEXT, created_at TEXT NOT NULL
+        );
+        CREATE TABLE IF NOT EXISTS adtech_scheduler_heartbeat (
+            owner TEXT PRIMARY KEY, beat_at TEXT NOT NULL, started_at TEXT NOT NULL
+        );
     """)
     conn.commit()
     cur.execute("INSERT OR IGNORE INTO schema_migrations(version, applied_at) VALUES (1, datetime('now'))")

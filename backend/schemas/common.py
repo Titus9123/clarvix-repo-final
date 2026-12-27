@@ -119,6 +119,16 @@ class AdTechPublicIntake(BaseModel):
     lang: str = Field(default="en", min_length=2, max_length=5)
 
 
+class AdTechPaymentWebhook(BaseModel):
+    payment_id: UUID
+    provider_payment_id: str = Field(min_length=1, max_length=255)
+    status: Literal["paid", "failed", "cancelled"]
+    amount_minor: int = Field(ge=0)
+    currency: str = Field(min_length=3, max_length=3)
+    signature: str = Field(min_length=16, max_length=512)
+    plan: Literal["public_scan", "verify_lite", "monitor", "control_tower"] | None = None
+
+
 class AdTechReviewUpdate(BaseModel):
     status: Literal["pending", "in_progress", "resolved", "rejected"]
     assigned_to: str | None = Field(default=None, max_length=120)

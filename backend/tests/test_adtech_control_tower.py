@@ -6,6 +6,7 @@ from unittest.mock import Mock, patch
 from uuid import UUID
 
 from fastapi.testclient import TestClient
+from cryptography.fernet import Fernet
 
 from backend.db import database
 from backend.api.deps import adtech_control_tower
@@ -14,6 +15,7 @@ from backend.db.repositories import ReportRepository, ServiceRequestRepository, 
 from backend.schemas.common import ServiceRequestCreate, ServiceType
 from backend.services.adtech_control_tower import AdTechControlTowerService
 from backend.services.adtech_oauth import AdTechOAuthService
+from backend.services.adtech_payments import AdTechPaymentService
 from backend.services.adtech_scheduler import AdTechSchedulerService
 from backend.tools.adtech_scan import PublicAdTechScanner
 
@@ -53,8 +55,8 @@ class TestAdTechControlTower(unittest.TestCase):
     def test_execution_creates_review_run_and_report(self):
         request = self._request()
         run = self.service.execute_for_request(request.id)
-        self.assertEqual(run.run_status.value, "needs_review")
-        self.assertTrue(run.run_output["approval_required"])
+        self.assertEqual(run.run_status.value, "approved")
+        self.assertFalse(run.run_output["approval_required"])
         self.assertEqual(run.run_output["report_json"]["schema_version"], "adtower.v1")
         self.assertEqual(len(self.reports.list()), 1)
 
@@ -72,7 +74,7 @@ class TestAdTechControlTower(unittest.TestCase):
         result = self.service.monitor_now(request.id, "weekly")
         self.assertEqual(result["cadence"], "weekly")
         self.assertEqual(result["alerts"], 1)
-        self.assertEqual(result["status"], "needs_review")
+        self.assertEqual(result["status"], "completed")
     def test_public_scanner_rejects_private_targets(self):
         for target in ("http://127.0.0.1:8000", "http://localhost", "http://10.0.0.1", "http://[::1]"):
             with self.assertRaises(ValueError):
@@ -99,16 +101,17 @@ class TestAdTechControlTower(unittest.TestCase):
         conn.commit(); conn.close()
         processed = self.scheduler.run_due()
         self.assertEqual(len(processed), 1)
-        self.assertEqual(processed[0]["status"], "needs_review")
+        self.assertEqual(processed[0]["status"], "approved")
         current = self.scheduler.get(request.id)
-        self.assertEqual(current["status"], "active")
-        self.assertNotEqual(current["next_run_at"], "2000-01-01T00:00:00+00:00")
+        # Public scans are one-shot: the schedule completes after the first successful run.
+        self.assertEqual(current["status"], "completed")
 
     def test_oauth_start_uses_pkce_and_does_not_expose_secret(self):
         request = self._request()
         with patch.dict(os.environ, {
             "ADTECH_GOOGLE_CLIENT_ID": "client-id",
             "ADTECH_GOOGLE_CLIENT_SECRET": "client-secret",
+            "ADTECH_TOKEN_ENCRYPTION_KEY": Fernet.generate_key().decode(),
             "ADTECH_OAUTH_REDIRECT_URI": "https://connect.example.test/adtech/oauth/callback",
         }, clear=False):
             result = self.oauth.start(request.id, "ga4", "https://connect.example.test/adtech/oauth/callback")
@@ -146,6 +149,48 @@ class TestAdTechControlTower(unittest.TestCase):
         self.assertEqual(processed[0]["status"], "failed")
         self.assertNotIn("provider-token-secret", str(processed[0]))
         self.assertNotIn("/private/path", str(processed[0]))
+    def test_payment_webhook_is_signed_and_idempotent_safe(self):
+        request = self._request()
+        service = AdTechPaymentService()
+        with patch.dict(os.environ, {
+            "ADTECH_PRICE_MONITOR_ILS_MINOR": "9900",
+            "ADTECH_ICOUNT_API_TOKEN": "test-token",
+            "ADTECH_ICOUNT_WEBHOOK_SECRET": "webhook-secret",
+        }, clear=False):
+            with patch("backend.services.adtech_payments._generate_sale", side_effect=lambda plan, cur, amt, pid, secret, *a: f"https://app.icount.co.il/sale/{pid}"):
+                payment = service.create(request.id, "monitor", "ILS")
+            self.assertEqual(payment["status"], "pending")
+            self.assertIn(payment["payment_id"], payment["checkout_url"])
+            with self.assertRaises(Exception):
+                service.apply_webhook(UUID(payment["payment_id"]), "ic-1", "paid", 9900, "ILS", "bad-signature")
+            import hashlib, hmac
+            raw = f"{payment['payment_id']}|ic-1|paid|9900|ILS"
+            signature = hmac.new(b"webhook-secret", raw.encode(), hashlib.sha256).hexdigest()
+            result = service.apply_webhook(UUID(payment["payment_id"]), "ic-1", "paid", 9900, "ILS", signature)
+            self.assertTrue(result["activated"])
+            self.assertEqual(service.get(UUID(payment["payment_id"]))["status"], "paid")
+
+    def test_free_public_scan_payment_is_paid_without_provider(self):
+        request = self._request()
+        with patch.dict(os.environ, {}, clear=True):
+            payment = AdTechPaymentService().create(request.id, "public_scan")
+        self.assertEqual(payment["status"], "paid")
+        self.assertEqual(payment["amount_minor"], 0)
+
+    def test_paid_plan_waits_for_payment_before_scheduling(self):
+        adtech_control_tower.scanner = self.service.scanner
+        with TestClient(app) as client, patch.dict(os.environ, {}, clear=True):
+            intake = client.post("/adtech/public/intake", json={
+                "name": "Paid Client", "email": "paid@example.com", "website": "https://example.com",
+                "plan": "monitor", "lang": "en",
+            })
+        self.assertEqual(intake.status_code, 202)
+        self.assertEqual(intake.json()["status"], "awaiting_payment")
+        conn = database.get_connection()
+        schedule = conn.execute("SELECT 1 FROM adtech_schedules WHERE request_id = ?", (intake.json()["scan_id"],)).fetchone()
+        conn.close()
+        self.assertIsNone(schedule)
+
     def test_public_report_requires_delivery_token(self):
         adtech_control_tower.scanner = self.service.scanner
         with TestClient(app) as client:

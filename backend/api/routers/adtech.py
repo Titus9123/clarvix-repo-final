@@ -11,7 +11,19 @@ from fastapi import APIRouter, Depends, Header, Query, Request, Response, status
 from backend.api.deps import adtech_control_tower, adtech_oauth, adtech_scheduler, request_repo
 from backend.core.errors import AppError
 from backend.db.database import get_connection
-from backend.schemas.common import AdTechConnectionCreate, AdTechEntityCreate, AdTechMonitorCreate, AdTechPublicIntake, AdTechReviewUpdate, ServiceRequestCreate, ServiceType
+from backend.schemas.common import AdTechConnectionCreate, AdTechEntityCreate, AdTechMonitorCreate, AdTechPaymentWebhook, AdTechPublicIntake, AdTechReviewUpdate, ServiceRequestCreate, ServiceType
+from backend.services.adtech_payments import AdTechPaymentService
+
+
+def _encrypt_report_token(token: str) -> str | None:
+    key = os.getenv("ADTECH_TOKEN_ENCRYPTION_KEY", "").strip()
+    if not key:
+        return None
+    try:
+        from cryptography.fernet import Fernet
+        return Fernet(key.encode()).encrypt(token.encode()).decode()
+    except Exception as exc:
+        raise AppError("token_encryption_not_configured", "ADTECH_TOKEN_ENCRYPTION_KEY is invalid", 503) from exc
 
 
 def require_adtech_operator(authorization: str | None = Header(default=None)) -> None:
@@ -27,6 +39,30 @@ def require_adtech_operator(authorization: str | None = Header(default=None)) ->
 
 router = APIRouter(prefix="/adtech", tags=["adtech-control-tower"], dependencies=[Depends(require_adtech_operator)])
 public_router = APIRouter(prefix="/adtech", tags=["adtech-public"])
+payments = AdTechPaymentService()
+
+
+def _rate_limit(subject: str, limit: int, window_seconds: int) -> None:
+    now = datetime.now(timezone.utc)
+    key = "rl:" + hashlib.sha256(subject.encode()).hexdigest()
+    conn = get_connection()
+    row = conn.execute("SELECT window_started_at, request_count FROM adtech_rate_limits WHERE subject_hash = ?", (key,)).fetchone()
+    if row and row[0] > (now - timedelta(seconds=window_seconds)).isoformat():
+        if row[1] >= limit:
+            conn.close()
+            raise AppError("rate_limit_exceeded", "Too many requests", 429)
+        conn.execute("UPDATE adtech_rate_limits SET request_count = request_count + 1 WHERE subject_hash = ?", (key,))
+    else:
+        conn.execute("INSERT OR REPLACE INTO adtech_rate_limits VALUES (?, ?, 1)", (key, now.isoformat()))
+    conn.commit(); conn.close()
+
+
+def _audit(action: str, target: str | None, result: str, request: Request | None = None) -> None:
+    from uuid import uuid4
+    conn = get_connection()
+    conn.execute("INSERT INTO adtech_admin_audit (id, actor, action, target, result, client_ip, created_at) VALUES (?, 'operator', ?, ?, ?, ?, ?)",
+                 (str(uuid4()), action, target, result, request.client.host if request and request.client else None, datetime.now(timezone.utc).isoformat()))
+    conn.commit(); conn.close()
 
 
 @public_router.post("/public/intake", status_code=status.HTTP_202_ACCEPTED)
@@ -82,8 +118,9 @@ def public_intake(
                        "source": "landing", "public_report_token_hash": token_hash, "expires_at": expires_at.isoformat()},
     ))
     conn = get_connection()
-    conn.execute("INSERT INTO adtech_public_report_tokens VALUES (?, ?, ?, NULL, ?)", (token_hash, str(service_request.id), expires_at.isoformat(), now.isoformat()))
-    response = {"ok": True, "scan_id": str(service_request.id), "status": "queued",
+    conn.execute("INSERT INTO adtech_public_report_tokens (token_hash, request_id, expires_at, consumed_at, created_at, token_ciphertext) VALUES (?, ?, ?, NULL, ?, ?)", (token_hash, str(service_request.id), expires_at.isoformat(), now.isoformat(), _encrypt_report_token(report_token)))
+    response = {"ok": True, "scan_id": str(service_request.id), "status": "queued" if payload.plan == "public_scan" else "awaiting_payment",
+                "payment_required": payload.plan != "public_scan",
                 "status_url": f"/adtech/public/status/{service_request.id}",
                 "report_url": f"/adtech/public/report/{service_request.id}?token={report_token}",
                 "expires_at": expires_at.isoformat()}
@@ -92,8 +129,86 @@ def public_intake(
                      (key_hash, fingerprint, json.dumps(response), now.isoformat(), expires_at.isoformat()))
     conn.commit()
     conn.close()
-    adtech_scheduler.enqueue_now(service_request.id)
+    if payload.plan == "public_scan":
+        adtech_scheduler.enqueue_now(service_request.id)
+    else:
+        # Paid plans: create the real iCount checkout now; execution stays blocked until the authenticated IPN.
+        conn = get_connection()
+        conn.execute("UPDATE adtech_public_report_tokens SET expires_at = ? WHERE request_id = ?", ((now + timedelta(days=30)).isoformat(), str(service_request.id)))
+        conn.commit(); conn.close()
+        response["expires_at"] = (now + timedelta(days=30)).isoformat()
+        try:
+            payment = payments.create(service_request.id, payload.plan)
+            response["payment"] = {k: payment[k] for k in ("payment_id", "status", "checkout_url", "amount_minor", "currency")}
+        except AppError as exc:
+            response["payment"] = {"status": "unavailable", "error": exc.code}
     return response
+
+
+@public_router.post("/public/payments", status_code=status.HTTP_201_CREATED)
+def create_payment(payload: dict) -> dict:
+    """Create a provider-backed payment intent; pending payments are never treated as paid."""
+    try:
+        request_id = UUID(str(payload["scan_id"]))
+        plan = str(payload["plan"])
+    except (KeyError, ValueError) as exc:
+        raise AppError("invalid_payment_request", "scan_id and plan are required", 422) from exc
+    currency = payload.get("currency")
+    kind = "renewal" if payload.get("renewal") is True else "initial"
+    return payments.create(request_id, plan, str(currency) if currency else None, kind)
+
+
+@public_router.post("/public/payments/webhook")
+def payment_webhook(payload: AdTechPaymentWebhook) -> dict:
+    _rate_limit("webhook", 120, 60)
+    result = payments.apply_webhook(payload.payment_id, payload.provider_payment_id, payload.status, payload.amount_minor, payload.currency, payload.signature, payload.plan)
+    if result["activated"]:
+        adtech_scheduler.enqueue_now(UUID(result["request_id"]))
+    return result
+
+
+async def _ipn_data(request: Request) -> dict:
+    data: dict = {}
+    if request.method == "POST":
+        raw = await request.body()
+        if len(raw) > 32768:
+            raise AppError("payload_too_large", "Payload too large", 413)
+        ctype = request.headers.get("content-type", "")
+        try:
+            if ctype.startswith("application/json"):
+                parsed = json.loads(raw.decode() or "{}")
+                if isinstance(parsed, dict):
+                    data.update({k: v for k, v in parsed.items() if isinstance(v, (str, int, float))})
+            else:
+                from urllib.parse import parse_qs
+                data.update({k: v[0] for k, v in parse_qs(raw.decode(errors="replace")).items() if v})
+        except Exception:
+            pass
+    return data
+
+
+@public_router.api_route("/public/payments/icount/ipn", methods=["GET", "POST"])
+async def icount_ipn(request: Request) -> dict:
+    """iCount IPN. Only this authenticated callback can mark a payment paid."""
+    _rate_limit("ipn:" + (request.client.host if request.client else "unknown"), 60, 60)
+    data = await _ipn_data(request)
+    q = request.query_params
+    result = payments.apply_icount_ipn(str(q.get("pid") or ""), str(q.get("sig") or ""), data)
+    if result.get("activated"):
+        adtech_scheduler.enqueue_now(UUID(result["request_id"]))
+    return {"status": True, "payment_status": result["status"], "duplicate": result.get("duplicate", False)}
+
+
+@public_router.get("/public/payments/return/{payment_id}")
+def payment_return(payment_id: UUID) -> dict:
+    """Browser return URL: informational only. It never marks a payment as paid."""
+    payment = payments.get(payment_id)
+    return {"payment_id": payment["payment_id"], "status": payment["status"], "note": "Payment is confirmed only by the authenticated iCount callback."}
+
+
+@public_router.get("/public/payments/{payment_id}")
+def payment_status(payment_id: UUID) -> dict:
+    return payments.get(payment_id)
 
 
 @public_router.get("/public/status/{request_id}")
@@ -103,7 +218,7 @@ def public_status(request_id: UUID) -> dict:
         return {"status": "not_found"}
     runs = adtech_control_tower.run_repo.list_for_request(request_id)
     latest = runs[-1] if runs else None
-    return {"scan_id": str(request_id), "status": latest.run_status.value if latest else "queued", "report_ready": bool(latest and latest.run_status.value == "needs_review"), "review_required": True}
+    return {"scan_id": str(request_id), "status": latest.run_status.value if latest else "queued", "report_ready": bool(latest and latest.run_status.value == "approved"), "review_required": False}
 
 
 @public_router.get("/public/report/{request_id}", response_class=Response)
@@ -215,3 +330,70 @@ def update_review(request_id: UUID, review_id: UUID, payload: AdTechReviewUpdate
 def report_pdf(request_id: UUID) -> Response:
     pdf = adtech_control_tower.latest_report_pdf(request_id)
     return Response(content=pdf, media_type="application/pdf", headers={"Content-Disposition": "attachment; filename=adtower-report.pdf"})
+
+
+@router.post("/scheduler/dead-letter/{schedule_id}/retry")
+def retry_dead_letter(schedule_id: UUID, request: Request) -> dict:
+    try:
+        result = adtech_scheduler.retry_dead_letter(str(schedule_id))
+    except AppError as exc:
+        _audit("dead_letter_retry", str(schedule_id), exc.code, request)
+        raise
+    _audit("dead_letter_retry", str(schedule_id), "ok", request)
+    return result
+
+
+@router.get("/requests/{request_id}/subscription")
+def subscription(request_id: UUID) -> dict:
+    return payments.subscription(request_id)
+
+
+@router.post("/requests/{request_id}/subscription/cancel")
+def cancel_subscription(request_id: UUID, request: Request, at_period_end: bool = Query(default=False)) -> dict:
+    result = payments.cancel(request_id, at_period_end)
+    _audit("subscription_cancel", str(request_id), "ok", request)
+    return result
+
+
+@router.post("/requests/{request_id}/subscription/renewal-checkout")
+def renewal_checkout(request_id: UUID, request: Request) -> dict:
+    sub = payments.subscription(request_id)
+    result = payments.create(request_id, sub["plan"], sub["currency"], "renewal")
+    _audit("renewal_checkout", str(request_id), result["status"], request)
+    return result
+
+
+@router.get("/requests/{request_id}/deliveries")
+def deliveries(request_id: UUID) -> list[dict]:
+    conn = get_connection()
+    rows = conn.execute("SELECT id, channel, kind, status, attempts, last_error, created_at, accepted_at, delivered_at, provider_ref FROM adtech_delivery_events WHERE request_id=? ORDER BY created_at", (str(request_id),)).fetchall()
+    conn.close()
+    keys = ("id", "channel", "kind", "status", "attempts", "last_error", "created_at", "accepted_at", "delivered_at", "provider_ref")
+    return [dict(zip(keys, r)) for r in rows]
+
+
+@router.post("/deliveries/{event_id}/retry")
+def retry_delivery_event(event_id: UUID, request: Request) -> dict:
+    from backend.services.adtech_delivery import retry_delivery
+    result = retry_delivery(str(event_id))
+    _audit("delivery_retry", str(event_id), result["status"], request)
+    return result
+
+
+@router.post("/deliveries/{event_id}/outcome")
+def delivery_outcome(event_id: UUID, payload: dict, request: Request) -> dict:
+    from backend.services.adtech_delivery import mark_delivery_outcome
+    try:
+        result = mark_delivery_outcome(str(event_id), str(payload.get("outcome", "")), payload.get("detail"))
+    except ValueError as exc:
+        raise AppError("invalid_outcome", "outcome must be delivered or bounced", 422) from exc
+    _audit("delivery_outcome", str(event_id), result["status"], request)
+    return result
+
+
+@router.get("/audit")
+def audit_log(limit: int = Query(default=50, ge=1, le=500)) -> list[dict]:
+    conn = get_connection()
+    rows = conn.execute("SELECT actor, action, target, result, client_ip, created_at FROM adtech_admin_audit ORDER BY created_at DESC LIMIT ?", (limit,)).fetchall()
+    conn.close()
+    return [dict(zip(("actor", "action", "target", "result", "client_ip", "created_at"), r)) for r in rows]

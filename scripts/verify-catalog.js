@@ -203,6 +203,20 @@ for (const token of [
 const csp = headers.split('\n').find(line => line.includes('Content-Security-Policy:'));
 assert(csp && !csp.includes('\n'), 'CSP must be a single header line');
 assert(!headers.includes('https://n8n.clarvix.net'), '_headers must not depend on n8n');
+// AdWatch landings: path-scoped CSP must detach the site-wide policy and exclude Meta/Google tracking domains.
+for (const p of ['/adtech-ai', '/adtech-ai.html', '/adtech-ai-es', '/adtech-ai-es.html', '/adtech-ai-he', '/adtech-ai-he.html', '/adtech-ai-ar', '/adtech-ai-ar.html']) {
+  const re = new RegExp('\\n' + p.replace(/[.\/]/g, '\\$&') + '\\n  ! Content-Security-Policy\\n  Content-Security-Policy:([^\\n]*)');
+  const m = headers.match(re);
+  assert(m, '_headers missing path-scoped CSP for ' + p);
+  for (const bad of ['googletagmanager.com', 'google-analytics.com', 'connect.facebook.net', 'facebook.com', 'doubleclick.net']) {
+    assert(!m[1].includes(bad), p + ' CSP must not allow ' + bad);
+  }
+  assert(/connect-src[^;]*https:\/\/api\.clarvix\.net/.test(m[1]), p + ' CSP connect-src must allow the public API');
+}
+for (const f of ['adtech-ai.html', 'adtech-ai-es.html', 'adtech-ai-he.html', 'adtech-ai-ar.html', 'adwatch-lead.js']) {
+  const text = fs.readFileSync(path.join(root, f), 'utf8');
+  assert(!/googletagmanager|google-analytics|connect\.facebook\.net|\bgtag\s*\(|\bfbq\s*\(|GTM-[A-Z0-9]+/.test(text), f + ' must not load Meta/Google tracking');
+}
 assert(/form-action[^;]*https:\/\/api\.clarvix\.net/.test(csp), 'CSP form-action must use the public API');
 assert(/connect-src[^;]*https:\/\/api\.clarvix\.net/.test(csp), 'CSP connect-src must use the public API');
 
@@ -420,7 +434,7 @@ for (const rel of preserved) {
 
 
 const status = execSync('git status --porcelain', { cwd: root, encoding: 'utf8' }).trim().split('\n').filter(Boolean);
-const allowed = /^(?:[^/]+\.html|[^/]+\/.*\.html|one\.(?:css|js)|clarvix-demo\.(?:js|css)|clarvix-login\.(?:js|css)|scripts\/(?:add-login-script|make-embeds)\.py|index\.html|sitemap\.xml|llms\.txt|_redirects|_headers|catalog\.css|catalog\.js|ga4\.js|scripts\/verify-catalog\.js|functions\/_middleware\.js|adtech-format\.css|adwatch-lead\.js|demos\/|CHANGES\.md|privacy-policy\.html|privacy-policy-he\.html|privacy-policy-es\.html|backend\/(?:api\/routers\/adtech\.py|db\/database\.py|services\/adtech_scheduler\.py)|docs\/ADWATCH_COMMERCIAL_OPERATIONS\.md)/;
+const allowed = /^(?:[^/]+\.html|[^/]+\/.*\.html|one\.(?:css|js)|clarivix-demo\.(?:js|css)|clarivix-login\.(?:js|css)|scripts\/(?:add-login-script|make-embeds)\.py|index\.html|sitemap\.xml|llms\.txt|_redirects|_headers|catalog\.css|catalog\.js|ga4\.js|scripts\/verify-catalog\.js|functions\/_middleware\.js|adtech-format\.css|adwatch-lead\.js|demos\/|CHANGES\.md|privacy-policy\.html|privacy-policy-he\.html|privacy-policy-es\.html|backend\/(?:api\/routers\/adtech\.py|db\/database\.py|schemas\/common\.py|services\/(?:adtech_scheduler|adtech_control_tower|adtech_delivery|adtech_payments|adtech_alerts|adtech_oauth)\.py|tests\/(?:test_adtech_control_tower|test_adtech_production)\.py|main\.py|requirements\.txt)|docs\/ADWATCH_COMMERCIAL_OPERATIONS\.md|ops\/adtower_healthcheck\.sh|ops\/logrotate-adtower)/;
 for (const line of status) {
   const rel = line.replace(/^[ MADRCU?!]{1,2}\s+/, '').replace(/.* -> /, '').trim();
   assert(allowed.test(rel), 'unexpected path in the diff: ' + rel);

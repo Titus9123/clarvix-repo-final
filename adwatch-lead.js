@@ -116,6 +116,15 @@
             statusEl.textContent = msgOk + (data.scan_id ? ' Scan ID: ' + data.scan_id + '. ' : '');
             if (statusHref) statusEl.textContent += 'Status: ' + statusHref + '. ';
             if (reportHref) statusEl.textContent += 'The report link will be delivered when the scan is ready.';
+          var checkout = data.payment && data.payment.checkout_url;
+          if (statusEl && checkout && /^https:\/\/app\.icount\.co\.il\//.test(checkout)) {
+            statusEl.appendChild(document.createTextNode(' '));
+            var pay = document.createElement('a');
+            pay.href = checkout;
+            pay.rel = 'noopener noreferrer';
+            pay.textContent = 'Continue to secure payment';
+            statusEl.appendChild(pay);
+          }
             statusEl.hidden = false;
           }
           if (data.scan_id && statusHref) pollScan(statusHref, reportHref, statusEl, msgOk);

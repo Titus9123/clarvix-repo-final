@@ -1,0 +1,9 @@
+# AdTower application logs are written to journald; this rotates any file logs if added.
+/var/log/adtower/*.log {
+  weekly
+  rotate 8
+  compress
+  missingok
+  notifempty
+  copytruncate
+}
