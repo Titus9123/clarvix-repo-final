@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Clarvix AdWatch — Torre de Control de Solo Lectura para Fugas de Ingresos y Medición | Clarvix</title>
-  <meta name="description" content="Detecta medición rota, fugas de píxeles/consentimiento y formularios fallidos con verificación OAuth de solo lectura (GA4, Search Console, GTM, Meta Ads) y revisión humana.">
+  <meta name="description" content="Detecta medición visible, fugas de consentimiento y formularios fallidos con un escaneo público y un PDF revisado por una persona. Las fuentes conectadas no están activadas en este flujo.">
   <meta name="robots" content="index, follow">
   <link rel="canonical" href="https://clarvix.net/adtech-ai-es">
   <link rel="alternate" hreflang="en" href="https://clarvix.net/adtech-ai">
@@ -34,7 +34,7 @@
     "url": "https://clarvix.net/"
   },
   "url": "https://clarvix.net/adtech-ai-es",
-  "description": "Detecta medición rota, fugas de píxeles/consentimiento y formularios fallidos con verificación OAuth de solo lectura (GA4, Search Console, GTM, Meta Ads) y revisión humana."
+  "description": "Detecta medición visible, fugas de consentimiento y formularios fallidos con un escaneo público y un PDF revisado por una persona. Las fuentes conectadas no están activadas en este flujo."
 }
   </script>
 </head>
@@ -128,7 +128,7 @@
       <p class="adw-sub">Sin promesas infladas ni cajas negras. El escaneo público está activo; los servicios recurrentes gestionados se activan aparte tras revisión.</p>
       <div class="adw-grid-2">
         <article class="adw-card"><h3>1. Public Scan (Gratis, sin contraseñas)</h3><p>Escaneo público automático de tu web para detectar medición rota, fugas de píxeles o consentimiento y formularios fallidos, entregado en PDF.</p></article>
-        <article class="adw-card"><h3>2. Verify Lite (Auditoría única OAuth)</h3><p>Conexión OAuth de solo lectura en connect.clarvix.net (GA4, Search Console, GTM y Meta ads_read) para verificar brechas reales con revisión humana.</p></article>
+        <article class="adw-card"><h3>2. Verify Lite (onboarding gestionado)</h3><p>Servicio de verificación gestionado por una persona. Si se necesitan datos conectados, el acceso y el alcance se acuerdan aparte; este formulario no pide credenciales.</p></article>
         <article class="adw-card"><h3>3. Revenue Leak Monitor (piloto gestionado)</h3><p>Servicio recurrente gestionado con cadencia y revisión acordadas. Las alertas automáticas y la activación autoservicio no forman parte del escaneo público.</p></article>
         <article class="adw-card"><h3>4. Control Tower (Agencias)</h3><p>Monitoreo multicliente hasta 5 cuentas, informes mensuales listos para entregar y cola de aprobación humana para agencias.</p></article>
       </div>
@@ -146,16 +146,16 @@
         </div>
         <div>
           <ul class="adw-list">
-            <li>Google Analytics 4 (GA4) — verificación de conversiones y eventos en solo lectura</li>
-            <li>Google Search Console — estado de indexación y landings en solo lectura</li>
-            <li>Google Tag Manager (GTM) — revisión de contenedores y activadores en solo lectura</li>
-            <li>Meta Ads (ads_read) — diagnóstico de campañas y atribución en solo lectura</li>
+            <li>Fuentes de analítica conectadas — sólo tras onboarding acordado</li>
+            <li>Visibilidad de búsqueda — sólo tras onboarding acordado</li>
+            <li>Configuración de etiquetas — sólo tras onboarding acordado</li>
+            <li>Diagnóstico de medios pagados — no activado en el flujo público</li>
           </ul>
           <div class="adw-pill-list">
-            <span class="adw-pill">GA4 Solo Lectura</span>
-            <span class="adw-pill">Search Console</span>
-            <span class="adw-pill">GTM Solo Lectura</span>
-            <span class="adw-pill">Meta ads_read</span>
+            <span class="adw-pill">Analítica conectada (gestionada)</span>
+            <span class="adw-pill">Visibilidad de búsqueda (gestionada)</span>
+            <span class="adw-pill">Etiquetas (gestionadas)</span>
+            <span class="adw-pill">Medios pagados no activados</span>
             <span class="adw-pill">Cola de Revisión Humana</span>
           </div>
         </div>
@@ -188,10 +188,10 @@
           
           <h3 class="adw-tier-name">Verify Lite</h3>
           <div class="adw-price">$149</div>
-          <p class="adw-price-note">Pago único · Auditoría OAuth solo lectura</p>
+          <p class="adw-price-note">Pago único · Auditoría gestionada</p>
           <ul class="adw-list">
-            <li>Conexión OAuth solo lectura vía connect.clarvix.net</li>
-            <li>Revisión de GA4, Search Console, GTM y Meta ads_read</li>
+            <li>Revisión de evidencia pública con alcance gestionado acordado</li>
+            <li>Las comprobaciones de plataformas conectadas no están activadas en el flujo público</li>
             <li>Verifica brechas reales de conversión y atribución</li>
             <li>Lista priorizada de correcciones con revisión humana</li>
           </ul>
@@ -204,8 +204,8 @@
           <div class="adw-price">$129/mes</div>
           <p class="adw-price-note">Mensual · 1 sitio y stack publicitario</p>
           <ul class="adw-list">
-            <li>Escaneos automáticos diarios/semanales recurrentes</li>
-            <li>Alertas inmediatas si falla el tracking o un formulario</li>
+            <li>Piloto de escaneo recurrente gestionado, con cadencia acordada</li>
+            <li>Hallazgos revisados por una persona; las alertas instantáneas no están activadas</li>
             <li>Control de caídas de landing y fugas de conversión</li>
             <li>Resumen mensual verificado por una persona</li>
           </ul>
@@ -238,8 +238,8 @@
       <div class="adw-grid-4">
         <article class="adw-card"><div class="adw-step-num">01</div><h3>Pides tu Escaneo Público gratis</h3><p>Envías la URL de tu web en el formulario. Nuestro motor analiza el sitio público y detecta fugas visibles.</p></article>
         <article class="adw-card"><div class="adw-step-num">02</div><h3>Recibes tu informe PDF</h3><p>Revisamos rápidamente los hallazgos y te enviamos un PDF claro con lo que falla y dónde se pierden leads.</p></article>
-        <article class="adw-card"><div class="adw-step-num">03</div><h3>Conectas OAuth en solo lectura</h3><p>Si avanzas a Verify Lite, Monitor o Control Tower, conectas GA4, Search Console, GTM y Meta (ads_read) en connect.clarvix.net sin contraseñas.</p></article>
-        <article class="adw-card"><div class="adw-step-num">04</div><h3>Auditoría verificada o alertas mensuales</h3><p>Recibes tu lista de arreglos priorizada o monitoreo continuo con alertas e informes mensuales revisados.</p></article>
+        <article class="adw-card"><div class="adw-step-num">03</div><h3>Acordamos cualquier siguiente paso gestionado</h3><p>Si necesitas trabajo conectado, Clarvix acuerda el alcance, el acceso y la cadencia por separado. El formulario público nunca solicita contraseñas ni tokens.</p></article>
+        <article class="adw-card"><div class="adw-step-num">04</div><h3>Recibes un resultado revisado</h3><p>Recibes el PDF público y, si se acuerda por separado, una lista priorizada o informes recurrentes gestionados. No hay alertas automáticas activas.</p></article>
       </div>
     </div>
   </section>
@@ -252,8 +252,8 @@
       <div class="adw-grid-2">
         <article class="adw-card"><h3>Clínicas y consultorios privados</h3><p>Clínicas dentales, estéticas o médicas donde perder 3 a 5 leads al mes cuesta miles en tratamientos.</p></article>
         <article class="adw-card"><h3>Pymes de ticket alto</h3><p>Empresas de servicios que invierten en Google o Meta Ads y quieren certeza de que cada clic y lead se mide bien.</p></article>
-        <article class="adw-card"><h3>Agencias de marketing y pauta</h3><p>Agencias que manejan varios clientes y buscan alertas tempranas e informes mensuales sin QA manual repetitivo.</p></article>
-        <article class="adw-card"><h3>Dueños que quieren datos reales</h3><p>Quienes buscan verificación objetiva de solo lectura en GA4, GTM, Search Console y Meta sin entregar contraseñas.</p></article>
+        <article class="adw-card"><h3>Agencias de marketing y pauta</h3><p>Agencias que manejan varios clientes y buscan un proceso de revisión gestionado con resultados claros.</p></article>
+        <article class="adw-card"><h3>Dueños que quieren datos reales</h3><p>Quienes buscan revisar evidencia pública de medición y conversión, con cualquier trabajo conectado definido por separado.</p></article>
       </div>
     </div>
   </section>
@@ -289,7 +289,7 @@
               <label for="adwatch-plan">Plan elegido</label>
               <select id="adwatch-plan" name="plan">
                 <option value="public_scan">Public Scan — $0 (Escaneo gratis + informe PDF)</option>
-                <option value="verify_lite">Verify Lite — $149 pago único (Auditoría OAuth solo lectura)</option>
+                <option value="verify_lite">Verify Lite — $149 pago único (Auditoría gestionada)</option>
                 <option value="monitor">Revenue Leak Monitor — $129/mes (1 sitio/stack)</option>
                 <option value="control_tower">Control Tower — $349/mes (Agencias, hasta 5 clientes)</option>
               </select>
@@ -317,7 +317,7 @@
     <div class="adw-footer-links">
       <a href="/es">Todos los productos</a>
       <a href="#pricing">Precios</a>
-      <a href="https://connect.clarvix.net/">Clarvix Connect</a>
+      <a href="#contact-form">Onboarding gestionado</a>
       <a href="/privacy-policy-es.html">Privacidad</a>
       <a href="/accessibility-es.html">Accesibilidad</a>
     </div>
