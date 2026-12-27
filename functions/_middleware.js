@@ -106,7 +106,7 @@ function redirectToLang(url, destPath, lang) {
   });
 }
 
-export async function onRequest(context) {
+async function route(context) {
   const { request, env, next } = context;
   if (request.method !== "GET" && request.method !== "HEAD") {
     return next();
@@ -229,4 +229,18 @@ export async function onRequest(context) {
   // Humans without an explicit language path: clean redirect to /en or /es (preserve Vary).
   // Do not return mismatched canonical HTML under the Hebrew URL.
   return redirectToLang(url, targetPathFor(base, lang), lang);
+}
+
+// Clarvix AdWatch landings: Meta and Google tracking are out of scope. Responses built by this
+// middleware do not receive the path rules in _headers, so set the AdWatch CSP here as well.
+const ADWATCH_PATHS = new Set(["/adtech-ai", "/adtech-ai.html", "/adtech-ai-en", "/adtech-ai-en.html", "/adtech-ai-es", "/adtech-ai-es.html", "/adtech-ai-he", "/adtech-ai-he.html", "/adtech-ai-ar", "/adtech-ai-ar.html"]);
+const ADWATCH_CSP = "default-src 'self'; base-uri 'self'; object-src 'none'; frame-ancestors 'none'; form-action 'self' https://api.clarvix.net; script-src 'self' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self' https://api.clarvix.net https://cloudflareinsights.com; frame-src 'none'; worker-src 'self' blob:; upgrade-insecure-requests";
+
+export async function onRequest(context) {
+  const response = await route(context);
+  const path = new URL(context.request.url).pathname.replace(/\/+$/, "") || "/";
+  if (!ADWATCH_PATHS.has(path) || !response || (response.status >= 300 && response.status < 400)) return response;
+  const out = new Response(response.body, response);
+  out.headers.set("Content-Security-Policy", ADWATCH_CSP);
+  return out;
 }
