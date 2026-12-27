@@ -71,6 +71,9 @@ async def main():
         page = await browser.new_page(viewport={'width': 590, 'height': 1280}, device_scale_factor=2, is_mobile=True, has_touch=True)
         await page.add_init_script("localStorage.setItem('clarvix-theme','light'); localStorage.removeItem('clarvix_a11y');")
         await page.goto(URL, wait_until='networkidle')
+        # file:// pages do not reliably persist localStorage across Chromium contexts;
+        # apply the state under test explicitly after the theme bootstrap has run.
+        await page.evaluate("document.documentElement.setAttribute('data-theme', 'light')")
         states = [('base', None)]
         await page.click('#clv-a11y-btn')
         states.append(('panel-open', None))

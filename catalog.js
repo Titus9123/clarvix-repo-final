@@ -96,22 +96,67 @@
   });
 
   document.querySelectorAll('.clarvix-public-scan-form').forEach(function (form) {
+    var status = form.parentElement.querySelector('.clarvix-public-scan-status');
+    function absoluteUrl(value) {
+      try { return value ? new URL(value, form.action).href : ''; } catch (err) { return ''; }
+    }
+    function renderStatus(text, href, label) {
+      if (!status) return;
+      status.hidden = false;
+      status.textContent = text;
+      if (href) {
+        var link = document.createElement('a');
+        link.href = href;
+        link.textContent = label;
+        link.target = '_blank';
+        link.rel = 'noopener noreferrer';
+        status.appendChild(document.createTextNode(' '));
+        status.appendChild(link);
+      }
+    }
+    function poll(scanStatusUrl, reportUrl) {
+      var attempts = 0;
+      var timer = window.setInterval(async function () {
+        attempts += 1;
+        if (attempts > 40) return window.clearInterval(timer);
+        try {
+          var res = await fetch(scanStatusUrl, { headers: { 'Accept': 'application/json' } });
+          if (!res.ok) return;
+          var data = await res.json();
+          if (data.report_ready) {
+            window.clearInterval(timer);
+            renderStatus(document.documentElement.lang === 'en' ? 'Your PDF report is ready:' : 'הדוח שלך מוכן:', reportUrl, document.documentElement.lang === 'en' ? 'Download the PDF' : 'הורדת PDF');
+          }
+        } catch (err) {
+          // A transient status failure must not submit the form again.
+        }
+      }, 5000);
+    }
     form.addEventListener('submit', async function (e) {
       e.preventDefault();
       var payload = Object.fromEntries(new FormData(form).entries());
       if (payload.company) return;
+      var submit = form.querySelector('button[type="submit"]');
+      if (submit) submit.disabled = true;
       try {
         var res = await fetch(form.action, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify(payload)
         });
-        if (!res.ok) throw new Error('Request failed');
+        var data = await res.json().catch(function () { return {}; });
+        if (!res.ok || !data.ok) throw new Error(data.error || 'Request failed');
         form.hidden = true;
         var ok = form.parentElement.querySelector('.clarvix-public-scan-success');
         if (ok) ok.hidden = false;
+        var statusUrl = absoluteUrl(data.status_url);
+        var reportUrl = absoluteUrl(data.report_url);
+        renderStatus((document.documentElement.lang === 'en' ? 'Scan accepted. ID: ' : 'הסריקה התקבלה. מזהה: ') + (data.scan_id || ''), statusUrl, document.documentElement.lang === 'en' ? 'Open status' : 'פתיחת סטטוס');
+        if (statusUrl && reportUrl) poll(statusUrl, reportUrl);
       } catch (err) {
-        window.location.href = form.dataset.mailto;
+        renderStatus(document.documentElement.lang === 'en' ? 'We could not confirm the automated intake. Please contact us on WhatsApp and do not resubmit.' : 'לא ניתן לאשר את הקליטה האוטומטית. פנו אלינו בוואטסאפ ואל תשלחו שוב.', '', '');
+      } finally {
+        if (submit) submit.disabled = false;
       }
     });
   });

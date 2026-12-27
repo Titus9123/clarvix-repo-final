@@ -196,7 +196,7 @@
         <h3><span data-en="Request a public scan">בקשת סריקה ציבורית</span></h3>
         <p class="note"><span data-en="Public details only.">רק פרטים ציבוריים.</span></p>
         <form class="clarvix-public-scan-form"
-              action="https://n8n.clarvix.net/webhook/clarvix/public-scan-http" method="POST"
+              action="https://api.clarvix.net/adtech/public/intake" method="POST"
               data-mailto="mailto:contact@clarvix.net?subject=Clarvix%20Revenue%20Leak%20Scan&amp;body=Business%20name:%0AWebsite%20URL:%0AMarket:%20Israel%0ANote:%20No%20credentials%20included.">
           <input type="hidden" name="tier" value="tier1_public">
           <input type="hidden" name="market" value="IL">
@@ -215,7 +215,8 @@
           <button type="submit" class="btn btn-primary"><span data-en="Request a public scan">בקשת סריקה ציבורית</span></button>
           <p class="form-note"><span data-en="No passwords, tokens, API keys or private account access.">לא נדרשות סיסמאות, טוקנים, מפתחות API או גישה פרטית.</span></p>
         </form>
-        <p class="success clarvix-public-scan-success" hidden><span data-en="Received. We will reply by email within 48 hours.">קיבלנו. נחזור באימייל בתוך 48 שעות.</span></p>
+        <p class="success clarvix-public-scan-success" hidden><span data-en="Received. Your scan is processing. Keep the status link below; the PDF will appear here when ready.">קיבלנו. הסריקה בעיבוד. שמרו את קישור הסטטוס למטה; ה-PDF יופיע כאן כשהוא מוכן.</span></p>
+        <div class="clarvix-public-scan-status" role="status" aria-live="polite" hidden></div>
       </div>
     </div>
   </section>

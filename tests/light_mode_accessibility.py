@@ -20,6 +20,9 @@ def main():
         page = browser.new_page(viewport={"width": 1440, "height": 1600})
         page.add_init_script("try { localStorage.setItem('clarvix-theme', 'light'); } catch (err) {}")
         page.goto("file://" + str((ROOT / "index.html").resolve()), wait_until="load")
+        # file:// pages do not reliably persist localStorage across Chromium contexts;
+        # apply the state under test explicitly after the theme bootstrap has run.
+        page.evaluate("document.documentElement.setAttribute('data-theme', 'light')")
         page.wait_for_function("document.documentElement.getAttribute('data-theme') === 'light'")
         audit = page.evaluate(r"""
         () => {

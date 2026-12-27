@@ -1,0 +1,21 @@
+[Unit]
+Description=AdTower FastAPI
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=adtower
+Group=adtower
+WorkingDirectory=/opt/adtower
+EnvironmentFile=/etc/adtower/adtower.env
+ExecStart=/opt/adtower/.venv/bin/python -m uvicorn backend.main:app --host 127.0.0.1 --port 8000 --proxy-headers
+Restart=always
+RestartSec=5
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ReadWritePaths=/var/lib/adtower
+
+[Install]
+WantedBy=multi-user.target

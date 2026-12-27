@@ -162,6 +162,7 @@ input {
 input:focus-visible, button:focus-visible, a:focus-visible { outline: 3px solid var(--teal); outline-offset: 2px; }
 .form-note, .success { color: var(--dim); font-size: 13px; }
 .success { color: var(--teal-2); }
+.clarvix-public-scan-status { margin-top: 12px; color: var(--teal-2); font-size: 13px; line-height: 1.6; }
 .points { display: grid; gap: 8px; margin-top: 16px; }
 .points div { border-top: 1px solid var(--line); padding-top: 8px; }
 .footer { border-top: 1px solid var(--line); padding: 28px 0 48px; color: var(--dim); }

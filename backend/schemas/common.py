@@ -10,6 +10,7 @@ class ServiceType(str, Enum):
     DIGITAL_AUDIT = "digital_audit"
     LEAD_GENERATION = "lead_generation"
     AI_REVENUE_OPTIMIZATION = "ai_revenue_optimization"
+    ADTECH_CONTROL_TOWER = "adtech_control_tower"
 
 
 class RequestStatus(str, Enum):
@@ -97,3 +98,35 @@ class ReportOut(BaseModel):
     report_markdown: str
     version: int
     created_at: datetime
+
+
+class AdTechConnectionCreate(BaseModel):
+    provider: Literal["ga4", "search_console", "gtm", "meta_ads"]
+    external_account_ref: str = Field(min_length=1, max_length=255)
+    secret_ref: str = Field(min_length=1, max_length=255)
+
+
+class AdTechMonitorCreate(BaseModel):
+    cadence: Literal["daily", "weekly", "monthly"] = "weekly"
+
+
+class AdTechPublicIntake(BaseModel):
+    name: str = Field(min_length=2, max_length=120)
+    email: str = Field(min_length=3, max_length=254)
+    website: HttpUrl
+    plan: Literal["public_scan", "verify_lite", "monitor", "control_tower"] = "public_scan"
+    notes: str = Field(default="", max_length=3000)
+    lang: str = Field(default="en", min_length=2, max_length=5)
+
+
+class AdTechReviewUpdate(BaseModel):
+    status: Literal["pending", "in_progress", "resolved", "rejected"]
+    assigned_to: str | None = Field(default=None, max_length=120)
+    comment: str | None = Field(default=None, max_length=1000)
+
+
+class AdTechEntityCreate(BaseModel):
+    entity_type: Literal["agency", "client", "site", "connection"]
+    name: str = Field(min_length=1, max_length=200)
+    parent_id: str | None = None
+    metadata: dict[str, Any] = Field(default_factory=dict)
