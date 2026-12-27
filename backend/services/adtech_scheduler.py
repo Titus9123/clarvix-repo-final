@@ -45,6 +45,21 @@ class AdTechSchedulerService:
         conn.commit(); conn.close()
         return self.get(request_id)
 
+    def enqueue_now(self, request_id: UUID) -> dict:
+        request = self.request_repo.get(request_id)
+        if request.service_type != ServiceType.ADTECH_CONTROL_TOWER:
+            raise AppError("service_type_mismatch", "Request is not an AdTech Control Tower request", 400)
+        now = datetime.now(timezone.utc)
+        conn = get_connection()
+        row = conn.execute("SELECT id FROM adtech_schedules WHERE request_id = ?", (str(request_id),)).fetchone()
+        schedule_id = row[0] if row else str(uuid4())
+        if row:
+            conn.execute("UPDATE adtech_schedules SET next_run_at = ?, status = 'active', lease_until = NULL, updated_at = ? WHERE request_id = ?", (now.isoformat(), now_iso(), str(request_id)))
+        else:
+            conn.execute("INSERT INTO adtech_schedules VALUES (?, ?, 'daily', ?, NULL, 'active', NULL, ?, ?)", (schedule_id, str(request_id), now.isoformat(), now_iso(), now_iso()))
+        conn.commit(); conn.close()
+        return self.get(request_id)
+
     def get(self, request_id: UUID) -> dict:
         request = self.request_repo.get(request_id)
         if request.service_type != ServiceType.ADTECH_CONTROL_TOWER:

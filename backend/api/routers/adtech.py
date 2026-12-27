@@ -37,7 +37,8 @@ def public_intake(payload: AdTechPublicIntake) -> dict:
     conn = get_connection()
     conn.execute("INSERT INTO adtech_public_report_tokens VALUES (?, ?, ?, NULL, ?)", (token_hash, str(request.id), (now + timedelta(hours=24)).isoformat(), now.isoformat()))
     conn.commit(); conn.close()
-    # The request is accepted before the worker runs. The durable scheduler or an operator executes it.
+    adtech_scheduler.enqueue_now(request.id)
+    # The request is accepted before the worker runs. The durable scheduler executes it asynchronously.
     return {"ok": True, "scan_id": str(request.id), "status": "queued", "status_url": f"/adtech/public/status/{request.id}", "report_url": f"/adtech/public/report/{request.id}?token={report_token}"}
 
 

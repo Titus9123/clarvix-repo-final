@@ -158,6 +158,11 @@ class TestAdTechControlTower(unittest.TestCase):
             })
             self.assertEqual(intake.status_code, 202)
             payload = intake.json()
+            conn = database.get_connection()
+            schedule = conn.execute("SELECT status, next_run_at FROM adtech_schedules WHERE request_id = ?", (payload["scan_id"],)).fetchone()
+            conn.close()
+            self.assertIsNotNone(schedule)
+            self.assertEqual(schedule[0], "active")
             adtech_control_tower.execute_for_request(UUID(payload["scan_id"]))
 
             valid = client.get(payload["report_url"])
