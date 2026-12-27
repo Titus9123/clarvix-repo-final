@@ -345,7 +345,7 @@
           <h3>בקש סריקה ציבורית</h3>
           <p class="note">10 העסקים הראשונים בישראל שנבחרו · רק פרטים ציבוריים.</p>
           <form class="clarvix-public-scan-form"
-                action="https://n8n.clarvix.net/webhook/clarvix/public-scan-http" method="POST"
+                action="https://api.clarvix.net/adtech/public/intake" method="POST"
                 data-mailto="mailto:contact@clarvix.net?subject=Clarvix סריקת דליפות הכנסה&amp;body=שם העסק:%0Aכתובת האתר:%0Aשוק: ישראל%0Aהערה: ללא הרשאות.">
             <input type="hidden" name="tier" value="tier1_public">
             <input type="hidden" name="market" value="IL">
@@ -364,7 +364,8 @@
             <button type="submit" class="btn btn-primary btn-block btn-lg">בקש סריקה ציבורית ←</button>
             <p class="form-note">לא נדרשות סיסמאות, טוקנים, מפתחות API או גישה פרטית.</p>
           </form>
-          <div class="form-success clarvix-public-scan-success" hidden>✓ קיבלנו. נחזור אליך באימייל תוך 48 שעות.</div>
+          <div class="form-success clarvix-public-scan-success" hidden>✓ קיבלנו. הסריקה בעיבוד; קישור הסטטוס והדוח יופיעו כאן.</div>
+          <div class="clarvix-public-scan-status" role="status" aria-live="polite" hidden></div>
         </div>
       </div>
     </div>
@@ -478,16 +479,29 @@
     }
   })();
   document.querySelectorAll('.clarvix-public-scan-form').forEach(function(form){
+    var status = form.parentElement.querySelector('.clarvix-public-scan-status');
+    var absolute = function(value){ try { return value ? new URL(value, form.action).href : ''; } catch(err) { return ''; } };
+    var show = function(text, href, label){
+      if (!status) return; status.hidden = false; status.textContent = text;
+      if (href) { var link = document.createElement('a'); link.href = href; link.textContent = label; link.target = '_blank'; link.rel = 'noopener noreferrer'; status.appendChild(document.createTextNode(' ')); status.appendChild(link); }
+    };
+    var poll = function(statusUrl, reportUrl){
+      var attempts = 0, timer = setInterval(async function(){
+        if (++attempts > 40) return clearInterval(timer);
+        try { var res = await fetch(statusUrl, {headers:{'Accept':'application/json'}}); if (!res.ok) return; var data = await res.json();
+          if (data.report_ready) { clearInterval(timer); show('הדוח שלך מוכן:', reportUrl, 'הורדת PDF'); }
+        } catch(err) {}
+      }, 5000);
+    };
     form.addEventListener('submit', async function(e){
-      e.preventDefault();
-      var payload = Object.fromEntries(new FormData(form).entries());
-      if (payload.company) return;
-      try { var res = await fetch(form.action, { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(payload) });
-        if (!res.ok) throw new Error('Request failed');
-        form.hidden = true;
-        var ok = form.parentElement.querySelector('.clarvix-public-scan-success');
-        if (ok) ok.hidden = false;
-      } catch(err) { window.location.href = form.dataset.mailto; }
+      e.preventDefault(); var payload = Object.fromEntries(new FormData(form).entries()); if (payload.company) return;
+      var button = form.querySelector('button[type="submit"]'); if (button) button.disabled = true;
+      try { var res = await fetch(form.action, { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(payload) }); var data = await res.json().catch(function(){return {};});
+        if (!res.ok || !data.ok) throw new Error('Request failed'); form.hidden = true;
+        var ok = form.parentElement.querySelector('.clarvix-public-scan-success'); if (ok) ok.hidden = false;
+        var statusUrl = absolute(data.status_url), reportUrl = absolute(data.report_url); show('הסריקה התקבלה. מזהה: ' + (data.scan_id || ''), statusUrl, 'פתיחת סטטוס'); if (statusUrl && reportUrl) poll(statusUrl, reportUrl);
+      } catch(err) { show('לא ניתן לאשר את הקליטה האוטומטית. פנו אלינו בוואטסאפ ואל תשלחו שוב.', '', ''); }
+      finally { if (button) button.disabled = false; }
     });
   });
 </script>
