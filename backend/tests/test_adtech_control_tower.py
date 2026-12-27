@@ -169,6 +169,10 @@ class TestAdTechControlTower(unittest.TestCase):
             self.assertEqual(valid.status_code, 200)
             self.assertEqual(valid.headers["content-type"], "application/pdf")
             self.assertTrue(valid.content.startswith(b"%PDF-1.4"))
+            repeat = client.get(payload["report_url"])
+            self.assertEqual(repeat.status_code, 200)
+            self.assertEqual(repeat.headers["content-type"], "application/pdf")
+            self.assertTrue(repeat.content.startswith(b"%PDF-1.4"))
 
             invalid_url = payload["report_url"].split("?", 1)[0] + "?token=invalid-token-value"
             invalid = client.get(invalid_url)
