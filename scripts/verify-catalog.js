@@ -230,11 +230,11 @@ for (const href of wanted.filter(item => item.startsWith('/'))) {
 }
 assert(!hrefs.includes('/demos/adtech/') && !hrefs.includes('/demos/adtech'), 'no adtech demo link');
 const form = catalogDoc.querySelector('.clarvix-public-scan-form');
-assert(form && form.action.includes('https://n8n.clarvix.net/webhook/clarvix/public-scan-http'), 'scan form action');
+assert(form && form.action === 'https://api.clarvix.net/adtech/public/intake', 'scan form action');
 let captured = null;
 catalogDom.window.fetch = async (url, options = {}) => {
   captured = { url: String(url), options };
-  return { ok: true, status: 200, json: async () => ({}), text: async () => '' };
+  return { ok: true, status: 202, json: async () => ({ ok: true, scan_id: 'test-scan-id', status_url: '/adtech/public/status/test-scan-id', report_url: '/adtech/public/report/test-scan-id?token=test-token' }), text: async () => '' };
 };
 form.elements.name.value = 'בדיקה';
 form.elements.website.value = 'https://example.com';
