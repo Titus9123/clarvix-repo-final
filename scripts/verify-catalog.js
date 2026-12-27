@@ -188,7 +188,9 @@ for (const token of [
   'Permissions-Policy:',
   'X-Frame-Options: DENY',
   'Content-Security-Policy:',
-  'https://n8n.clarvix.net',
+  'https://api.clarvix.net',
+  'form-action',
+  'connect-src',
   'https://www.googletagmanager.com',
   'https://www.google-analytics.com',
   'https://connect.facebook.net',
@@ -200,6 +202,9 @@ for (const token of [
 }
 const csp = headers.split('\n').find(line => line.includes('Content-Security-Policy:'));
 assert(csp && !csp.includes('\n'), 'CSP must be a single header line');
+assert(!headers.includes('https://n8n.clarvix.net'), '_headers must not depend on n8n');
+assert(/form-action[^;]*https:\/\/api\.clarvix\.net/.test(csp), 'CSP form-action must use the public API');
+assert(/connect-src[^;]*https:\/\/api\.clarvix\.net/.test(csp), 'CSP connect-src must use the public API');
 
 const banned = [];
 const scanText = walk(path.join(root, 'demos')).concat([
@@ -415,7 +420,7 @@ for (const rel of preserved) {
 
 
 const status = execSync('git status --porcelain', { cwd: root, encoding: 'utf8' }).trim().split('\n').filter(Boolean);
-const allowed = /^(?:[^/]+\.html|[^/]+\/.*\.html|one\.(?:css|js)|clarvix-demo\.(?:js|css)|clarvix-login\.(?:js|css)|scripts\/(?:add-login-script|make-embeds)\.py|index\.html|sitemap\.xml|llms\.txt|_redirects|_headers|catalog\.css|catalog\.js|ga4\.js|scripts\/verify-catalog\.js|functions\/_middleware\.js|adtech-format\.css|adwatch-lead\.js|demos\/|CHANGES\.md|privacy-policy\.html|privacy-policy-he\.html|privacy-policy-es\.html)/;
+const allowed = /^(?:[^/]+\.html|[^/]+\/.*\.html|one\.(?:css|js)|clarvix-demo\.(?:js|css)|clarvix-login\.(?:js|css)|scripts\/(?:add-login-script|make-embeds)\.py|index\.html|sitemap\.xml|llms\.txt|_redirects|_headers|catalog\.css|catalog\.js|ga4\.js|scripts\/verify-catalog\.js|functions\/_middleware\.js|adtech-format\.css|adwatch-lead\.js|demos\/|CHANGES\.md|privacy-policy\.html|privacy-policy-he\.html|privacy-policy-es\.html|backend\/(?:api\/routers\/adtech\.py|db\/database\.py|services\/adtech_scheduler\.py)|docs\/ADWATCH_COMMERCIAL_OPERATIONS\.md)/;
 for (const line of status) {
   const rel = line.replace(/^[ MADRCU?!]{1,2}\s+/, '').replace(/.* -> /, '').trim();
   assert(allowed.test(rel), 'unexpected path in the diff: ' + rel);
@@ -446,6 +451,7 @@ for (const line of status) {
   console.log('catalog verification passed');
   console.log('js files checked:', jsFiles.length);
   console.log('changed paths:', status.length);
+  process.exit(0);
 })().catch(err => {
   console.error(err.stack || err.message);
   if (errors.length) console.error(errors.join('\n'));

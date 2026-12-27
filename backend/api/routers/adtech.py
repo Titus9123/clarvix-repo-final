@@ -1,11 +1,12 @@
 import hashlib
 import hmac
+import json
 import os
 import secrets
 from datetime import datetime, timedelta, timezone
 from uuid import UUID
 
-from fastapi import APIRouter, Depends, Header, Query, Response, status
+from fastapi import APIRouter, Depends, Header, Query, Request, Response, status
 
 from backend.api.deps import adtech_control_tower, adtech_oauth, adtech_scheduler, request_repo
 from backend.core.errors import AppError
@@ -29,17 +30,70 @@ public_router = APIRouter(prefix="/adtech", tags=["adtech-public"])
 
 
 @public_router.post("/public/intake", status_code=status.HTTP_202_ACCEPTED)
-def public_intake(payload: AdTechPublicIntake) -> dict:
+def public_intake(
+    payload: AdTechPublicIntake,
+    request: Request,
+    idempotency_key: str | None = Header(default=None, alias="Idempotency-Key"),
+) -> dict:
+    """Accept a public scan exactly once per idempotency key and subject window."""
+    now = datetime.now(timezone.utc)
+    expires_at = now + timedelta(hours=24)
+    client_ip = request.client.host if request and request.client else "unknown"
+    subject = hashlib.sha256(f"{client_ip}|{payload.email.lower()}".encode()).hexdigest()
+    fingerprint = hashlib.sha256(payload.model_dump_json().encode()).hexdigest()
+    conn = get_connection()
+    key_hash = ""
+
+    if idempotency_key:
+        key_hash = hashlib.sha256(idempotency_key.strip().encode()).hexdigest()
+        cached = conn.execute(
+            "SELECT fingerprint, response_json, expires_at FROM adtech_intake_idempotency WHERE key_hash = ?",
+            (key_hash,),
+        ).fetchone()
+        if cached and cached[2] > now.isoformat():
+            if cached[0] != fingerprint:
+                conn.close()
+                raise AppError("idempotency_conflict", "Idempotency-Key was already used with different data", 409)
+            conn.close()
+            return json.loads(cached[1])
+
+    window_start = now - timedelta(minutes=15)
+    row = conn.execute("SELECT window_started_at, request_count FROM adtech_rate_limits WHERE subject_hash = ?", (subject,)).fetchone()
+    if row and row[0] > window_start.isoformat() and row[1] >= 5:
+        conn.close()
+        raise AppError("rate_limit_exceeded", "Too many scan requests. Please try again later.", 429)
+    if row and row[0] > window_start.isoformat():
+        conn.execute("UPDATE adtech_rate_limits SET request_count = request_count + 1 WHERE subject_hash = ?", (subject,))
+    else:
+        conn.execute("INSERT OR REPLACE INTO adtech_rate_limits VALUES (?, ?, 1)", (subject, now.isoformat()))
+    conn.commit()
+    conn.close()
+
     report_token = secrets.token_urlsafe(32)
     token_hash = hashlib.sha256(report_token.encode()).hexdigest()
-    request = request_repo.create(ServiceRequestCreate(service_type=ServiceType.ADTECH_CONTROL_TOWER, client_name=payload.name, website_url=payload.website, business_description="Public AdTower intake", revenue_model=payload.plan, main_concern=payload.notes or "Verify attribution and conversion paths", input_payload={"client_sites": [str(payload.website)], "email": payload.email, "lang": payload.lang, "source": "landing", "public_report_token_hash": token_hash}))
-    now = datetime.now(timezone.utc)
+    service_request = request_repo.create(ServiceRequestCreate(
+        service_type=ServiceType.ADTECH_CONTROL_TOWER,
+        client_name=payload.name,
+        website_url=payload.website,
+        business_description="Public AdTower intake",
+        revenue_model=payload.plan,
+        main_concern=payload.notes or "Verify attribution and conversion paths",
+        input_payload={"client_sites": [str(payload.website)], "email": payload.email, "lang": payload.lang,
+                       "source": "landing", "public_report_token_hash": token_hash, "expires_at": expires_at.isoformat()},
+    ))
     conn = get_connection()
-    conn.execute("INSERT INTO adtech_public_report_tokens VALUES (?, ?, ?, NULL, ?)", (token_hash, str(request.id), (now + timedelta(hours=24)).isoformat(), now.isoformat()))
-    conn.commit(); conn.close()
-    adtech_scheduler.enqueue_now(request.id)
-    # The request is accepted before the worker runs. The durable scheduler executes it asynchronously.
-    return {"ok": True, "scan_id": str(request.id), "status": "queued", "status_url": f"/adtech/public/status/{request.id}", "report_url": f"/adtech/public/report/{request.id}?token={report_token}"}
+    conn.execute("INSERT INTO adtech_public_report_tokens VALUES (?, ?, ?, NULL, ?)", (token_hash, str(service_request.id), expires_at.isoformat(), now.isoformat()))
+    response = {"ok": True, "scan_id": str(service_request.id), "status": "queued",
+                "status_url": f"/adtech/public/status/{service_request.id}",
+                "report_url": f"/adtech/public/report/{service_request.id}?token={report_token}",
+                "expires_at": expires_at.isoformat()}
+    if idempotency_key:
+        conn.execute("INSERT OR REPLACE INTO adtech_intake_idempotency VALUES (?, ?, ?, ?, ?)",
+                     (key_hash, fingerprint, json.dumps(response), now.isoformat(), expires_at.isoformat()))
+    conn.commit()
+    conn.close()
+    adtech_scheduler.enqueue_now(service_request.id)
+    return response
 
 
 @public_router.get("/public/status/{request_id}")
@@ -70,7 +124,11 @@ def public_report(request_id: UUID, token: str = "") -> Response:
     conn.close()
     if not token_row or token_row[0] <= datetime.now(timezone.utc).isoformat():
         raise AppError("report_not_found", "Report not found", 404)
-    return Response(content=pdf, media_type="application/pdf", headers={"Content-Disposition": "inline; filename=adtower-report.pdf"})
+    return Response(content=pdf, media_type="application/pdf", headers={
+        "Content-Disposition": "inline; filename=adtower-report.pdf",
+        "X-Report-Expires-At": token_row[0],
+        "Cache-Control": "private, max-age=300",
+    })
 
 
 @router.post("/requests/{request_id}/execute")

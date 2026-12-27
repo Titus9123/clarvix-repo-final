@@ -145,6 +145,38 @@ def init_db() -> None:
         )
     """)
 
+    # Operational safeguards are additive so existing SQLite databases can be
+    # upgraded in place without losing requests or reports.
+    for statement in (
+        "ALTER TABLE adtech_schedules ADD COLUMN attempts INTEGER NOT NULL DEFAULT 0",
+        "ALTER TABLE adtech_schedules ADD COLUMN max_attempts INTEGER NOT NULL DEFAULT 3",
+        "ALTER TABLE adtech_schedules ADD COLUMN last_error TEXT",
+    ):
+        try:
+            cur.execute(statement)
+        except sqlite3.OperationalError as exc:
+            if "duplicate column name" not in str(exc).lower():
+                raise
+    cur.execute("""
+        CREATE TABLE IF NOT EXISTS adtech_intake_idempotency (
+            key_hash TEXT PRIMARY KEY, fingerprint TEXT NOT NULL, response_json TEXT NOT NULL,
+            created_at TEXT NOT NULL, expires_at TEXT NOT NULL
+        )
+    """)
+    cur.execute("""
+        CREATE TABLE IF NOT EXISTS adtech_rate_limits (
+            subject_hash TEXT PRIMARY KEY, window_started_at TEXT NOT NULL,
+            request_count INTEGER NOT NULL DEFAULT 0
+        )
+    """)
+    cur.execute("""
+        CREATE TABLE IF NOT EXISTS adtech_delivery_events (
+            id TEXT PRIMARY KEY, request_id TEXT NOT NULL, channel TEXT NOT NULL,
+            destination_hash TEXT NOT NULL, status TEXT NOT NULL, attempts INTEGER NOT NULL DEFAULT 0,
+            last_error TEXT, created_at TEXT NOT NULL, updated_at TEXT NOT NULL,
+            FOREIGN KEY(request_id) REFERENCES service_requests(id)
+        )
+    """)
     conn.commit()
     cur.execute("INSERT OR IGNORE INTO schema_migrations(version, applied_at) VALUES (1, datetime('now'))")
     conn.commit()
