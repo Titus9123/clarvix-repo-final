@@ -1,6 +1,6 @@
 # Clarvix
 
-> Clarvix is a Hebrew-first showroom of digital products for Israeli businesses. It sells Clarvix One (white-label WhatsApp platform for any business), review replies, CRM, revenue-leak diagnostics, and read-only account onboarding. Interactive demos run in the browser. Clarvix One prices are final and do not include VAT (עוסק פטור · ללא מע״מ).
+> Clarvix builds digital products for local and service businesses worldwide, available in English, Spanish and Hebrew. It sells Clarvix One (white-label WhatsApp platform for any business), review replies, CRM, revenue-leak diagnostics, and read-only account onboarding. Interactive demos run in the browser. Clarvix One prices are final and do not include VAT (עוסק פטור · ללא מע״מ).
 
 ## Products
 
@@ -11,6 +11,7 @@
    - Product (live app): https://one.clarvix.net/
 2. Clarvix Reviews — AI replies to Google reviews (Google Business Profile) for local businesses, in the reviewer's language. Copilot mode (approve every reply) and Auto mode (4-5 stars publish alone, 1-3 always wait for approval). 7-day free trial, no card; stops automatically if not purchased. Pricing: Copilot ₪149/month, Auto ₪199/month.
    - Product page: https://clarvix.net/reviews (English: https://clarvix.net/en/reviews)
+   - Free preview (paste 1-3 Google reviews, get reply drafts, no sign-up): https://reviews.clarvix.net/preview (English: https://reviews.clarvix.net/preview?lang=en — Spanish: https://reviews.clarvix.net/preview?lang=es — Hebrew: https://reviews.clarvix.net/preview?lang=he)
    - Demo (no sign-up): https://reviews.clarvix.net/demo
    - Try it free (sign-up): https://reviews.clarvix.net/signup
    - Log in: https://reviews.clarvix.net/login
@@ -19,7 +20,7 @@
    - Try it free (sign-up): https://crm.clarvix.net/signup
    - Log in: https://crm.clarvix.net/login
    - Product (live app): https://crm.clarvix.net/
-4. Clarvix AdWatch — revenue leak scan, tracking and ads diagnostics, and an executive brief for Israeli SMBs.
+4. Clarvix AdWatch — revenue leak scan, tracking and ads diagnostics, and an executive brief for small and medium businesses.
    - Product page: https://clarvix.net/adtech-ai
    - Public scan: https://clarvix.net/revenue-leak-scan-israel/
 5. Clarvix Connect — read-only onboarding for GA4, Google Ads, WhatsApp, Calendar, Pipedrive and Shopify.
@@ -28,10 +29,10 @@
 6. Free Utility Lab — 90+ free browser utilities.
    - https://freeutilitylab.com/
 
-## Israel and pricing
+## Languages and pricing
 
-- Primary language on the catalog and demos: Hebrew, right to left.
-- Market: Israel.
+- Languages: English (https://clarvix.net/en), Spanish (https://clarvix.net/es) and Hebrew (https://clarvix.net/, right to left).
+- Market: local and service businesses worldwide. English and Spanish pages show prices in USD; Hebrew pages show prices in ILS.
 - Clarvix One prices are in ILS and are final. Clarvix is an exempt dealer (עוסק פטור) and does not add VAT (ללא מע״מ).
 - WhatsApp: https://wa.me/972534377718
 - Email: contact@clarvix.net

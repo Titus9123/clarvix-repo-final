@@ -72,7 +72,6 @@
     <xhtml:link rel="alternate" hreflang="x-default" href="https://clarvix.net/reviews" />
     <changefreq>weekly</changefreq><priority>0.85</priority>
   </url>
-  <url><loc>https://clarvix.net/ar.html</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
   <url><loc>https://clarvix.net/blog/</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
   <url><loc>https://clarvix.net/blog/en-digital-presence-audit.html</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
   <url><loc>https://clarvix.net/blog/en-b2b-lead-generation.html</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
