@@ -66,9 +66,9 @@ def public_report(request_id: UUID, token: str = "") -> Response:
         raise AppError("report_not_found", "Report not found", 404)
     pdf = adtech_control_tower.latest_report_pdf(request_id)
     conn = get_connection()
-    consumed = conn.execute("UPDATE adtech_public_report_tokens SET consumed_at = ? WHERE token_hash = ? AND request_id = ? AND consumed_at IS NULL AND expires_at > ?", (datetime.now(timezone.utc).isoformat(), supplied_hash, str(request_id), datetime.now(timezone.utc).isoformat())).rowcount
-    conn.commit(); conn.close()
-    if not consumed:
+    token_row = conn.execute("SELECT expires_at FROM adtech_public_report_tokens WHERE token_hash = ? AND request_id = ?", (supplied_hash, str(request_id))).fetchone()
+    conn.close()
+    if not token_row or token_row[0] <= datetime.now(timezone.utc).isoformat():
         raise AppError("report_not_found", "Report not found", 404)
     return Response(content=pdf, media_type="application/pdf", headers={"Content-Disposition": "inline; filename=adtower-report.pdf"})
 
