@@ -127,33 +127,20 @@ async function route(context) {
     return Response.redirect(new URL("/one" + url.search, url.origin).toString(), 301);
   }
 
-  // AdTech AI service pages: free geo-language on /adtech-ai (IL -> he, ES countries -> es, others -> en).
-  // Explicit language URLs (/adtech-ai-es, /adtech-ai-he, /adtech-ai-ar) are never redirected.
-  // Bots always get the default English asset at /adtech-ai (canonical for that URL).
+  // AdTech AI service pages: /adtech-ai (and the /adtech-ai-en alias) ALWAYS serve the
+  // English asset, for every visitor, country, cookie, ?lang value and user agent.
+  // Language variants live only on their explicit URLs (/adtech-ai-he, /adtech-ai-es,
+  // /adtech-ai-ar), which this block never touches.
   {
-    const adtechMap = { "/adtech-ai": "auto", "/adtech-ai.html": "auto", "/adtech-ai-en": "en", "/adtech-ai-en.html": "en" };
-    const mode = adtechMap[cleanPath];
-    if (mode) {
-      const adtechAsset = { he: "/adtech-ai-he.html", es: "/adtech-ai-es.html", en: "/adtech-ai.html" };
-      const q = (url.searchParams.get("lang") || "").toLowerCase();
-      const cookieLang = parseCookie(request.headers.get("Cookie"), COOKIE_NAME);
-      let lang;
-      if (VALID_LANGS.has(q)) {
-        lang = q;
-      } else if (bot || mode === "en") {
-        lang = "en";
-      } else {
-        lang = cookieLang || detectGeoLang(request);
-      }
-      const assetResp = await env.ASSETS.fetch(new Request(new URL(adtechAsset[lang], url.origin).toString(), {
+    const adtechEnPaths = new Set(["/adtech-ai", "/adtech-ai.html", "/adtech-ai-en", "/adtech-ai-en.html"]);
+    if (adtechEnPaths.has(cleanPath)) {
+      const assetResp = await env.ASSETS.fetch(new Request(new URL("/adtech-ai.html", url.origin).toString(), {
         method: request.method,
         headers: request.headers,
       }));
       const out = new Response(assetResp.body, assetResp);
-      if (VALID_LANGS.has(q)) out.headers.set("Set-Cookie", langCookieHeader(q));
-      out.headers.set("Vary", "CF-IPCountry, Accept-Language, Cookie");
-      out.headers.set("Cache-Control", "private, no-store");
-      out.headers.set("X-Clarvix-Lang", lang);
+      out.headers.set("Cache-Control", "public, max-age=0, must-revalidate");
+      out.headers.set("X-Clarvix-Lang", "en");
       return out;
     }
   }
