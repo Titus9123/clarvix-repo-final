@@ -1,0 +1,11 @@
+[Unit]
+Description=Periodic AdTower operational health check
+
+[Timer]
+OnBootSec=5min
+OnUnitActiveSec=15min
+Persistent=true
+Unit=adtower-healthcheck.service
+
+[Install]
+WantedBy=timers.target

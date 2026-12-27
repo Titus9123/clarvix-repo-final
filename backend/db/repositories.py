@@ -1,5 +1,6 @@
 import json
 from datetime import datetime, timezone
+from typing import List
 from uuid import UUID, uuid4
 
 from backend.core.errors import AppError
@@ -174,13 +175,16 @@ class WorkflowRunRepository:
         conn.close()
         return [_parse_workflow_run(dict(r)) for r in rows]
 
+    def list_for_request(self, request_id: UUID) -> List[WorkflowRunOut]:
+        conn = get_connection()
+        rows = conn.execute("SELECT * FROM workflow_runs WHERE request_id = ? ORDER BY started_at ASC", (str(request_id),)).fetchall()
+        conn.close()
+        return [_parse_workflow_run(dict(r)) for r in rows]
+
     def get(self, run_id: UUID) -> WorkflowRunOut:
         conn = get_connection()
         cur = conn.cursor()
-        row = cur.execute(
-            "SELECT * FROM workflow_runs WHERE id = ?",
-            (str(run_id),),
-        ).fetchone()
+        row = cur.execute("SELECT * FROM workflow_runs WHERE id = ?", (str(run_id),)).fetchone()
         conn.close()
         if not row:
             raise AppError("run_not_found", f"Run {run_id} not found", 404)

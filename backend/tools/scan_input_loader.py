@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import json
+import os
 import re
 from dataclasses import dataclass
 from pathlib import Path
@@ -9,7 +10,8 @@ from zipfile import ZipFile
 from pydantic import BaseModel, Field
 
 
-SCANS_DIR = Path(r"C:\Users\alber\OneDrive\Documentos\AntiGravity\Clarvix\Scans")
+_DEFAULT_FIXTURE_DIR = Path(__file__).resolve().parents[2] / "tests" / "fixtures" / "scans"
+SCANS_DIR = Path(os.getenv("CLARVIX_SCANS_DIR", _DEFAULT_FIXTURE_DIR))
 
 
 class ScanFileMeta(BaseModel):

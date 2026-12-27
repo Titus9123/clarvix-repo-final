@@ -265,7 +265,7 @@
         <h2 class="adw-h2">اطلب الفحص العام المجاني أو اختر باقة</h2>
         <p class="adw-sub" style="margin-bottom:24px">أدخل رابط موقعك والباقة المطلوبة. نحن لا نطلب كلمات المرور أبداً في هذا النموذج.</p>
         <!-- lead webhook: clarvix-adwatch-lead -->
-        <form id="adwatch-lead-form" method="POST" data-webhook-url="https://n8n.clarvix.net/webhook/clarvix/adwatch-lead" data-msg-success="تم استلام طلبك! سنراجع موقعك ونتواصل معك قريباً." data-msg-whatsapp="جارٍ فتح واتساب بتفاصيل طلبك لـ Clarvix AdWatch...">
+        <form id="adwatch-lead-form" method="POST" data-webhook-url="https://api.clarvix.net/adtech/public/intake" data-msg-success="تم استلام طلبك! سنراجع موقعك ونتواصل معك قريباً." data-msg-whatsapp="جارٍ فتح واتساب بتفاصيل طلبك لـ Clarvix AdWatch...">
           <div class="adw-hp" aria-hidden="true">
             <label for="adwatch-company">Company</label>
             <input type="text" id="adwatch-company" name="company" tabindex="-1" autocomplete="off">
@@ -332,7 +332,7 @@
   </svg>
 </a>
 
-<script src="/adwatch-lead.js?v=1" defer></script>
+<script src="/adwatch-lead.js?v=2" defer></script>
 <script src="/accessibility-widget.js?v=is5568-css1" defer></script>
 </body>
 </html>

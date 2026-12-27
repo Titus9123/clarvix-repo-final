@@ -50,6 +50,31 @@
     });
   }
 
+  function pollScan(statusUrl, reportUrl, statusEl, successMessage) {
+    var attempts = 0;
+    var timer = window.setInterval(async function () {
+      attempts += 1;
+      if (attempts > 40) return window.clearInterval(timer);
+      try {
+        var res = await fetch(statusUrl, { headers: { 'Accept': 'application/json' } });
+        if (!res.ok) return;
+        var data = await res.json();
+        if (data.report_ready && statusEl) {
+          statusEl.textContent = successMessage + ' The report is ready: ';
+          var link = document.createElement('a');
+          link.href = reportUrl;
+          link.textContent = 'Download the PDF';
+          link.target = '_blank';
+          link.rel = 'noopener noreferrer';
+          statusEl.appendChild(link);
+          window.clearInterval(timer);
+        }
+      } catch (_) {
+        // A transient status failure must not submit the form again.
+      }
+    }, 15000);
+  }
+
   function initForm() {
     var form = document.getElementById('adwatch-lead-form');
     if (!form) return;
@@ -83,15 +108,27 @@
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify(payload)
           });
-          if (!res.ok) throw new Error('Webhook HTTP ' + res.status);
+          var data = await res.json().catch(function () { return {}; });
+          if (!res.ok || !data.ok) throw new Error(data.error || ('API HTTP ' + res.status));
+          var reportHref = data.report_url ? new URL(data.report_url, webhookUrl).href : '';
+          var statusHref = data.status_url ? new URL(data.status_url, webhookUrl).href : '';
           if (statusEl) {
-            statusEl.textContent = msgOk;
+            statusEl.textContent = msgOk + (data.scan_id ? ' Scan ID: ' + data.scan_id + '. ' : '');
+            if (statusHref) statusEl.textContent += 'Status: ' + statusHref + '. ';
+            if (reportHref) statusEl.textContent += 'The report link will be delivered when the scan is ready.';
             statusEl.hidden = false;
           }
+          if (data.scan_id && statusHref) pollScan(statusHref, reportHref, statusEl, msgOk);
           form.reset();
           return;
         } catch (err) {
-          // Fall through to WhatsApp fallback cleanly
+          // Do not open WhatsApp automatically: a timeout can mean the lead was
+          // accepted already, and an automatic fallback would create a duplicate.
+          if (statusEl) {
+            statusEl.textContent = 'We could not confirm the automated intake. Please do not resubmit; contact us on WhatsApp if you need immediate help.';
+            statusEl.hidden = false;
+          }
+          return;
         } finally {
           if (submitBtn) submitBtn.disabled = false;
         }

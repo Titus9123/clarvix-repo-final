@@ -16,6 +16,10 @@ class ReportValidationService:
         }
 
     def validate(self, service_type: ServiceType, payload: dict[str, Any]) -> dict[str, Any]:
+        if service_type == ServiceType.ADTECH_CONTROL_TOWER:
+            if payload.get("schema_version") != "adtower.v1" or not isinstance(payload.get("sites"), list):
+                raise AppError("invalid_report_payload", "AdTower report must contain schema_version=adtower.v1 and sites", 422)
+            return payload
         schema = self._validators.get(service_type)
         if not schema:
             raise AppError(

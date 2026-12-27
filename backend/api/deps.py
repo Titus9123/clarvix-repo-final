@@ -1,6 +1,9 @@
 from backend.db.repositories import ReportRepository, ServiceRequestRepository, WorkflowRunRepository
 from backend.services.ai_revenue_workflow import AIRevenueWorkflowService
 from backend.services.digital_audit_workflow import DigitalAuditWorkflowService
+from backend.services.adtech_control_tower import AdTechControlTowerService
+from backend.services.adtech_oauth import AdTechOAuthService
+from backend.services.adtech_scheduler import AdTechSchedulerService
 from backend.services.report_validation import ReportValidationService
 from backend.services.run_lifecycle import RunLifecycleService
 from backend.services.run_manager import RunManager
@@ -30,3 +33,6 @@ digital_audit_workflow = DigitalAuditWorkflowService(
     run_manager=run_manager,
     report_validator=report_validator,
 )
+adtech_control_tower = AdTechControlTowerService(request_repo=request_repo, run_repo=run_repo, report_repo=report_repo)
+adtech_scheduler = AdTechSchedulerService(request_repo=request_repo, control_tower=adtech_control_tower)
+adtech_oauth = AdTechOAuthService(request_repo=request_repo, control_tower=adtech_control_tower)
