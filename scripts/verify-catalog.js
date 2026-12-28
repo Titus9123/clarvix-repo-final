@@ -164,6 +164,11 @@ const expectedRedirects = {
   '/adtech-control-tower/': '/adtech-ai',
   '/demos/adtech': '/adtech-ai',
   '/demos/adtech/': '/adtech-ai',
+  '/adwatch': '/adtech-ai',
+  '/adwatch/': '/adtech-ai',
+  '/en/adwatch': '/adtech-ai',
+  '/es/adwatch': '/adtech-ai-es',
+  '/he/adwatch': '/adtech-ai-he',
   // Removed demos (nested paths handled by middleware)
   '/demos/lead-bot': '/one',
   '/demos/lead-bot/': '/one',
